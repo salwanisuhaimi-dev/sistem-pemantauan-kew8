@@ -1,0 +1,282 @@
+<?php $this->view('includes/header')?>
+<?php $this->view('includes/alt_nav')?>
+<title>Super Admin Dashboard</title>
+<link rel="stylesheet" type="text/css" href="<?=ASSETS?>/home.css">
+<style>
+    a {
+        text-decoration: none;
+        color: #000000;
+    }
+
+    .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        word-wrap: break-word;
+        background-color: #f3eded;
+        background-clip: border-box;
+        border: 0;
+        height: 180px;
+        padding-top: 50px;
+        margin: 20px;
+    }
+    i {
+        color: #5896d3;
+    }
+
+    h5 {
+        color: #5896d3;
+    }
+
+</style>
+<section style="margin-top: 80px; height: 100%">
+    <div class="p-4">
+        <div class="welcome mt-4">
+            <div class="content rounded-3 p-3">
+                <h1 class="fs-3"><?= Auth::is_superadmin()?'Super Admin':'Admin'?>&nbsp;Dashboard</h1>
+                <p class="mb-0">Hai <?= ucwords(Auth::user())?>, selamat datang ke dashboard anda!</p>
+            </div>
+        </div>
+
+        <section class="statistics mt-4">
+            
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
+                        <i class="fa fa-user text-center bg-primary rounded-circle text-white"></i>
+                        <div class="ms-3">
+                            <div class="d-flex align-items-center">
+                                <h3 class="mb-0"><?= $data['total_users']->count?></h3> <span class="d-block ms-2">Pengguna</span>
+                            </div>
+                            <small class="text-body-secondary mb-0">Keseluruhan pengguna yang berdaftar</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
+                        <i class="fa fa-spinner text-center bg-danger rounded-circle text-white"></i>
+                        <div class="ms-3">
+                            <div class="d-flex align-items-center">
+                                <h3 class="mb-0"><?= $data['total_personnels']->count ?></h3>
+                                <span class="d-block ms-2">Personel</span>
+                            </div>
+                            <small class="text-body-secondary mb-0">Keseluruhan personel yang berdaftar</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="box d-flex rounded-2 align-items-center p-3">
+                        <i class="fa fa-check text-center bg-success rounded-circle text-white"></i>
+                        <div class="ms-3">
+                            <div class="d-flex align-items-center">
+                                <h3 class="mb-0"><?= $data['total_transactions']->count ?></h3> <span class="d-block ms-2">Transaksi</span>
+                            </div>
+                            <small class="text-body-secondary mb-0">Keseluruhan transaksi yang dikunci masuk</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts mt-4">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="chart-container rounded-2 p-3">
+                        <h3 class="fs-6 mb-3">Carta pengguna</h3>
+                        <div class="pieID--users pie-chart--wrapper">
+                            <h2>Pengguna</h2>
+                            <div class="pie-chart">
+                                <div class="pie-chart__pie"></div>
+                                <ul class="pie-chart__legend">
+
+                                    <?php foreach ($data['result1'] as $row): ?>
+
+                                    <li><em><?= $row->name?></em><span><?= $row->count?></span></li>
+
+                                    <?php endforeach; ?>
+                                    
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                        <!--<div>
+                            <i>Tiada transaksi yang belum selesai.</i>
+                        </div>-->   
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="chart-container rounded-2 p-3">
+                        <h3 class="fs-6 mb-3">Carta personel</h3>
+                        <div class="pieID--personnels pie-chart--wrapper">
+                            <h2>Personel</h2>
+                            <div class="pie-chart">
+                                <div class="pie-chart__pie"></div>
+                                <ul class="pie-chart__legend">
+                                    <?php foreach ($data['result2'] as $row): ?>
+
+                                    <li><em><?= $row->short?></em><span><?= $row->count?></span></li>
+
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        </div>
+                        <!--<div>
+                            <i>Tiada transaksi yang belum selesai.</i>
+                        </div>-->   
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="statis mt-4 text-center">
+            <div class="row">
+               
+                <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
+                    <a href="<?= ROOT?>/admin/mail" class="text-decoration-none text-white">
+                        <div class="box bg-primary p-3">
+                            <i></i>
+                            <h3><?= $data['total_mails']->count ?></h3>
+                            <p class="lead">Mel</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
+                    <a href="<?= ROOT?>/admin/module" class="text-decoration-none text-white">
+                        <div class="box bg-success p-3">
+                            <i></i>
+                            <h3><?= $data['total_modules']->count ?></h3>
+                            <p class="lead">Modul</p>
+                        </div>
+                    </a>
+                </div>
+                 <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
+                    <a href="<?= ROOT?>/admin/file" class="text-decoration-none text-white">
+                        <div class="box bg-info p-3">
+                            <i></i>
+                            <h3><?= $data['total_files']->count ?></h3>
+                            <p class="lead">Penyata Kew. 8</p>
+                        </div>
+                    </a>
+                </div>
+                 
+                 <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
+                    <a href="<?= ROOT?>/superadmin/verify/users" class="text-decoration-none text-white">
+                        <div class="box bg-danger p-3">
+                            <i></i>
+                            <h3><?= $data['total_users_to_verify']->count ?></h3>
+                            <p class="lead">Pengguna untuk disahkan</p>
+                        </div>
+                    </a>
+                </div>
+                
+            </div>
+        </section>
+
+        
+    </div>
+</section>
+  
+<script>
+$(function(){
+  $('.toggle_button').on('click', 
+    function() {
+      $(this).closest('.card').toggleClass('card_full');     
+      $(this).siblings('.card_more_content').slideToggle('fast');
+      $(this).toggleClass('flipY');
+    }
+   )
+}(jQuery));
+
+function sliceSize(dataNum, dataTotal) {
+  return (dataNum / dataTotal) * 360;
+}
+
+function addSlice(id, sliceSize, pieElement, offset, sliceID, color) {
+  $(pieElement).append("<div class='slice "+ sliceID + "'><span></span></div>");
+  var offset = offset - 1;
+  var sizeRotation = -179 + sliceSize;
+
+  $(id + " ." + sliceID).css({
+    "transform": "rotate(" + offset + "deg) translate3d(0,0,0)"
+  });
+
+  $(id + " ." + sliceID + " span").css({
+    "transform"       : "rotate(" + sizeRotation + "deg) translate3d(0,0,0)",
+    "background-color": color
+  });
+}
+
+function iterateSlices(id, sliceSize, pieElement, offset, dataCount, sliceCount, color) {
+  var
+    maxSize = 179,
+    sliceID = "s" + dataCount + "-" + sliceCount;
+
+  if( sliceSize <= maxSize ) {
+    addSlice(id, sliceSize, pieElement, offset, sliceID, color);
+  } else {
+    addSlice(id, maxSize, pieElement, offset, sliceID, color);
+    iterateSlices(id, sliceSize-maxSize, pieElement, offset+maxSize, dataCount, sliceCount+1, color);
+  }
+}
+
+function createPie(id) {
+  var
+    listData      = [],
+    listTotal     = 0,
+    offset        = 0,
+    i             = 0,
+    pieElement    = id + " .pie-chart__pie"
+    dataElement   = id + " .pie-chart__legend"
+
+    color         = [
+      "cornflowerblue",
+      "olivedrab",
+      "orange",
+      "tomato",
+      "crimson",
+      "purple",
+      "turquoise",
+      "forestgreen",
+      "navy"
+    ];
+
+  color = shuffle( color );
+
+  $(dataElement+" span").each(function() {
+    listData.push(Number($(this).html()));
+  });
+
+  for(i = 0; i < listData.length; i++) {
+    listTotal += listData[i];
+  }
+
+  for(i=0; i < listData.length; i++) {
+    var size = sliceSize(listData[i], listTotal);
+    iterateSlices(id, size, pieElement, offset, i, 0, color[i]);
+    $(dataElement + " li:nth-child(" + (i + 1) + ")").css("border-color", color[i]);
+    offset += size;
+  }
+}
+
+function shuffle(a) {
+    var j, x, i;
+    for (i = a.length; i; i--) {
+        j = Math.floor(Math.random() * i);
+        x = a[i - 1];
+        a[i - 1] = a[j];
+        a[j] = x;
+    }
+
+    return a;
+}
+
+function createPieCharts() {
+  createPie('.pieID--users' );
+  createPie('.pieID--personnels' );
+}
+
+createPieCharts();
+
+</script>
+<?php $this->view('includes/footer')?>
