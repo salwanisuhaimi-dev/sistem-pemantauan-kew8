@@ -1,7 +1,7 @@
 <?php
 
 /**
- * 
+ *
  */
 class Department extends Model
 {
@@ -26,7 +26,7 @@ class Department extends Model
                 $this->errors['dept_name'] = "Bahagian sudah wujud";
             }
         }
- 
+
         if(count($this->errors) == 0)
         {
             return true;
@@ -34,5 +34,4 @@ class Department extends Model
 
         return false;
     }
-
 }

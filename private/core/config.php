@@ -1,5 +1,4 @@
 <?php
-
 define('ROOT', 'http://localhost/sistem-pemantauan-kew8/public');
 define('ASSETS', 'http://localhost/sistem-pemantauan-kew8/public/assets');
 define('PRIVATE_PATH', $_SERVER['DOCUMENT_ROOT'] . '/sistem-pemantauan-kew8/private/');

@@ -1,11 +1,11 @@
-<?php 
+<?php
 
 /**
  * main controller class
  */
 class Controller
 {
-	
+
 	public function view($view,$data = array())
 	{
 		extract($data);
@@ -27,14 +27,19 @@ class Controller
 			require("../private/models/".ucfirst($model).".php");
 			return $model = new $model();
 		}
-		
+
 		return false;
 	}
 
-	public function redirect($link)
+	public function redirect($link, $params = [])
 	{
+		// If parameters are passed, append them to the URL
+    if (!empty($params)) {
+        $link .= '?' . http_build_query($params);
+    }
 
 		header("Location: ". ROOT . "/".trim($link,"/"));
 		die;
 	}
+
 }

@@ -25,7 +25,17 @@
 					<div class="col-6 col-md-4">
 							<form>
 									<div class="input-group">
-											<input value="<?=isset($_GET['find'])?$_GET['find']:'';?>" autofocus class="form-control" type="text" name="find" placeholder="Kad Pengenalan" maxlength="12" aria-describedby="basic-addon1">
+										<input
+										    value="<?= isset($_GET['find']) ? $_GET['find'] : ''; ?>"
+										    autofocus
+										    class="form-control"
+										    type="text"
+										    name="find"
+										    placeholder="Kad Pengenalan"
+										    maxlength="12"
+										    aria-describedby="basic-addon1"
+										    pattern="\d*"
+										    oninput="this.value = this.value.replace(/\D/g, '')">
 											<div class="input-group-text">
 												<button id="basic-addon1" style="border:none; background-color: transparent;"><i class="fa fa-search"></i></button>
 											</div>

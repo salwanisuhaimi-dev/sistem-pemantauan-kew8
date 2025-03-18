@@ -1,7 +1,7 @@
 <?php
 
 /**
- * 
+ *
  */
 class Unit extends Model
 {
@@ -9,7 +9,8 @@ class Unit extends Model
 		'name',
 		'sector_id',
 		'penyelia_id',
-		'penyelia2_id'
+		'penyelia2_id',
+		'penyelia3_id'
 	];
 
 

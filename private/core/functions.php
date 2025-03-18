@@ -13,6 +13,7 @@ function get_var($key,$default = "")
 
 function get_select($key,$value)
 {
+	
 	if(isset($_POST[$key]))
 	{
 		if($_POST[$key] == $value)

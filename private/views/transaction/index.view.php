@@ -2,7 +2,6 @@
 <?php $this->view('includes/nav')?>
 
 <title><?= ucwords($module->name)?> - Indeks</title>
-<link rel="stylesheet" type="text/css" href="<?=ASSETS?>/home.css">
 
 <div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px">
 		<span class="align-middle" style="font-weight: bold; font-size: 20px"><?= $module->name?></span>
@@ -21,7 +20,7 @@
     				<a class="nav-link" href="<?= ROOT?>/transactions/laporan/<?= $module->id?>">Laporan</a>
   			</li>
 				<?php else: ?>
-					
+
 				<?php endif; ?>
 		</ul>
 
@@ -93,10 +92,10 @@
 								 </i>
 							 </td>
 							 <td><?=strtoupper($row->submodule)?></td>
-							 <td><?=$row->personnel->file_no?></td>
-							 <td><?=strtoupper($row->personnel->name)?>
+							 <td><?=$row->file_no?></td>
+							 <td><?=strtoupper($row->name)?>
 							 </td>
-							 <td><?=$row->personnel->mykad?></td>
+							 <td><?=$row->mykad?></td>
 						 </tr>
 						<?php endforeach;?>
 
@@ -106,7 +105,6 @@
 								<i>Tiada transaksi</i>
 							</td>
 						</tr>
-
 
 					<?php endif;?>
 				</table>

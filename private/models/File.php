@@ -1,14 +1,14 @@
-<?php 
+<?php
 
 /**
- * 
+ *
  */
 class File extends Model
 {
-	
+
 	protected $allowedColumns = [
-        'id',
-        'file_id',
+      'id',
+      'file_id',
     	'transaction_id',
     	'penyedia_id',
     	'tarikh_disediakan',
@@ -51,68 +51,68 @@ class File extends Model
 
     public function get_transaction($data)
     {
-        
+
         $transaction = new Transaction();
         foreach ($data as $key => $row) {
             // code...
             $result = $transaction->where('transaction_id',$row->transaction_id);
             $data[$key]->transaction = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
     public function get_pengesah($data)
     {
-        
+
         $user = new User();
         foreach ($data as $key => $row) {
             // code...
             $result = $user->where('user_id', $row->pengesah_id);
             $data[$key]->pengesah = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
     public function get_penyemak($data)
     {
-        
+
         $user = new User();
         foreach ($data as $key => $row) {
             // code...
             $result = $user->where('user_id', $row->penyemak_id);
             $data[$key]->penyemak = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
     public function get_penyedia($data)
     {
-        
+
         $user = new User();
         foreach ($data as $key => $row) {
             // code...
             $result = $user->where('user_id', $row->penyedia_id);
             $data[$key]->penyedia = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
     public function get_pic_sektor_w($data)
     {
-        
+
         $user = new User();
         foreach ($data as $key => $row) {
             // code...
             $result = $user->where('user_id', $row->pic_sektor_w_id);
             $data[$key]->pic_sektor_w = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
-    
+
 }

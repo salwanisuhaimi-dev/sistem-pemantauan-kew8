@@ -1,17 +1,17 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/alt_nav')?>
- 	
-<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 100px;">
+
+<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 60px;">
 		<div>
 			<nav aria-label="breadcrumb">
   		       <ol class="breadcrumb">
     		      <li class="breadcrumb-item"><a href="<?= ROOT?>/admin/<?= $link ?>"><?= $link ?></a>
     		      </li>
     		      <li class="breadcrumb-item"><a href="#">Tambah</a>
-    		      </li>		    
+    		      </li>
   		       </ol>
 	       </nav>
- 
+
 			 <form method="post">
 
 			 	<?php if(count($errors) > 0):?>
@@ -39,10 +39,10 @@
 						<td><?= $field->Type?></td>
 						<td>
 							<input class="form-control" type="text" name="<?= $column ?>">
-						</td>					
+						</td>
 					</tr>
 					<?php endforeach;?>
-						
+
 					</tr>
 				</table>
 			 	<input class="btn btn-primary float-end" type="submit" value="Simpan">
@@ -51,8 +51,8 @@
 			 		<input class="btn btn-danger" type="button" value="Kembali">
 			 	</a>
 			 </form>
-			
+
 		</div>
 </div>
- 
+
 <?php $this->view('includes/footer')?>

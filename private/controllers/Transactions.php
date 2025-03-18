@@ -5,76 +5,221 @@
  */
 class Transactions extends Controller
 {
+  private function getUsersIDs($user)
+  {
+    if (Auth::penyedia())
+    {
+      return "'" . Auth::getUser_id() . "'";
+    }
+    else if (Auth::penyemak())
+    {
+      $query = "SELECT user_id FROM users WHERE sector_id = :sector_id AND unit_id not in (:unit_id)";
+      $data  = $user->describe($query,[
+                  'sector_id'=>Auth::getSector_id(),
+                  'unit_id'=>Auth::getNot_unit_id()
+              ]);
+      $userID = array_map(function($value) {
+                          return $value->user_id;
+                        }, $data);
+
+          return "'" . implode("','", $userID) . "'";
+    }
+    else
+    {
+      $query = "SELECT user_id FROM users";
+      $data  = $user->describe($query);
+      $userID = array_map(function($value) {
+                          return $value->user_id;
+                        }, $data);
+
+          return "'" . implode("','", $userID) . "'";
+
+    }
+  }
+
+  private function getTransactionsID($userIDs, $id, $transaction)
+  {
+    $query   = "
+               SELECT
+                  transaction_id
+               FROM transactions
+               WHERE user_id in ($userIDs)
+               AND module_id in ($id)
+              ";
+    $data  = $transaction->describe($query);
+
+    $transactionIDs = array_map(function($value) {
+                        return $value->transaction_id;
+                      }, $data);
+
+    return "'" . implode("', '", $transactionIDs) . "'";
+
+  }
+
+  function getTransactionCounts($transactionIDs, $kpi, $kpi_value)
+  {
+    $queryA = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and $kpi <= $kpi_value and $kpi > 0";
+    $queryB = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and $kpi not in ('0')";
+
+    $resultA = $transaction->describe($queryA);
+    $resultB = $transaction->describe($queryB);
+
+    return [$resultA, $resultB];
+  }
 
   function index($link = null)
 	{
 		$transaction = new Transaction();
-    $limit       = 20;
+    $limit       = 10;
 	  $pager       = new Pager($limit);
 	  $offset      = $pager->offset;
 
 		if(Auth::sector_w())
 		{
-			$query = "select * from files, transactions where files.transaction_id = transactions.transaction_id && module_id = :module_id && kategori in ('Tindakan Sektor W') && tarikh_hantar_dari_s not in ('0000-00-00') group by files.transaction_id order by files.id desc limit $limit offset $offset";
+      $year = date("Y");
 
-			if(isset($_GET['find']))
-	        {
-	    			$find  = '%' . $_GET['find'] . '%';
-	    			$query = "select * from personnels, files, transactions where transactions.personnel_id = personnels.personnel_id && files.transaction_id = transactions.transaction_id && mykad like :find && module_id = :module_id && kategori in ('Tindakan Sektor W') && tarikh_hantar_dari_s not in ('0000-00-00') group by files.transaction_id order by transactions.id desc limit $limit offset $offset";
+			$query = "
+               SELECT
+                  t.id, t.datetime, t.submodule,
+                  p.file_no as file_no, p.name as name, p.mykad as mykad,
+                  m.link
+               FROM transactions t
+               LEFT JOIN personnels p
+               ON p.personnel_id = t.personnel_id
+               LEFT JOIN modules m
+               ON t.module_id = m.id
+               LEFT JOIN files f
+               ON f.transaction_id = t.transaction_id
+               WHERE f.kategori in ('Tindakan Sektor W')
+               AND f.tarikh_hantar_dari_s NOT IN ('0000-00-00')
+               AND t.module_id = :module_id
+               AND YEAR(datetime) = $year
+               GROUP BY f.transaction_id
+               ORDER BY f.id
+               DESC LIMIT $limit offset $offset
+               ";
 
-	    			$array['find'] = $find;
+			if(isset($_POST['find']))
+	    {
+	    		$find  = '%' . $_POST['find'] . '%';
+	    		$query = "
+                SELECT
+                    t.id, t.datetime, t.submodule,
+                    p.file_no as file_no, p.name as name, p.mykad as mykad,
+                    m.link
+                FROM transactions t
+                LEFT JOIN personnels p
+                ON p.personnel_id = t.personnel_id
+                LEFT JOIN modules m
+                ON t.module_id = m.id
+                LEFT JOIN files f
+                ON f.transaction_id = t.transaction_id
+                WHERE f.kategori in ('Tindakan Sektor W')
+                AND f.tarikh_hantar_dari_s NOT IN ('0000-00-00')
+                AND t.module_id = :module_id
+                AND p.mykad LIKE :find
+                GROUP BY f.transaction_id
+                ORDER BY f.id
+                DESC LIMIT $limit offset $offset
+                ";
+
+	    		$array['find'] = $find;
+	     }
+
+       if(isset($_GET['date_start']) && isset($_GET['date_end']))
+       {
+           $query = "
+                    SELECT
+                      t.id, t.datetime, t.submodule,
+                      p.file_no as file_no, p.name as name, p.mykad as mykad,
+                      m.link
+                    FROM transactions t
+                    LEFT JOIN personnels p
+                    ON p.personnel_id = t.personnel_id
+                    LEFT JOIN modules m
+                    ON t.module_id = m.id
+                    LEFT JOIN files f
+                    ON f.transaction_id = t.transaction_id
+                    WHERE f.kategori in ('Tindakan Sektor W')
+                    AND f.tarikh_hantar_dari_s NOT IN ('0000-00-00')
+                    AND t.module_id = :module_id
+                    AND datetime BETWEEN :date_start AND :date_end
+                    ORDER BY t.id
+                    DESC LIMIT $limit OFFSET $offset
+                    ";
+            $array['date_start'] = $_GET['date_start'];
+            $array['date_end']   = $_GET['date_end'];
+       }
+
+		}
+
+    if(!Auth::sector_w())
+    {
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+        $year = date("Y");
+
+        $query   = "
+                   SELECT
+                      t.id, t.datetime, t.submodule,
+                      p.file_no as file_no, p.name as name, p.mykad as mykad,
+                      m.link
+                   FROM transactions t
+                   LEFT JOIN personnels p
+                   ON t.personnel_id = p.personnel_id
+                   LEFT JOIN modules m
+                   ON t.module_id = m.id
+                   WHERE t.module_id = :module_id
+                   AND t.user_id IN ($userIDs)
+                   AND YEAR(datetime) = $year
+                   ORDER BY t.id
+                   DESC LIMIT $limit OFFSET $offset
+                   ";
+
+		     if(isset($_POST['find']))
+	       {
+	    			 $find   = '%' . $_POST['find'] . '%';
+	    			 $query  = "
+                       SELECT
+                          t.id, t.datetime, t.submodule,
+                          p.file_no as file_no, p.name as name, p.mykad as mykad,
+                          m.link
+                       FROM transactions t
+                       LEFT JOIN personnels p
+                       ON t.personnel_id = p.personnel_id
+                       LEFT JOIN modules m
+                       ON t.module_id = m.id
+                       WHERE t.module_id = :module_id
+                       AND p.mykad like :find
+                       AND t.user_id IN ($userIDs)
+                       ORDER BY t.id
+                       DESC LIMIT $limit OFFSET $offset
+                       ";
+	    			  $array['find'] = $find;
 	        }
 
-		} else {
+	        if(isset($_GET['date_start']) && isset($_GET['date_end']))
+	        {
+	    			  $query = "
+                       SELECT
+                          t.id, t.datetime, t.submodule,
+                          p.file_no as file_no, p.name as name, p.mykad as mykad,
+                          m.link
+                        FROM transactions t
+                        LEFT JOIN personnels p
+                        ON t.personnel_id = p.personnel_id
+                        LEFT JOIN modules m
+                        ON t.module_id = m.id
+                        WHERE t.module_id = :module_id
+                        AND t.user_id IN ($userIDs)
+                        AND datetime BETWEEN :date_start AND :date_end
+                        ORDER BY t.id
+                        DESC LIMIT $limit OFFSET $offset
+                        ";
+	    			   $array['date_start'] = $_GET['date_start'];
+	    			   $array['date_end']   = $_GET['date_end'];
+	        }
 
-			if(Auth::penyedia())
-			{
-				$const   = "module_id = :module_id && transactions.user_id = :user_id order by transactions.id desc limit $limit offset $offset";
-
-				$query   = "select * from transactions where $const";
-		    $user_id = Auth::getUser_id();
-
-		    	if(isset($_POST['find']))
-	        	{
-	    			$find          = '%' . $_POST['find'] . '%';
-	    			$query         = "select * from personnels, transactions where transactions.personnel_id = personnels.personnel_id && mykad like :find && $const";
-	    			$array['find'] = $find;
-	        	}
-
-	        	if(isset($_GET['date_start']) && isset($_GET['date_end']))
-	        	{
-
-	    			$query = "select * from transactions where datetime BETWEEN :date_start AND :date_end && $const";
-	    			$array['date_start'] = $_GET['date_start'];
-	    			$array['date_end']   = $_GET['date_end'];
-
-	        	}
-
-	        	$array['user_id']    = $user_id;
-
-			} else {
-
-				$const   = "module_id = :module_id group by personnel_id order by id desc limit $limit offset $offset ";
-
-				$query = "select * from transactions where $const";
-
-		    	if(isset($_POST['find']))
-	        	{
-	    	    	$find  = '%' . $_POST['find'] . '%';
-	    	    	$query = "select * from personnels, transactions where transactions.personnel_id = personnels.personnel_id && mykad like :find && $const";
-
-	    	    	$array['find'] = $find;
-	        	}
-
-	        	if(isset($_GET['date_start']) && isset($_GET['date_end']))
-	        	{
-
-	    			$query = "select * from transactions where datetime BETWEEN :date_start && :date_end && module_id = :module_id && transactions.user_id = :user_id order by transactions.id desc limit $limit offset $offset";
-	    			$array['date_start'] = $_GET['date_start'];
-	    			$array['date_end']   = $_GET['date_end'];
-
-	        	}
-			}
 		}
 
 		$module = new Module();
@@ -82,7 +227,7 @@ class Transactions extends Controller
 
 		$array['module_id']  = $module->id;
 
-		$data = $transaction->query($query,$array);
+		$data = $transaction->describe($query,$array);
 
 		$this->view('transaction/index', [
 			'rows'=>$data,
@@ -101,227 +246,173 @@ class Transactions extends Controller
 
       if(!Auth::logged_in())
 		  {
-			     $this->redirect('login');
+			    $this->redirect('login');
 		  }
 
-		  $module = new Module();
-		  $module = $module->first('id', $id);
-
-		  $transaction = new Transaction();
-		  $data = $transaction->where('module_id',$id);
-
-      $pager       = new Pager();
-
-		  if(!Auth::sector_w())
-		  {
-			    $transaction = new Transaction();
-
-			      if(Auth::penyedia())
-			      {
-				        $data = $transaction->where_and('user_id', Auth::getUser_id(), 'module_id', $id);
-
-				        foreach ($data as $value) {
-
-					         $array[] = $value->transaction_id;
-
-				        }
-
-			      }
-
-            if(Auth::penyemak())
-  			    {
-              //get users under same unit
-                $user = new User();
-      				  $data = $user->where_not('sector_id', Auth::getSector_id(), 'unit_id', Auth::getNot_unit_id());
-
-      				  foreach ($data as $value) {
-
-                  $array[] = $value->user_id;
-
-      					}
-
-      				  $string = "";
-
-      				  foreach ($array as $key) {
-
-      					   $string .= "'" .$key. "',";
-      				  }
-
-      				  $string = trim($string,",");
-
-  				      $data = $transaction->where_and_in('user_id', $string, 'module_id', $id);
-
-  				      foreach ($data as $value) {
-
-  					       $array[] = $value->transaction_id;
-
-  				      }
-
-  			    }
-
-            if(Auth::pengesah())
-    			  {
-
-                $user = new User();
-        				$data = $user->findAll();
-
-        				foreach ($data as $value) {
-
-                    $array[] = $value->user_id;
-
-                }
-
-        			  $string = "";
-
-        				foreach ($array as $key) {
-
-        					  $string .= "'" .$key. "',";
-        				}
-
-        				$string = trim($string,",");
-
-    				    $data = $transaction->where_and_in('user_id', $string, 'module_id', $id);
-
-    				    foreach ($data as $value) {
-
-    					     $array[] = $value->transaction_id;
-
-    				    }
-
-    			   }
-
-             $string = "";
-
-             foreach ($array as $key) {
-
-                $string .= "'" .$key. "',";
-             }
-
-             $string = trim($string,",");
-
-                //elaun_kemudahan_lain
-                if ($id == "3")
-                {
-                    $query1a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_1 <= 14 and kpi_1 > 0";
-                    $result1a = $transaction->describe($query1a);
-                    $result1b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_1', '0');
-                    $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
-                    $kpi_1_count = 14;
-
-                    $kpi_2    = "";
-                    $result2a = $result2b = array();
-
-                    $kpi_3    = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
-
-                }
-
-                //cuti
-                else if ($id == "4")
-                {
-
-                    $query1a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_1 <= 14 and kpi_1 > 0";
-                    $result1a = $transaction->describe($query1a);
-                    $result1b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_1', '0');
-                    $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
-                    $kpi_1_count = 14;
-
-                    $query2a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_2 <= 14 and kpi_2 > 0";
-                    $result2a = $transaction->describe($query2a);
-                    $result2b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_2', '0');
-                    $kpi_2    = "Tarikh Terima Dokumen ke Tarikh Kemuka SPECK (14 Hari)";
-
-                    $kpi_3    = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
-
-                }
-
-                //penamatan_perkhidmatan
-                else if ($id == "6")
-                {
-                  //tarikh dokumen lengkap ke Tarikh Kemuka KWAP
-                    $query1a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_1 <= 30 and kpi_1 > 0";
-                    $result1a = $transaction->describe($query1a);
-                    $result1b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_1', '0');
-                    $kpi_1    = "Tarikh Dokumen Lengkap ke KWAP (30 Hari)";
-                    $kpi_1_count = 30;
-                    $result2a = $result2b = array();
-                    $kpi_2    = "";
-                    $kpi_3    = "Tarikh Kelulusan Persaraan / Tarikh KWAP ke Tarikh Sah Kew.8 (7 Hari)";
-
-                }
-
-                else if ($id == "8")
-                {
-                  //tarikh dokumen lengkap ke Tarikh Kemuka KWAP
-                    $query1a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_1 <= 14 and kpi_1 > 0";
-                    $result1a = $transaction->describe($query1a);
-                    $result1b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_1', '0');
-                    $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
-                    $kpi_1_count = 14;
-                    $result2a = $result2b = array();
-                    $kpi_2    = "";
-                    $kpi_3    = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
-
-                }
-
-                else
-                {
-                  $query1a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_1 <= 14 and kpi_1 > 0";
-                  $result1a = $transaction->describe($query1a);
-                  $result1b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_1', '0');
-                  $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
-                  $kpi_1_count = 14;
-                  $result2a = $result2b = array();
-                  $kpi_2    = "";
-                  $kpi_3    = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
-                }
-
-
-                //Tarikh Kelulusan || Tarikh Kemuka ke KWAP (untuk persaraan) ke Tarikh Sah Kew.8
-                  $query3a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_3 <= 7 and kpi_3 > 0";
-                  $result3a = $transaction->describe($query3a);
-                  $result3b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_3', '0');
-
-
-                //HRMIS
-                  $query4a  = "select count(*) as count from transactions where transaction_id in ($string) and kpi_4 <= 14 and kpi_4 > 0";
-                  $result4a = $transaction->describe($query4a);
-                  $result4b = $transaction->count_where_and_not('transaction_id', $string, 'kpi_4', '0');
-
-		   }
-
-		  if(isset($_GET['date_start']) && isset($_GET['date_end']))
-	    {
-
-	    	$query = "select * from transactions, files where transactions.datetime BETWEEN :date_start && :date_end && $const";
-
-	    	$array['date_start'] = $_GET['date_start'];
-	    	$array['date_end']   = $_GET['date_end'];
-
-	    }
-
-	    $count['result1a']   = $result1a;
-      $count['result1b']   = $result1b;
-      $item['kpi_1']       = $kpi_1;
-      $item['kpi_1_count'] = $kpi_1_count;
-
-      $count['result2a'] = $result2a;
-      $count['result2b'] = $result2b;
-      $item['kpi_2']     = $kpi_2;
-
-      $count['result3a'] = $result3a;
-      $count['result3b'] = $result3b;
-      $item['kpi_3']     = $kpi_3;
-
-      $count['result4a'] = $result4a;
-      $count['result4b'] = $result4b;
-
-		$this->view('transaction/laporan', [
-
+      $user    = new User();
+      $userIDs = $this->getUsersIDs($user);
+
+      $module = new Module();
+      $module = $module->first('id', $id);
+
+      $transaction = new Transaction();
+      $limit   = 10;
+      $pager   = new Pager($limit);
+      $offset  = $pager->offset;
+
+      $transactionIDs = $this->getTransactionsID($userIDs, $id, $transaction);
+
+      if(isset($_GET['date_start']) && isset($_GET['date_end']))
+      {
+          $time        = "00:00:00";
+          $date_start  = $_GET['date_start'];
+          $date_end    = $_GET['date_end'];
+          $dateFilter  = "
+                         AND datetime >= '$date_start'
+                         AND datetime <= '$date_end'
+                         ";
+      }
+      else
+      {
+          $year = date("Y");
+          $dateFilter = "
+                         AND YEAR(datetime) = $year
+                         ";
+      }
+
+      $query   = "
+                 SELECT
+                    t.id as t_id, t.datetime, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.transaction_id,
+                    p.file_no, p.name as p_name,
+                    m.link, m.name as m_name, m.id as m_id
+                 FROM transactions t
+                 LEFT JOIN personnels p
+                 ON t.personnel_id = p.personnel_id
+                 LEFT JOIN modules m
+                 ON t.module_id = m.id
+                 WHERE t.user_id in ($userIDs)
+                 AND t.module_id in ($id)
+                 $dateFilter
+                 ORDER BY t.id
+                 DESC LIMIT $limit OFFSET $offset
+                 ";
+      $data  = $transaction->describe($query);
+
+      //elaun_kemudahan_lain
+      if ($id == "3")
+      {
+         $query1a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 <= 14 and kpi_1 > 0 $dateFilter";
+         $result1a = $transaction->describe($query1a);
+         $query1b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 not in (0) $dateFilter";
+         $result1b = $transaction->describe($query1b);
+         $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
+         $kpi_1_count = 14;
+
+         $kpi_2    = "";
+         $result2a = $result2b = array();
+
+         $kpi_3    = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
+      }
+
+      //cuti
+      else if ($id == "4")
+      {
+
+          $query1a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 <= 14 and kpi_1 > 0 $dateFilter";
+          $result1a = $transaction->describe($query1a);
+          $query1b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 not in ('0') $dateFilter";
+          $result1b = $transaction->describe($query1b);
+          $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
+          $kpi_1_count = 14;
+
+          $query2a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_2 <= 14 and kpi_2 > 0 $dateFilter";
+          $result2a = $transaction->describe($query2a);
+          $query2b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_2 not in ('0') $dateFilter";
+          $result2b = $transaction->query($query2b);
+          $kpi_2    = "Tarikh Terima Dokumen ke Tarikh Kemuka SPECK (14 Hari)";
+          $kpi_3    = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
+
+      }
+
+      //penamatan_perkhidmatan
+      else if ($id == "6")
+      {
+          //tarikh dokumen lengkap ke Tarikh Kemuka KWAP
+          $query1a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 <= 30 and kpi_1 > 0 $dateFilter";
+          $result1a = $transaction->describe($query1a);
+          $query1b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 not in ('0') $dateFilter";
+          $result1b = $transaction->describe($query1b);
+          $kpi_1    = "Tarikh Dokumen Lengkap ke KWAP (30 Hari)";
+          $kpi_1_count = 30;
+          $result2a = $result2b = array();
+          $kpi_2    = "";
+          $kpi_3    = "Tarikh Kelulusan Persaraan / Tarikh KWAP ke Tarikh Sah Kew.8 (7 Hari)";
+
+      }
+
+      else if ($id == "8")
+      {
+            //tarikh dokumen lengkap ke Tarikh Kemuka KWAP
+            $query1a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 <= 14 and kpi_1 > 0 $dateFilter";
+            $result1a = $transaction->describe($query1a);
+            $query1b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 not in ('0') $dateFilter";
+            $result1b = $transaction->describe($query1b);
+            $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
+            $kpi_1_count = 14;
+            $result2a = $result2b = array();
+            $kpi_2    = "";
+            $kpi_3    = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+
+      }
+
+      else
+      {
+            $query1a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 <= 14 and kpi_1 > 0 $dateFilter";
+            $result1a = $transaction->describe($query1a);
+            $query1b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_1 not in ('0') $dateFilter";
+            $result1b = $transaction->describe($query1b);
+            $kpi_1    = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
+            $kpi_1_count = 14;
+            $result2a = $result2b = array();
+            $kpi_2    = "";
+            $kpi_3    = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+      }
+
+        //Tarikh Kelulusan || Tarikh Kemuka ke KWAP (untuk persaraan) ke Tarikh Sah Kew.8
+        $query3a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_3 <= 7 and kpi_3 > 0 $dateFilter";
+        $result3a = $transaction->describe($query3a);
+        $query3b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_3 not in ('0') $dateFilter";
+        $result3b = $transaction->describe($query3b);
+
+
+        //HRMIS
+        $query4a  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_4 <= 14 and kpi_4 > 0 $dateFilter";
+        $result4a = $transaction->describe($query4a);
+        $query4b  = "select count(*) as count from transactions where transaction_id in ($transactionIDs) and kpi_4 not in ('0') $dateFilter";
+        $result4b = $transaction->describe($query4b);
+
+	       $count['result1a']   = $result1a;
+         $count['result1b']   = $result1b;
+         $item['kpi_1']       = $kpi_1;
+         $item['kpi_1_count'] = $kpi_1_count;
+
+         $count['result2a'] = $result2a;
+         $count['result2b'] = $result2b;
+         $item['kpi_2']     = $kpi_2;
+
+         $count['result3a'] = $result3a;
+         $count['result3b'] = $result3b;
+         $item['kpi_3']     = $kpi_3;
+
+         $count['result4a'] = $result4a;
+         $count['result4b'] = $result4b;
+
+	  $this->view('transaction/laporan', [
 			'rows'=>$data,
-			'module'=>$module,
 			'count'=>$count,
       'item'=>$item,
-      'pager'=>$pager
+      'pager'=>$pager,
+      'module'=>$module
 
 		]);
 	}
@@ -332,38 +423,89 @@ class Transactions extends Controller
 		$module   = $module->first('link', $link);
 
 		$transaction  = new Transaction();
-		$result = $transaction->first('id', $id);
+
+    $query = "
+             SELECT
+                t.*,
+                p.id AS p_id,
+                p.name AS personnel_name,
+                p.file_no AS file_no,
+                p.mykad AS mykad,
+                p.penempatan,
+                p.mykad,
+                p.file_no,
+                g.name AS grade_name,
+                d.name AS department_name
+            FROM transactions t
+            LEFT JOIN personnels p ON p.personnel_id = t.personnel_id
+            LEFT JOIN grades g ON g.id = p.grade_id
+            LEFT JOIN departments d ON d.id = p.department_id
+            WHERE t.id = $id;
+            ";
+		$result = $transaction->describe($query);
 
 		$file = new File();
 
 		if(!Auth::sector_w())
 		{
-		    $query = "select * from files where transaction_id = :transaction_id order by tarikh_disediakan desc";
-
-		    $sql                   = "select * from transactions where module_id = :module_id and personnel_id = :personnel_id";
-		    $items['module_id']    = $module->id;
-		    $items['personnel_id'] = $result->personnel_id;
-
+		    $query = "
+                  SELECT
+                    files.*,
+                    penyedia.name AS penyedia_name,
+                    penyemak.name AS penyemak_name,
+                    pengesah.name AS pengesah_name,
+                    pic_sektor_w.name AS pic_sektor_w_name
+                  FROM files
+                  LEFT JOIN users AS penyedia
+                      ON files.penyedia_id = penyedia.user_id
+                  LEFT JOIN users AS penyemak
+                      ON files.penyemak_id = penyemak.user_id
+                  LEFT JOIN users AS pengesah
+                      ON files.pengesah_id = pengesah.user_id
+                  LEFT JOIN users AS pic_sektor_w
+                      ON files.pic_sektor_w_id = pic_sektor_w.user_id
+                  where transaction_id = :transaction_id
+                  order by tarikh_disediakan
+                  desc
+                  ";
 		} else {
 
-			$query = "select * from files where transaction_id = :transaction_id &&  kategori in ('Tindakan Sektor W') &&  tarikh_hantar_dari_s not in ('0000-00-00') order by tarikh_disediakan desc";
-
+			$query = "
+                SELECT
+                    files.*,
+                    penyedia.name AS penyedia_name,
+                    penyemak.name AS penyemak_name,
+                    pengesah.name AS pengesah_name,
+                    pic_sektor_w.name AS pic_sektor_w_name
+                FROM files
+                LEFT JOIN users AS penyedia
+                    ON files.penyedia_id = penyedia.user_id
+                LEFT JOIN users AS penyemak
+                    ON files.penyemak_id = penyemak.user_id
+                LEFT JOIN users AS pengesah
+                    ON files.pengesah_id = pengesah.user_id
+                LEFT JOIN users AS pic_sektor_w
+                    ON files.pic_sektor_w_id = pic_sektor_w.user_id
+                WHERE transaction_id = :transaction_id
+                AND kategori in ('Tindakan Sektor W') and
+                tarikh_hantar_dari_s NOT IN ('0000-00-00')
+                ORDER BY tarikh_disediakan
+                DESC
+                ";
 		}
 
+		$array['transaction_id'] = $result[0]->transaction_id;
 
-		$array['transaction_id'] = $result->transaction_id;
-
-		$files = $file->query($query,$array);
+		$files = $file->describe($query,$array);
 
 		$data['module']  = $module;
-		$data['row']     = $result;
+		$data['row']     = $result[0];
 		$data['files']   = $files;
 		$data['id']      = $id;
 
-		$this->view('transaction/'. $link . '/display', [
+		$this->view('transaction/display', [
 			'data'=>$data,
 		]);
-
 	}
 
 	public function personnel($link = null)
@@ -378,7 +520,6 @@ class Transactions extends Controller
 			$this->redirect('access_denied');
 		}
 
-
 		$errors  = array();
 		$data  = array();
 
@@ -386,15 +527,15 @@ class Transactions extends Controller
 		$module  = $module->first('link', $link);
 
  		$department   = new Department();
-        $departments  = $department->findAll();
+    $departments  = $department->findAll();
 
-        $grade  = new Grade();
-        $query = "select * from grades order by name asc";
-        $grades = $grade->query($query);
+    $grade  = new Grade();
+    $query = "select * from grades order by name asc";
+    $grades = $grade->query($query);
 
-        $personnel = new Personnel();
+    $personnel = new Personnel();
 
-        if(isset($_GET['find'])) {
+    if(isset($_GET['find'])) {
 
 			$find  = '%' . $_GET['find'] . '%';
 			$query = "select * from personnels where mykad like :find";
@@ -476,11 +617,18 @@ class Transactions extends Controller
 		$module   = $module->first('link', $link);
 
 		$errors  = array();
+    $transaction = new Transaction();
+    $query = "
+              SELECT t.*,
+              p.penempatan, p.name AS personnel_name
+              FROM transactions t
+              LEFT JOIN personnels p
+              ON t.personnel_id = p.personnel_id
+              WHERE t.id = $id
+              ";
+    $data = $transaction->query($query);
 
-		$transaction = new Transaction();
-		$data = $transaction->first('id', $id);
-
-		$penempatan = $data->personnel->penempatan;
+    $penempatan = $data[0]->penempatan;
 
 		if($link == "pertukaran")
 		{
@@ -569,7 +717,6 @@ class Transactions extends Controller
 			}
 		}
 
-
 		if($link == "prestasi")
 		{
 			if(count($_POST) > 0)
@@ -588,7 +735,6 @@ class Transactions extends Controller
 
  			}
 		}
-
 
     if($link == "cuti")
 		{
@@ -841,8 +987,8 @@ class Transactions extends Controller
 
           if(!empty($_POST['col_2']) && !empty($_POST['col_4']))
           {
-            if($_POST['col_9'] > 1)
-            {
+             //condition set as jika tiada kew8 if 1, ada if 2, tiada
+
               $start = new DateTime($_POST['col_2']);
               $end   = new DateTime($_POST['col_4']);
               $end->modify('+1 day');
@@ -874,78 +1020,96 @@ class Transactions extends Controller
                   }
 
                   $_POST['kpi_1'] = $days;
-               }
+
+             }
+
+             if($_POST['col_9'] > 1)
+             {
+               $_POST['status'] = "Selesai";
              }
              $transaction->update($id, $_POST);
  			     }
 		    }
 
-
 		$submodule  = new Submodule();
  		$submodules = $submodule->where('module_id', $module->id);
 
 		$this->view('transaction/'. $link .'/edit', [
-			'row'=>$data,
+			'row'=>$data[0],
 			'module'=>$module,
 			'submodules'=>$submodules,
 			'errors'=>$errors
 		]);
 	}
-
-	public function plus($personnel_id = null, $module_id = null, $link = null)
-	{
-
-		$item['transaction_id'] = "TR" . rand();
-		$item['status']         = 'Belum Sediakan';
-		$item['module_id']      = $module_id;
-		$item['personnel_id']   = $personnel_id;
-
-		$transaction  = new Transaction();
-		$transaction->insert($item);
-
-		$transaction  = new Transaction();
-		$data  		  = $transaction->first('transaction_id', $item['transaction_id']);
-
-		$id = $data->id;
-
-		$this->redirect('transactions/edit/' . $link . '/' . $id);
-
-	}
-
   //HRMIS || BPK
-	public function update($link = null, $id = null)
+	public function record($link = null, $id = null)
 	{
-		$transaction    = new Transaction();
-		$data           = $transaction->first('id', $id);
-		$transaction_id = $data->transaction_id;
+      $module = new Module();
+      $module = $module->first('link', $link);
 
-		$file = new File();
-		$result = $file->last('transaction_id', $transaction_id);
+		  $transaction = new Transaction();
+      $query       = "
+                     SELECT
+                        t.*,
+                        p.id AS p_id,
+                        p.name AS personnel_name,
+                        p.file_no AS file_no,
+                        p.mykad AS mykad,
+                        p.penempatan,
+                        p.mykad,
+                        p.file_no,
+                        g.name AS grade_name,
+                        d.name AS department_name
+                    FROM transactions t
+                    LEFT JOIN personnels p ON p.personnel_id = t.personnel_id
+                    LEFT JOIN grades g ON g.id = p.grade_id
+                    LEFT JOIN departments d ON d.id = p.department_id
+                    WHERE t.id = $id;
+                    ";
+      $result = $transaction->describe($query);
 
-		$tarikh_selesai_proses = $result->tarikh_selesai_proses;
+      $status  = $result[0]->status;
+      $user_id = $result[0]->user_id;
+      $transaction_id = $result[0]->transaction_id;
 
-		if(count($_POST) > 0)
- 		{
- 			$start = new DateTime($tarikh_selesai_proses);
+      $file     = new File();
+      $prevFileData = $file->query("select * from files where transaction_id = :transaction_id order by tarikh_disediakan desc limit 1",['transaction_id'=>$transaction_id]);
+      $prevFileData = isset($prevFileData[0]) ? $prevFileData[0] : [];
 
- 			if(empty($_POST['tarikh_hrmis']))
- 			{
- 				$end   = new DateTime($_POST['tarikh_bpk']);
- 			}
-			else if(empty($_POST['tarikh_bpk']))
- 			{
- 				$end   = new DateTime($_POST['tarikh_hrmis']);
- 			}
- 			else
- 			{
- 				$array = array($_POST['tarikh_bpk'], $_POST['tarikh_hrmis']);
- 				$date  = max($array);
- 				$end   = new DateTime($date);
- 			}
 
- 			$end->modify('+1 day');
+      $tarikh_selesai_proses = null; // Default value in case it's not set or is null
 
-		   	$interval = $end->diff($start);
+      if (isset($prevFileData->tarikh_selesai_proses) && $prevFileData->tarikh_selesai_proses !== null) {
+            $tarikh_selesai_proses = $prevFileData->tarikh_selesai_proses;
+      }
+
+      if ($status !== "Selesai") {
+          // Redirect and pass a custom message
+          $this->redirect('access_denied', ['message' => 'Transaksi belum selesai.']);
+      }
+
+      if(count($_POST) > 0)
+ 		  {
+ 			    $start = new DateTime($tarikh_selesai_proses);
+
+ 			    if(empty($_POST['tarikh_hrmis']))
+ 			    {
+ 				       $end   = new DateTime($_POST['tarikh_bpk']);
+ 			    }
+			    else if(empty($_POST['tarikh_bpk']))
+ 			    {
+ 				        $end   = new DateTime($_POST['tarikh_hrmis']);
+ 			    }
+ 			    else
+ 			    {
+ 				        $array = array($_POST['tarikh_bpk'], $_POST['tarikh_hrmis']);
+ 				        $date  = max($array);
+ 				        $end   = new DateTime($date);
+ 			    }
+
+ 			    $end->modify('+1 day');
+
+		   	  $interval = $end->diff($start);
       		$days     = $interval->days;
       		$period   = new DatePeriod($start, new DateInterval('P1D'), $end);
       		$holiday  = new Holiday();
@@ -973,14 +1137,15 @@ class Transactions extends Controller
 
          	$_POST['kpi_4'] = $days;
 
- 			$transaction->update($id, $_POST);
+ 			    $transaction->update($id, $_POST);
+ 		  }
 
+      $data['row']    = $result[0];
+      $data['module'] = $module;
 
- 		}
-
-		$this->view('transaction/update', [
-			'row'=>$data,
-		]);
-	}
+		  $this->view('transaction/record', [
+			     'data'=>$data,
+		  ]);
+	 }
 
 }

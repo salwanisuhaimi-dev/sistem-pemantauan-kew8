@@ -5,7 +5,7 @@
  */
 class Login extends Controller
 {
-	
+
 	function index()
 	{
 		// code...
@@ -23,7 +23,7 @@ class Login extends Controller
  					if(password_verify($_POST['password'], $row->password))
  					{
  						Auth::authenticate($row);
- 						$this->redirect('/home');	
+ 						$this->redirect('/home');
  					} else
  					{
  						$errors['mykad'] = "Kad Pengenalan atau Kata Laluan salah";
@@ -31,14 +31,13 @@ class Login extends Controller
  			    } else
  			    {
  			    	$errors['verified'] = "Akaun ini masih belum disahkan. Sila hubungi pentadbir.";
+ 			    }
 
- 			    }   
-  			
  			} else
  			{
  				$errors['unknown'] = "Kad Pengenalan atau Kata Laluan salah.";
  			}
-  			
+
  		}
 
 		$this->view('login',[

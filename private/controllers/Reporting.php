@@ -8,7 +8,9 @@ class Reporting extends Controller
 {
     private function getPersonnelIDs($personnel, $penempatan)
     {
-        $personnelRecords = $personnel->where('penempatan', $penempatan);
+        $query = "SELECT * from personnels WHERE penempatan = '$penempatan'";
+        $personnelRecords = $personnel->describe($query);
+
         if ($personnelRecords) {
           // Map personnel IDs to add double quotes, then join them with commas
             $personnelIDs = array_map(fn($record) => "\"{$record->personnel_id}\"", $personnelRecords);
@@ -19,7 +21,13 @@ class Reporting extends Controller
 
     private function getPersonnelIDsFromData($transaction, $personnelIDs)
     {
-        $personnelData    = $transaction->where_and_not('personnel_id', $personnelIDs, 'kpi_3', '0');
+        $query = "
+                SELECT *
+                FROM transactions
+                WHERE personnel_id IN ($personnelIDs)
+                AND kpi_3 not in ('0')
+                ";
+        $personnelData   = $transaction->describe($query);
         if ($personnelData) {
           // Map personnel IDs to add double quotes, then join them with commas
             $personnelIDs = array_map(fn($record) => "\"{$record->personnel_id}\"", $personnelData);

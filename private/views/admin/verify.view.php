@@ -1,7 +1,7 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/alt_nav')?>
 
-<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 100px">
+<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 60px">
 	<?php $this->view('admin/tab', ['link'=>$link])?>
 
 	<ul class="nav nav-tabs">
@@ -29,14 +29,14 @@
    				<option>Sahkan Pengguna</option>
    			</select>
   		</div>
-			
+
   		<div class="col-auto">
     		<button type="submit" class="btn btn-primary mb-3">Simpan</button>
   		</div>
 
 	<div class="card-group" style="max-width: 1800px; overflow-x: auto;">
 
-	<?php if($rows):?>
+	<?php if(isset($rows) && $rows):?>
 		<table class="table table-striped">
 			<tr>
 				<td><input type="checkbox" name="" id="check_all"></td>
@@ -46,10 +46,10 @@
 				<th>E-mel</th>
 				<th>Sektor</th>
 				<th>Unit</th>
-				<th>Jawatan</th>		
-			</tr>	
-		<?php 
-		foreach ($rows as $row):?>					 
+				<th>Jawatan</th>
+			</tr>
+		<?php
+		foreach ($rows as $row):?>
 			<tr>
 				<td>
 					<input type="checkbox" value="<?= $row->id?>" name="checkbox[]">
@@ -60,25 +60,21 @@
 					</a>
 					<a href="<?=ROOT?>/admin/delete/<?= $link ?>/<?=$row->id?>">
 					 	<button class="btn-sm btn btn-danger"><i class="fa fa-trash-alt"></i></button>
-					</a>		
+					</a>
 				</td>
 				<td><?=$row->name?></td>
 				<td><?=$row->mykad?></td>
 				<td><?=$row->email?></td>
                 <td><?=$row->sector->name?></td>
                 <td><?=$row->unit->name?></td>
-                <td><?=$row->position->name?></td>		
+                <td><?=$row->position->name?></td>
 			</tr>
-
-		<?php endforeach;?>	
 		</table>
+		<?php endforeach;?>
 	</form>
 	<?php else:?>
-
-   			<div class="col-md-6 offset-md-3">Tiada transaksi</div>
-
+   			<div class="col-md-6 offset-md-3">Tiada Pengguna</div>
 	<?php endif;?>
-
 	</div>
 </div>
 

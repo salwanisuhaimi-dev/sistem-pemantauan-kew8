@@ -2,16 +2,6 @@
 <?php $this->view('includes/nav')?>
 
 <div class="container-fluid p-4 shadow mx-auto" style="margin-top: 100px; max-width: 600px">
-
-	<nav aria-label="breadcrumb">
-  		<ol class="breadcrumb">
-    		<li class="breadcrumb-item"><a href="<?= ROOT?>/home">Halaman Utama</a></li>
-    		<li class="breadcrumb-item"><a href="">Tukar Kata Laluan</a></li>
-    		    
-  		</ol>
-	</nav>
-
-
 	                        <form method="post">
 	                        	<center><h4>Tukar Kata Laluan</h4></center><br>
                                 <?php if(count($errors) > 0):?>
@@ -40,16 +30,16 @@
                                 <div class="input-group mb-3">
                                     <input type="password" class="form-control" placeholder="Masukkan Kata Laluan Baru" value="" name="password1" id="password1" autofocus>
                                     <span class="input-group-text"  onclick="seePassword1()"><i class="fa fa-eye"></i></span>
-                                   
+
                                 </div>
-                                
+
 
                                 <div class="input-group mb-3">
                                     <input type="password" class="form-control" placeholder="Sahkan Kata Laluan Baru" value="" name="password2" id="password2">
                                   	<span class="input-group-text"  onclick="seePassword2()"><i class="fa fa-eye"></i></span>
                                 </div>
                                 <div class="row">
-                                    <div class="d-grid gap-2">      
+                                    <div class="d-grid gap-2">
                                         <button class="btn btn-primary">Simpan</button>
                                     </div>
                                 </div>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * 
+ *
  */
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -23,16 +23,16 @@ class Reset_password extends Controller
 
 			if($row = $user->first('email', $_POST['email']))
 			{
-			
+
 				$gmail = new PHPMailer(true);
-			
+
 				$gmail->isSMTP();
 				$gmail->CharSet = "utf-8";
 				$gmail->Host = 'smtp.gmail.com';
 				$gmail->SMTPAuth = true;
 				$gmail->Username = 'salwani.suhaimi99@gmail.com';
 				$gmail->Password = 'gwjmwkzljykizlvc';
-				$gmail->SMTPSecure = 'tsl';
+				$gmail->SMTPSecure = 'tls';
 				$gmail->Port = 587;
 				$gmail->SMTPOptions = array(
     				'ssl' => array(
@@ -42,27 +42,26 @@ class Reset_password extends Controller
     				)
 				);
 				$gmail->setFrom('salwani.suhaimi99@gmail.com');
-			
+
 				$gmail->addAddress($row->email);
-			
+
 				$gmail->isHTML(true);
-			
+
 				$gmail->Subject = "KATA LALUAN SEMENTARA - SISTEM PEMANTAUAN PERGERAKAN KEWANGAN. 8";
 
 				$temp_password = random_string(12);
 
 				$gmail->Body = "Kata laluan sementara untuk akaun anda adalah " . $temp_password;
-			
+
 				$gmail->send();
 
 				$messages[] = "Sila buka emel untuk mendapatkan kata laluan sementara.";
 
 				$data['password'] = $temp_password;
 
-				$user->update($row->id, $data);	
-
+				$user->update($row->id, $data);
 			}
-			else 
+			else
 			{
 				$errors[] = "Tiada emel yang berdaftar dengan sistem.";
 			}

@@ -1,10 +1,10 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/alt_nav')?>
 
-<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 100px">
-			
+<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 60px">
+
 		<?php $this->view('admin/tab', ['link'=>$link]);?>
-		
+
 	<ul class="nav nav-tabs">
   		<li class="nav-item">
     			<a class="nav-link active" aria-current="page" href="#">Fields</a>
@@ -19,7 +19,7 @@
   			</li>
   		<?php endif; ?>
     </ul>
-	 
+
 	 <br>
 
 		<div class="card-group">
@@ -34,8 +34,8 @@
 				        <th>Default</th>
 				        <th>Extra</th>
 				        <th>Tindakan</th>
-			      </tr>	
-		<?php foreach ($rows as $row):?>					 
+			      </tr>
+		<?php foreach ($rows as $row):?>
 			      <tr>
 			      		<td></td>
 				        <td><?= $row->Field?></td>
@@ -50,7 +50,7 @@
 					        </a>
 							<a href="<?=ROOT?>/admin/delete_col/<?= $link ?>/<?=$row->Field?>">
 					 			<button class="btn-sm btn btn-danger" <?= Auth::is_admin()?'hidden':''?>><i class="fa fa-trash-alt"></i></button>
-							</a>		
+							</a>
 				        </td>
 			      </tr>
 		<?php endforeach;?>
@@ -62,7 +62,7 @@
 					<input type="text" name="column" class="form-control" id="column" placeholder="column">
 				</td>
 				<td>
-					<input type="text" name="datatype" class="form-control" placeholder="datatype">			
+					<input type="text" name="datatype" class="form-control" placeholder="datatype">
 				</td>
 				<td>
   					<input class="form-check-input mt-2" type="checkbox" name="null" value="NULL">

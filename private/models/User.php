@@ -1,28 +1,31 @@
 <?php
 
 /**
- * 
+ *
  */
 class User extends Model
 {
 	protected $allowedColumns = [
     	'user_id',
-        'name',
+      'name',
     	'mykad',
     	'email',
     	'password',
     	'sector_id',
-        'unit_id',
-        'not_unit_id',
-        'role_id',
+      'unit_id',
+      'not_unit_id',
+      'role_id',
     	'is_admin',
-        'position_id',
-        'is_verified'
+			'is_superadmin',
+      'position_id',
+      'is_verified',
+			'color',
     ];
 
     protected $beforeInsert = [
     	'make_user_id',
     	'hash_password',
+			'make_color'
     ];
 
     protected $beforeUpdate = [
@@ -42,12 +45,18 @@ class User extends Model
     	return $data;
     }
 
+		public function make_color($data)
+		{
+			 $data['color'] = "#000000";
+			 return $data;
+		}
+
     public function hash_password($data)
     {
     	if (isset($data['password'])){
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
         }
-        
+
         return $data;
     }
 
@@ -72,7 +81,7 @@ class User extends Model
             $this->errors['sector'] = "Sektor tidak wujud";
         }
 
- 
+
         if(count($this->errors) == 0)
         {
             return true;
@@ -86,9 +95,9 @@ class User extends Model
         $sector = new Sector();
         foreach ($data as $key => $row) {
             $result = $sector->where('id', $row->sector_id);
-            $data[$key]->sector = is_array($result) ? $result[0] : false;     
+            $data[$key]->sector = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
@@ -97,9 +106,9 @@ class User extends Model
         $unit = new Unit();
         foreach ($data as $key => $row) {
             $result = $unit->where('id', $row->unit_id);
-            $data[$key]->unit = is_array($result) ? $result[0] : false;     
+            $data[$key]->unit = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
@@ -108,9 +117,9 @@ class User extends Model
         $role = new Role();
         foreach ($data as $key => $row) {
             $result = $role->where('id', $row->role_id);
-            $data[$key]->role = is_array($result) ? $result[0] : false;     
+            $data[$key]->role = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 
@@ -119,9 +128,9 @@ class User extends Model
         $position = new Position();
         foreach ($data as $key => $row) {
             $result = $position->where('id', $row->position_id);
-            $data[$key]->position = is_array($result) ? $result[0] : false;     
+            $data[$key]->position = is_array($result) ? $result[0] : false;
         }
-       
+
         return $data;
     }
 }

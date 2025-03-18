@@ -14,7 +14,7 @@
 						<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
 				</li>
 				<li class="nav-item">
-						<a class="nav-link" href="<?= ROOT?>/transactions/<?= $result->module->link?>">Indeks</a>
+						<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['transaction']->link?>">Indeks</a>
 				</li>
 				<li class="nav-item">
 						<a class="nav-link active" aria-current="page" class="nav-link" href="#>">Pegawai</a>
@@ -25,19 +25,19 @@
     		<div class="col text-secondary pe-0">tagged:</div>
     		<div class="col">
 						<div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-	 							<?= ucwords($row->name)?>
+	 							<?= ucwords($data['personnel']->name)?>
  						</div>
 				</div>
     		<div class="col">
 						<div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-								<?= ucwords($row->department->name)?>
+								<?= ucwords($data['personnel']->department->name)?>
 						</div>
 				</div>
   	</div>
 </div>
 
 <div class="container-fluid p-4 shadow mx-auto mt-2" style="max-width: 1500px;">
-<?php if ($row): ?>
+<?php if ($data): ?>
 		<?php if(count($_POST) > 0): ?>
         <div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;"tabindex="-1" id="staticBackdrop" role="dialog">
             <div class="modal-dialog">
@@ -46,7 +46,7 @@
                      Disimpan
                     </div>
                     <div class="modal-footer">
-                        <a href="<?= ROOT?>/transactions/display/<?= $result->id?>/<?= $result->module->link?>" class="btn btn-secondary">Tutup</a>
+                        <a href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link?>" class="btn btn-secondary">Tutup</a>
                     </div>
                 </div>
             </div>
@@ -65,7 +65,7 @@
     								<tr>
     										<td><span>Nama</span></td>
     										<td colspan="3">
-    												<input class="form-control" type="" name="name" value="<?=ucwords($row->name)?>">
+    												<input class="form-control" type="" name="name" value="<?=ucwords($data['personnel']->name)?>">
     										</td>
     								</tr>
 										<tr>
@@ -73,19 +73,19 @@
     										<td>
     												<div class="input-group mb-3">
     														<span class="input-group-text">JPA(T)P.</span>
-  															<input type="text" class="form-control" maxlength="6" name="file_no" value="<?= substr($row->file_no, 8)?>">
+  															<input type="text" class="form-control" maxlength="6" name="file_no" value="<?= substr($data['personnel']->file_no, 8)?>">
 														</div>
     		    						</td>
     			        			<td><span>Kad Pengenalan</span></td>
     			        			<td>
-    				        				<input class="form-control" maxlength="12" type="text" name="mykad" value="<?=$row->mykad?>">
+    				        				<input class="form-control" maxlength="12" type="text" name="mykad" value="<?=$data['personnel']->mykad?>">
     			        			</td>
     			    		 </tr>
     			    		 <tr>
     			        		 <td><span>Gred</span></td>
     			        		 <td>
     			        				 <select class="form-select" name="grade" style="width: 100%">
-         					    		 		<option hidden value="<?= $row->grade->id ?>"><?=strtoupper($row->grade->name)?></option>
+         					    		 		<option hidden value="<?= $data['personnel']->grade->id ?>"><?=strtoupper($data['personnel']->grade->name)?></option>
   				    		     				<?php foreach ($grades as $grade):?>
   				    		     							<option style="text-transform: uppercase;"  value="<?= $grade->id ?>"><?= strtoupper($grade->name) ?></option>
 							     						<?php endforeach;?>
@@ -94,7 +94,7 @@
     			        		 <td><span>Bahagian</span></td>
     			        		 <td>
     				        			 <select style="text-transform: capitalize;width: 100%" class="form-select form-select-lg mb-3" name="department">
-  				    				 		 		<option hidden value="<?= $row->department->id ?>"><?=ucwords($row->department->name)?></option>
+  				    				 		 		<option hidden value="<?= $data['personnel']->department->id ?>"><?=ucwords($data['personnel']->department->name)?></option>
   				    								<?php foreach ($departments as $dept):?>
   				    											<option style="text-transform: capitalize;" value="<?= $dept->name ?>"><?= strtoupper($dept->name) ?></option>
 															<?php endforeach;?>
@@ -105,7 +105,7 @@
     			        		 <td><span>Penempatan</span></td>
     		            	 <td>
     			            		 <select class="form-select form-select-lg mb-3" name="penempatan" id="penempatan" style="width: 100%">
-    										 	 		 <option hidden value="<?=$row->penempatan?>"><?=$row->penempatan?></option>
+    										 	 		 <option hidden value="<?=$data['personnel']->penempatan?>"><?=$data['personnel']->penempatan?></option>
         							 				 <option <?=get_select('penempatan','Hakiki')?> value="Hakiki">Hakiki</option>
         							 				 <option <?=get_select('penempatan','Kumpulan')?> value="Kumpulan">Kumpulan</option>
       								     </select>
@@ -113,7 +113,7 @@
     	    				 </tr>
     					  </table>
     						<input class="btn btn-primary float-end" type="submit" value="Simpan">
-			 					<a href="<?= ROOT?>/transactions/display/<?= $result->id?>/<?= $result->module->link?>"><button type="button" class="btn btn-danger">Kembali</button></a>
+			 					<a href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link?>"><button type="button" class="btn btn-danger">Kembali</button></a>
 						 </div>
 				 </div>
 		 </form>

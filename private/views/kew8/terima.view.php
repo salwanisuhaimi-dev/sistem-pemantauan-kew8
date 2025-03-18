@@ -1,9 +1,9 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/nav')?>
 
+<?php include(views_path('kew8/inc/top')); ?>
 
-		<?php if(isset($rows) && $rows):?>
-				<?php foreach ($rows as $row): ?>
+		<?php if(isset($data) && $data):?>
 					<?php	if(count($_POST) > 0): ?>
 	<div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;"tabindex="-1" id="staticBackdrop" role="dialog">
 		<div class="modal-dialog">
@@ -13,57 +13,23 @@
      			Disimpan
       		</div>
       		<div class="modal-footer">
-				<a href="<?= ROOT?>/transactions/display/<?= $row->transaction->id?>/<?= $module->link ?>" class="btn btn-secondary">Tutup</a>
+				<a href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link ?>" class="btn btn-secondary">Tutup</a>
       		</div>
     		</div>
   		</div>
     </div>
 
 	<?php endif;?>
-	<div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px">
-		<span class="align-middle" style="font-weight: bold; font-size: 20px"><?= $data['module']->name?></span>
-		<span class="align-bottom float-end">
-			<i class="fa fa-calendar text-primary emphasis"></i><span class="text-primary emphasis"><?php $datetime = new DateTime($row->transaction->datetime);$formatDate = $datetime->format('d/m/y');?>
-				<?= $formatDate?></span>
-		</span>
 
-		<ul class="nav nav-underline">
-				<li class="nav-item">
-						<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
-				</li>
-				<li class="nav-item">
-						<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['module']->link?>">Indeks</a>
-				</li>
-				<li class="nav-item">
-						<a class="nav-link active" aria-current="page" class="nav-link" href="#">Kew.8</a>
-				</li>
-		</ul>
-
-		<div class="row row-cols-auto mt-3">
-				<div class="col text-secondary pe-0">tagged:</div>
-				<div class="col">
-					<div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-						<?= $row->transaction->submodule?>
-					</div>
-				</div>
-				<div class="col">
-					<div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-						<?=ucwords($row->transaction->personnel->name)?>
-					</div>
-				</div>
-				<div class="col">
-				</div>
-		</div>
-	</div>
 	<div class="container-fluid p-4 shadow mx-auto mt-2" style="max-width: 1500px">
 					    <form method="post" name="Form" onsubmit="return validateForm()">
 							<div class="card">
 								<div class="card-header">
 								Kew. 8
 								</div>
-								<?php if (!empty($row->submodule)):?>
+								<?php if (!empty($data['transaction']->submodule)):?>
                 <div class="card-header" style="background-color: #ffffff">
-                    <span><?= $row->submodule?></span>
+                    <span><?= $data['transaction']->submodule?></span>
                 </div>
             <?php endif; ?>
 								<table class="table table-borderless">
@@ -74,13 +40,13 @@
                   </tr>
                   <tr>
                       <td>
-                      	<input disabled type="text" class="form-control" value="<?=ucwords($row->penyedia->name)?>">
+                      	<input disabled type="text" class="form-control" value="<?=ucwords($data['file']->penyedia_name)?>">
                       </td>
                       <td>
-                      	<input disabled type="text" class="form-control" value="<?=ucwords($row->penyemak->name)?>">
+                      	<input disabled type="text" class="form-control" value="<?=ucwords($data['file']->penyemak_name)?>">
                       </td>
                       <td>
-                      	<input disabled type="text" class="form-control" value="<?=ucwords($row->pengesah->name)?>">
+                      	<input disabled type="text" class="form-control" value="<?=ucwords($data['file']->pengesah_name)?>">
                       </td>
                   </tr>
                   <tr>
@@ -90,13 +56,13 @@
                   </tr>
                   <tr>
                       <td>
-                      	<input class="form-control" type="date" disabled value="<?= $row->tarikh_disediakan?>">
+                      	<input class="form-control" type="text" disabled value="<?= get_date($data['file']->tarikh_disediakan)?>">
                       </td>
                       <td>
-                      	<input type="date" class="form-control" disabled value="<?= $row->tarikh_disemak?>">
+                      	<input type="text" class="form-control" disabled value="<?= get_date($data['file']->tarikh_disemak)?>">
                       </td>
                       <td>
-                      	<input type="date" class="form-control" disabled value="<?= $row->tarikh_disahkan?>">
+                      	<input type="text" class="form-control" disabled value="<?= get_date($data['file']->tarikh_disahkan)?>">
                       </td>
                   </tr>
                   <tr>
@@ -106,7 +72,7 @@
                   </tr>
                   <tr>
                   	  <td>
-                      	<input type="date" class="form-control" disabled value="<?= $row->tarikh_hantar_dari_s?>">
+                      	<input type="text" class="form-control" disabled value="<?= get_date($data['file']->tarikh_hantar_dari_s)?>">
                       </td>
                       <td></td>
                       <td></td>
@@ -128,12 +94,12 @@
 										</tr>
 										<tr>
 											<td>
-												<input type="date" class="form-control" name="tarikh_terima_kewangan" value="<?= $row->tarikh_terima_kewangan?>" min="<?= $row->tarikh_hantar_dari_s?>" id="tarikh_terima_kewangan">
+												<input type="date" class="form-control" name="tarikh_terima_kewangan" value="<?= $data['file']->tarikh_terima_kewangan?>" min="<?= $data['file']->tarikh_hantar_dari_s?>" id="tarikh_terima_kewangan">
 											</td>
 											<td>
 													<select class="form-select" name="pic_sektor_w_id" id="pic_sektor_w_id" style="text-transform: capitalize;">
-														  <?php if (!empty($row->pic_sektor_w)):?>
-														  				<option hidden value="<?= $row->pic_sektor_w->user_id ?>"><?= ucwords($row->pic_sektor_w->name) ?></option>
+														  <?php if (!empty($data['file']->pic_sektor_w)):?>
+														  				<option hidden value="<?= $data['file']->pic_sektor_w->user_id ?>"><?= ucwords($data['file']->pic_sektor_w->name) ?></option>
                           		<?php endif; ?>
                               <option value="">Pilih...</option>
                                 <?php foreach ($pic_sektor_w as $pic_sektor_w):?>
@@ -142,17 +108,16 @@
                           </select>
 											</td>
 											<td>
-												 <input type="date" class="form-control" name="tarikh_agihan_fail" value="<?= $row->tarikh_agihan_fail?>" id="tarikh_agihan_fail">
+												 <input type="date" class="form-control" name="tarikh_agihan_fail" value="<?= $data['file']->tarikh_agihan_fail?>" id="tarikh_agihan_fail">
 											</td>
 										</tr>
 									</tbody>
 								</table>
 							</div><br>
-							<a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $row->transaction->id ?>/<?= $module->link ?>">Kembali</a>
+							<a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id ?>/<?= $data['transaction']->link ?>">Kembali</a>
 							<input type="submit" class="btn btn-primary float-end" value="Simpan"><br>
 						</form>
 
-				<?php endforeach;?>
 		<?php endif;?>
 	</div>
 

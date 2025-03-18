@@ -5,8 +5,42 @@
  */
 class Home extends Controller
 {
+	private function getUsersIDs($user)
+	{
+		if (Auth::penyedia())
+		{
+			return "'" . Auth::getUser_id() . "'";
+		}
+		else
+		{
+			$query = "SELECT user_id FROM users WHERE sector_id = :sector_id AND unit_id not in (:unit_id)";
+			$data  = $user->describe($query,[
+						 			'sector_id'=>Auth::getSector_id(),
+						 			'unit_id'=>Auth::getNot_unit_id()
+						 	]);
+			$userID = array_map(function($value) {
+				                	return $value->user_id;
+				            		}, $data);
+
+      		return "'" . implode("','", $userID) . "'";
+		}
+	}
+
+	private function getPersonnelIDs($personnel, $penempatan)
+    {
+		$query = "SELECT personnel_id FROM personnels WHERE penempatan = '$penempatan'";
+  		$personnelRecords = $personnel->describe($query);
+    	if ($personnelRecords) {
+      		// Map personnel IDs to add double quotes, then join them with commas
+      		$personnelIDs = array_map(fn($record) => "\"{$record->personnel_id}\"", $personnelRecords);
+      		return implode(',', $personnelIDs);  // Join with commas to get the desired format
+    	}
+        return "''";  // Return empty string if no personnel
+    }
+
 	function index()
 	{
+		$year = date("Y");
 
 		if (!Auth::logged_in())
 		{
@@ -18,242 +52,241 @@ class Home extends Controller
 			$this->redirect('admin/home');
 		}
 
-		if (Auth::logged_in && Auth::sector_w())
-		{
-			$file        = new File();
-			$count_files = $file->count_where_and_not('kategori', '"Tindakan Sektor W"', 'tarikh_hantar_dari_s', '0000-00-00');
-
-			if ($count_files->count > 0)
-			{
-				$files  = $file->where_not('kategori', 'Tindakan Sektor W', 'tarikh_hantar_dari_s', '0000-00-00');
-
-				foreach ($files as $value) {
-					$array[] = $value->transaction_id;
-				}
-
-				$string = "";
-
-				foreach ($array as $key) {
-					$string .= "'" .$key. "',";
-				}
-
-				$string = trim($string,",");
-			} else
-			{
-				$string = "''";
-			}
-
-			$transaction = new Transaction();
-			$result1     = $transaction->count_where('transaction_id', $string);
-			$result2     = $transaction->count_where_and_not('transaction_id', $string, 'status', 'Selesai');
-			$result3     = $transaction->count_where_and('transaction_id', $string, 'status', 'Selesai');
-			$result4     = $transaction->count_where_and('transaction_id', $string, 'status', 'Dihantar');
-			$result5     = $transaction->count_where_and('transaction_id', $string, 'status', 'Diterima');
-			$result6 	 = $transaction->count_where_and('transaction_id', $string, 'status', 'Diagihkan');
-			$result7 	 = $transaction->count_where_and('transaction_id', $string, 'status', 'Kuiri');
-			$result8 	 = $transaction->count_where_and('transaction_id', $string, 'status', 'Kuiri');
-			$result9 	 = $result10 = $result11 = $result12 = $result13 = $result14 = $result15 = $result16 = $result17 = array();
-
-			$data1 = $data2 = $data3 = $data4 = $data5 = $data6 = array();
-		}
-
 		if (Auth::logged_in() && !Auth::sector_w())
 		{
+
+			$user    = new User();
+			$userIDs = $this->getUsersIDs($user);
+
+			$personnel            = new Personnel;
+			$hakikiPersonnelIDs   = $this->getPersonnelIDs($personnel, 'Hakiki');
+			$kumpulanPersonnelIDs = $this->getPersonnelIDs($personnel, 'Kumpulan');
+
 			$transaction = new Transaction();
-			$user        = new User();
-			$personnel   = new Personnel();
+			$start_time_query = microtime(true);
 
-			if (Auth::penyedia())
-			{
-				$string = "'" . Auth::getUser_id() . "'";
-			}
-			else
-			{
-				
-				$data = $user->where_not('sector_id', Auth::getSector_id(), 'unit_id', Auth::getNot_unit_id());
+			// Optimized Query using CTE
+ 			$sql = "
+		 			WITH transaction_counts AS (
+				 		SELECT
+						COUNT(*) AS Semua,
+						 	SUM(CASE WHEN status NOT IN ('Selesai') THEN 1 ELSE 0 END) AS B_Selesai,
+						 	SUM(CASE WHEN status IN ('Selesai') THEN 1 ELSE 0 END) AS Selesai,
+						 	SUM(CASE WHEN status IN ('Belum Sediakan') THEN 1 ELSE 0 END) AS B_Sediakan,
+						 	SUM(CASE WHEN status IN ('Belum Semak') THEN 1 ELSE 0 END) AS B_Semak,
+						 	SUM(CASE WHEN status IN ('Belum Hantar') THEN 1 ELSE 0 END) AS B_Hantar,
+						 	SUM(CASE WHEN status IN ('Dihantar', 'Diagihkan', 'Diterima') THEN 1 ELSE 0 END) AS D_Tindakan,
+						 	SUM(CASE WHEN status IN ('Kuiri') THEN 1 ELSE 0 END) AS Kuiri
+				 		FROM transactions
+				 		WHERE user_id IN ($userIDs)
+						AND YEAR(datetime) = $year
+		 			),
+		 			hakiki_counts AS (
+				 	SELECT
+					COUNT(*) AS H_Semua,
+						SUM(CASE WHEN status IN ('Selesai') THEN 1 ELSE 0 END) AS H_Selesai,
+						SUM(CASE WHEN status NOT IN ('Selesai') THEN 1 ELSE 0 END) AS H_B_Selesai
+				 	FROM transactions
+				 	WHERE personnel_id IN ($hakikiPersonnelIDs)
+					AND YEAR(datetime) = $year
+		 			),
+		 			kumpulan_counts AS (
+				 	SELECT
+					COUNT(*) AS K_Semua,
+						SUM(CASE WHEN status IN ('Selesai') THEN 1 ELSE 0 END) AS K_Selesai,
+						SUM(CASE WHEN status NOT IN ('Selesai') THEN 1 ELSE 0 END) AS K_B_Selesai
+				 	FROM transactions
+				    WHERE personnel_id IN ($kumpulanPersonnelIDs)
+					AND YEAR(datetime) = $year
+					),
+					all_transactions AS (
+					SELECT
+						COUNT(*) AS total_transactions,
+						SUM(CASE WHEN status IN ('Selesai') THEN 1 ELSE 0 END) AS total_Selesai,
+						SUM(CASE WHEN status NOT IN ('Selesai') THEN 1 ELSE 0 END) AS total_B_Selesai
+					FROM transactions
+					WHERE YEAR(datetime) = $year
+					)
+		 			SELECT * FROM transaction_counts, hakiki_counts, kumpulan_counts, all_transactions
+ 					";
+			$value = $transaction->describe($sql);
 
-				
-				foreach ($data as $value) {
-					$array[] = $value->user_id;
-				}
+			$query = "
+					SELECT COUNT(*) AS count, m.name AS module_name, m.link as module_link
+					FROM transactions t
+					JOIN modules m ON t.module_id = m.id
+					WHERE t.user_id IN ($userIDs)
+					AND YEAR(t.datetime) = $year
+					GROUP BY t.module_id;
+					";
 
-				$string = "";
+			$moduleDatas = $transaction->describe($query);
+			// Define queries
+			$queries = [
+				"select count(*) as count, submodule from transactions where personnel_id in ($hakikiPersonnelIDs) and YEAR(datetime) = $year group by submodule",
+				"select count(*) as count, submodule from transactions where personnel_id in ($kumpulanPersonnelIDs) and YEAR(datetime) = $year group by submodule",
+				"select count(*) as count, submodule from transactions where personnel_id in ($hakikiPersonnelIDs) and status not in ('Selesai') and YEAR(datetime) = $year group by submodule",
+				"select count(*) as count, submodule from transactions where personnel_id in ($kumpulanPersonnelIDs) and status not in ('Selesai') and YEAR(datetime) = $year group by submodule",
+				"select count(*) as count, submodule from transactions where personnel_id in ($hakikiPersonnelIDs) and status in ('Selesai') and YEAR(datetime) = $year group by submodule",
+				"select count(*) as count, submodule from transactions where personnel_id in ($kumpulanPersonnelIDs) and status in ('Selesai') and YEAR(datetime) = $year group by submodule"
+			];
 
-				foreach ($array as $key) {
-					$string .= "'" .$key. "',";
-				}
+			// Run queries and store results
+			$data = [];
+			foreach ($queries as $query) {
+							$result = $transaction->describe($query);
 
-				$string = trim($string,",");
+							if (empty($result)) {
+								$result = [(object) ['submodule' => '', 'count' => '']];
+					    }
 
-			}
-
-
-			$Hakiki    = $personnel->where('penempatan', 'Hakiki');
-			$Kumpulan  = $personnel->where('penempatan', 'Kumpulan');
-
-			$count_hakiki   = $personnel->count_where('penempatan', '"Hakiki"');
-			$count_kumpulan = $personnel->count_where('penempatan', '"Kumpulan"');
-
-			if($count_hakiki->count > 0)
-			{
-				foreach ($Hakiki as $value1) {
-					$array1[] = $value1->personnel_id;
-				}
-
-				$string1 = "";
-
-				foreach ($array1 as $key1) {
-					$string1 .= "'" .$key1. "',";
-				}
-
-				$string1 = trim($string1,",");
-			}
-			else
-			{
-				$string1 = "''";
-			}
-
-			if($count_kumpulan->count > 0)
-			{
-				foreach ($Kumpulan as $value2) {
-					$array2[] = $value2->personnel_id;
-				}
-
-				$string2 = "";
-
-				foreach ($array2 as $key2) {
-					$string2 .= "'" .$key2. "',";
-				}
-
-				$string2 = trim($string2,",");
-			}
-			else
-			{
-				$string2 = "''";
-			}
-
-			$kpi_hakiki   = $transaction->where_and_not('personnel_id', $string1, 'kpi_3', '0');
-			$kpi_kumpulan = $transaction->where_and_not('personnel_id', $string2, 'kpi_3', '0');
-
-			$count_kpi_hakiki   = $transaction->count_where_and_not('personnel_id', $string1, 'kpi_3', '0');
-			$count_kpi_kumpulan = $transaction->count_where_and_not('personnel_id', $string2, 'kpi_3', '0');
-
-			if($count_kpi_hakiki->count > 0)
-			{
-				foreach ($kpi_hakiki as $value3) {
-					$array3[] = $value3->personnel_id;
-				}
-
-				$string3 = "";
-
-				foreach ($array3 as $key3) {
-					$string3 .= "'" .$key3. "',";
-				}
-
-				$string3 = trim($string3,",");
-			}
-			else
-			{
-				$string3 = "''";
+					    $data[] = $result;
 			}
 
-			if($count_kpi_kumpulan->count > 0)
-			{
-				foreach ($kpi_kumpulan as $value4) {
-					$array4[] = $value4->personnel_id;
-				}
+			// Assign result sets to variables for easier reference (optional)
+			$data1 = $data[0];
+			$data2 = $data[1];
+			$data3 = $data[2];
+			$data4 = $data[3];
+			$data5 = $data[4];
+			$data6 = $data[5];
 
-				$string4 = "";
+			$getUnitID = $user->first('user_id', Auth::getUser_id());
+		}
 
-				foreach ($array4 as $key4) {
-					$string4 .= "'" .$key4. "',";
-				}
+		else
+		{
+			$data1 = array();
+			$data2 = array();
+			$data3 = array();
+			$data4 = array();
+			$data5 = array();
+			$data6 = array();
 
-					$string4 = trim($string4,",");
-			}
-			else
-			{
-				$string4 = "''";
-			}
+			$transaction = new Transaction();
+			// Optimized Query using CTE
+			$sql = "
+			SELECT
+			    COUNT(DISTINCT t.transaction_id) AS all_transactions,
+			    COUNT(DISTINCT CASE
+			        WHEN t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri', 'Selesai') THEN t.transaction_id
+			    END) AS Semua,
+			    COUNT(DISTINCT CASE WHEN t.status = 'Dihantar' THEN t.transaction_id END) AS Dihantar,
+			    COUNT(DISTINCT CASE WHEN t.status = 'Diterima' THEN t.transaction_id END) AS Diterima,
+			    COUNT(DISTINCT CASE WHEN t.status = 'Diagihkan' THEN t.transaction_id END) AS Diagihkan,
+			    COUNT(DISTINCT CASE WHEN t.status = 'Kuiri' THEN t.transaction_id END) AS Kuiri,
+			    COUNT(DISTINCT CASE WHEN t.status = 'Selesai' THEN t.transaction_id END) AS Selesai,
+			    COUNT(DISTINCT CASE
+			        WHEN t.status NOT IN ('Selesai') AND t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri')
+			        THEN t.transaction_id
+			    END) AS B_Selesai
+			FROM transactions t
+			WHERE YEAR(t.datetime) = $year
+			AND t.transaction_id IN (
+			    SELECT DISTINCT f.transaction_id
+			    FROM files f
+			    WHERE f.kategori = 'Tindakan Sektor W'
+			);
+			";
+			$value = $transaction->describe($sql);
 
-			$result1  = $transaction->count_where('user_id', $string);
-			$result2  = $transaction->count_where_and_not('user_id', $string, 'status', 'Selesai');
-			$result3  = $transaction->count_where_and('user_id', $string, 'status', 'Selesai');
-			$result4  = $transaction->count_where_and('user_id', $string, 'status', 'Belum Sediakan');
-			$result5  = $transaction->count_where_and('user_id', $string, 'status', 'Belum Semak');
-			$result6  = $transaction->count_where_and('user_id', $string, 'status', 'Belum Hantar');
-			$status   = "Dihantar' , 'Diagihkan', 'Diterima";
-			$result7  = $transaction->count_where_and('user_id', $string, 'status', $status);
-			$result8  = $transaction->count_where_and('user_id', $string, 'status', 'Kuiri');
-			$result9  = $transaction->countAll();
-			$result10 = $transaction->count_where('personnel_id', $string1);
-			$result11 = $transaction->count_where('personnel_id', $string2);
-			$result12 = $transaction->count_where_and_not('personnel_id', $string1, 'status', 'Selesai');
-			$result13 = $transaction->count_where_and_not('personnel_id', $string2, 'status', 'Selesai');
-			$result14 = $transaction->count_where_not('status', '"Selesai"');
-			$result15 = $transaction->count_where('status', '"Selesai"');
-			$result16 = $transaction->count_where_and('personnel_id', $string1, 'status', 'Selesai');
-			$result17 = $transaction->count_where_and('personnel_id', $string2, 'status', 'Selesai');
+			$query = "
+			SELECT
+			    COUNT(DISTINCT t.transaction_id) AS count,
+			    m.name AS module_name,
+			    m.link AS module_link
+			FROM transactions t
+			JOIN modules m ON t.module_id = m.id
+			JOIN (
+			    SELECT DISTINCT transaction_id
+			    FROM files
+			    WHERE kategori = 'Tindakan Sektor W'
+			) f ON t.transaction_id = f.transaction_id
+			WHERE YEAR(t.datetime) = $year
+			AND t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri', 'Selesai')
+			GROUP BY t.module_id, m.name, m.link;
+			";
 
-			$query1  = "select count(*) as count, submodule from transactions where personnel_id in ($string1) group by submodule";
-			$data1   = $transaction->describe($query1);
+			$moduleDatas = $transaction->describe($query);
+			$user = new User();
+			$getUnitID = $user->first('user_id', Auth::getUser_id());
 
-			$query2  = "select count(*) as count, submodule from transactions where personnel_id in ($string2) group by submodule";
-			$data2   = $transaction->describe($query2);
+		}
 
-			$query3  = "select count(*) as count, submodule from transactions where personnel_id in ($string1) and status not in ('Selesai') group by submodule";
-			$data3   = $transaction->describe($query3);
+			$this->view('home', [
+				'getUnitID'=>$getUnitID,
+				'value'=>$value,
+				'moduleDatas'=>$moduleDatas,
+				'data1'=>$data1,
+				'data2'=>$data2,
+				'data3'=>$data3,
+				'data4'=>$data4,
+				'data5'=>$data5,
+				'data6'=>$data6
+			]);
 
-			$query4  = "select count(*) as count, submodule from transactions where personnel_id in ($string2) and status not in ('Selesai') group by submodule";
-			$data4   = $transaction->describe($query4);
-
-			$query5  = "select count(*) as count, submodule from transactions where personnel_id in ($string1) and status in ('Selesai') group by submodule";
-			$data5   = $transaction->describe($query5);
-
-			$query6  = "select count(*) as count, submodule from transactions where personnel_id in ($string2) and status in ('Selesai') group by submodule";
-			$data6   = $transaction->describe($query6);
-
-			$module   = new Module();
-			$modules  = $module->findAll();
-
-		} 
-
-		$module  = new Module();
-		$modules = $module->findAll();
-
-		$count['result1']  = $result1;
-		$count['result2']  = $result2;
-		$count['result3']  = $result3;
-		$count['result4']  = $result4;
-		$count['result5']  = $result5;
-		$count['result6']  = $result6;
-		$count['result7']  = $result7;
-		$count['result8']  = $result8;
-		$count['result9']  = $result9;
-		$count['result10'] = $result10;
-		$count['result11'] = $result11;
-		$count['result12'] = $result12;
-		$count['result13'] = $result13;
-		$count['result14'] = $result14;
-		$count['result15'] = $result15;
-		$count['result16'] = $result16;
-		$count['result17'] = $result17;
-
-		$data['data1'] = $data1;
-		$data['data2'] = $data2;
-		$data['data3'] = $data3;
-		$data['data4'] = $data4;
-		$data['data5'] = $data5;
-		$data['data6'] = $data6;
-
-		$std = new User();
-		$getUnitID = $std->first('user_id', Auth::getUser_id());
-
-		$this->view('home', [
-			'data'=>$data,
-			'count'=>$count,
-			'unitID'=>$getUnitID,
-			'modules'=>$modules,
-		]);
 	}
+
+	function status($link="")
+	{
+		$messages = array();
+		$user    = new User();
+		$userIDs = $this->getUsersIDs($user);
+
+		$transaction = new Transaction();
+		$limit       = 10;
+		$pager       = new Pager($limit);
+		$offset      = $pager->offset;
+
+		$array['status'] = ($link === "dalam_tindakan") ? "'Dihantar', 'Diterima', 'Diagihkan'" : "'" . ucwords(str_replace('_', ' ', $link)) . "'";
+
+		if (Auth::sector_w())
+		{
+			$query = "
+				SELECT
+					t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+					t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+					p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+					m.link
+				FROM transactions t
+				LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+				LEFT JOIN modules m ON t.module_id = m.id
+				LEFT JOIN files f ON t.transaction_id = f.transaction_id
+				WHERE t.status IN ({$array['status']})
+				AND f.kategori IN ('Tindakan Sektor W')
+				AND f.kuiri < 1
+				ORDER BY t.id DESC
+				LIMIT $limit OFFSET $offset
+
+			";
+		}
+		else
+		{
+
+			$query = "
+				SELECT
+					t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+					t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+					p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+					m.link
+				FROM transactions t
+				LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+				LEFT JOIN modules m ON t.module_id = m.id
+				WHERE t.user_id IN ($userIDs)
+				AND t.status IN ({$array['status']})
+				ORDER BY t.id DESC
+				LIMIT $limit OFFSET $offset
+				";
+		}
+
+		$data  = $transaction->describe($query);
+
+		$this->view('status', [
+				'link'=>$link,
+				'rows'=>$data,
+				'pager'=>$pager,
+	  ]);
+
+	}
+
 }

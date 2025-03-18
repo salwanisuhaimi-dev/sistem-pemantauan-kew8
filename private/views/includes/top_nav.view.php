@@ -25,15 +25,24 @@
 
         <?php endif; ?>
 
-
-
         <div class="nav-item dropdown">
             <a class="nav-link dropdown-toggle text-light" style="text-transform: uppercase" href="#" id="navbarDropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-user-circle text-white m-2"></i>
             <?= Auth::user()?></a>
             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuLink">
-                <a class="dropdown-item" href="<?=ROOT?>/change_password/<?= Auth::getId()?>">Tukar Kata Laluan</a>
+                <a class="dropdown-item" href="<?=ROOT?>/change_password/<?= Auth::getId()?>">
+                  <i class='bx bx-lock-open-alt mx-1'></i>
+                  Tukar Kata Laluan
+                </a>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="<?=ROOT?>/logout">Log Keluar</a>
+                <a class="dropdown-item" href="<?=ROOT?>/profile/<?= Auth::getId()?>">
+                  <i class="bx bx-cog mx-1"></i>
+                  Tatapan Profil
+                </a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="<?=ROOT?>/logout">
+                  <i class='bx bx-log-out-circle mx-1'></i>
+                  Log Keluar
+                </a>
             </div>
         </div>
     </header>

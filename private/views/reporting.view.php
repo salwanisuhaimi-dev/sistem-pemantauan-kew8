@@ -29,7 +29,7 @@
               <h3 class="fs-6 mb-3">Jawatan Hakiki</h3>
               <div class="row row-cols-1 row-cols-sm-1 row-cols-md-1 g-3 mb-4">
                 <div class="col">
-                  <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                  <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                     <div class="card-body">
                       <h5 class="card-title">Jawatan Hakiki</h5>
                       <div class="d-flex justify-content-between align-items-center">
@@ -64,7 +64,7 @@
 
               <div class="row row-cols-1 row-cols-sm-1 row-cols-md-2 g-3">
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Pertukaran</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -101,7 +101,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Prestasi</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -139,7 +139,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Elaun & Kemudahan Lain</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -176,7 +176,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Cuti</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -213,7 +213,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Tatatertib</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -250,7 +250,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Penamatan Perkhidmatan</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -287,7 +287,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Pelantikan</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -324,7 +324,7 @@
                       </div>
                     </div>
                     <div class="col">
-                      <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                      <div class="card bg-primary-subtle shadow-sm mb-4 mb-lg-0 p-3">
                         <div class="card-body">
                           <h5 class="card-title">Urusan-urusan lain</h5>
                           <div class="d-flex justify-content-between align-items-center">
@@ -369,7 +369,7 @@
              <h3 class="fs-6 mb-3">Jawatan Kumpulan</h3>
              <div class="row row-cols-1 row-cols-sm-1 row-cols-md-1 g-3">
                <div class="col">
-                 <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                 <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                    <div class="card-body">
                      <h5 class="card-title">Jawatan Kumpulan</h5>
                      <div class="d-flex justify-content-between align-items-center">
@@ -404,7 +404,7 @@
              </div>
              <div class="row row-cols-1 row-cols-sm-`` row-cols-md-2 g-3 mt-2">
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Pertukaran</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -442,7 +442,7 @@
                    </div>
 
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Prestasi</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -478,7 +478,7 @@
                      </div>
                    </div>
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Elaun & Kemudahan Lain</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -514,7 +514,7 @@
                      </div>
                    </div>
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Cuti</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -551,7 +551,7 @@
                    </div>
 
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Tatatertib</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -587,7 +587,7 @@
                      </div>
                    </div>
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Penamatan Perkhidmatan</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -623,7 +623,7 @@
                      </div>
                    </div>
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Pelantikan</h5>
                          <div class="d-flex justify-content-between align-items-center">
@@ -660,7 +660,7 @@
                    </div>
 
                    <div class="col">
-                     <div class="card shadow-sm mb-4 mb-lg-0 p-3">
+                     <div class="card bg-warning-subtle shadow-sm mb-4 mb-lg-0 p-3">
                        <div class="card-body">
                          <h5 class="card-title">Urusan-urusan lain</h5>
                          <div class="d-flex justify-content-between align-items-center">

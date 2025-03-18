@@ -1,13 +1,17 @@
-<?php $this->view('includes/header');
-
+<?php
 require_once PRIVATE_PATH . 'controllers/Modules.php';
 $module = new Module();
 $modules = $module->getAllModules();
+$color = Auth::getColor();
+
 ?>
 
 <style>
     .nav_list a {
         text-decoration: none;
+    }
+    .header, .l-navbar {
+      background-color: <?= $color ?>;
     }
 </style>
 
@@ -16,36 +20,35 @@ $modules = $module->getAllModules();
 
 <!-- Sidebar Section -->
 <div class="l-navbar" id="nav-bar">
-    <nav class="sidenav">
+    <nav class="sidenav" id="sidenav">
         <div>
             <div class="header_toggle" style="left: 23px">
                   <i class='bx bx-menu' id="header-toggle"></i>
              </div>
-
             <!-- Navigation Links -->
             <div class="nav_list">
                 <?php if(Auth::is_admin()):?>
                 <a href="<?= ROOT?>/admin/home" class="nav_link">
                     <i class="bx bx-toggle-left nav_icon"></i>
-                    <span class="nav_name">Tukar ke Admin</span>
+                    <span class="nav_name mx-2">Tukar ke Admin</span>
                 </a>
                 <?php endif; ?>
                 <a href="<?= ROOT?>/home" class="nav_link">
                     <i class="bx bx-home nav_icon"></i>
-                    <span class="nav_name">Halaman Utama</span>
+                    <span class="nav_name mx-2">Halaman Utama</span>
                 </a>
 
                 <?php foreach ($modules as $module): ?>
-                    <a href="/transactions/<?= $module->link ?>" class="nav_link"
+                    <a href="<?=ROOT ?>/transactions/<?= $module->link ?>" class="nav_link"
                        <?= $module->id > 0 ? '' : 'style="display:none"'; ?>>
                         <i class="<?= $module->icon_link ?>"></i>
-                        <span class="nav_name"><?= $module->name ?></span>
+                        <span class="nav_name mx-2"><?= $module->name ?></span>
                     </a>
                 <?php endforeach; ?>
 
-                <a href="<?= ROOT?>/home" class="nav_link">
-                    <i class="bx bx-home nav_icon"></i>
-                    <span class="nav_name">Halaman Utama</span>
+                <a href="<?=ROOT ?>/reporting" class="nav_link">
+                    <i class='bx bxs-report'></i>
+                    <span class="nav_name mx-2">Pelaporan</span>
                 </a>
 
             </div>

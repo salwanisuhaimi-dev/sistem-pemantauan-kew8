@@ -6,6 +6,7 @@
 class Transaction extends Model
 {
 	protected $allowedColumns = [
+		'id',
     'transaction_id',
 		'personnel_id',
 		'col_1',
@@ -34,11 +35,6 @@ class Transaction extends Model
 		'make_user_id'
 	];
 
-	protected $afterSelect = [
-		'get_personnel',
-		'get_module',
-	];
-
 	public function make_user_id($data)
     {
         if(isset($_SESSION['USER']->user_id)){
@@ -46,33 +42,5 @@ class Transaction extends Model
         }
         return $data;
     }
-
-    public function get_personnel($data)
-    {
-
-        $personnel = new Personnel();
-        foreach ($data as $key => $row) {
-
-            $result = $personnel->where('personnel_id',$row->personnel_id);
-            $data[$key]->personnel = is_array($result) ? $result[0] : false;
-        }
-
-        return $data;
-    }
-
-    public function get_module($data)
-    {
-
-        $module = new Module();
-        foreach ($data as $key => $row) {
-
-            $result = $module->where('id',$row->module_id);
-            $data[$key]->module = is_array($result) ? $result[0] : false;
-        }
-
-        return $data;
-    }
-
-
 
 }

@@ -6,6 +6,6 @@
 	<title>404 Error</title>
 </head>
 <body>
- <h1>Nothing to see here</h1>
+ <h1>Nothing to see here!</h1>
 </body>
 </html>

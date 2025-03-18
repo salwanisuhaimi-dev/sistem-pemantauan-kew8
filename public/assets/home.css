@@ -254,7 +254,6 @@ ul {
   position: relative;
   height: 200px;
   width: 200px;
-  margin: 30px 35px;
 }
 .pie-chart__pie::before {
   content: "";
@@ -442,7 +441,7 @@ ul {
   white-space: nowrap;
   font-size: 2.25rem;
   line-height: 2.5rem;
-  
+
   &:before {
     display: none;
   }

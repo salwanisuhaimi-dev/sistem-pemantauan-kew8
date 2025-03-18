@@ -1,12 +1,12 @@
 <?php
 
 /**
- * 
+ *
  */
 
 class SuperAdmin extends Controller
 {
-	
+
 	public function delete_col($link = null, $field = null)
 	{
 		$model    = ucfirst($link);
@@ -18,14 +18,14 @@ class SuperAdmin extends Controller
 
 		$this->redirect('superadmin/' . $link . '/index');
 	}
-
+	
 	public function edit_col($link = null, $field = null, $datatype = null)
 	{
 		$model    = ucfirst($link);
 		$describe = $link . "s";
 		$std      = new $model();
 		$query    = "describe $describe";
-		
+
 		$row['field'] = $field;
         $row['datatype'] = $datatype;
 
@@ -33,10 +33,10 @@ class SuperAdmin extends Controller
  		{
  			$name = $_POST['name'];
  			$datatype = $_POST['datatype'];
- 
+
  			$std->modify_column($field, $name, $datatype);
  			$this->redirect('superadmin/' . $link . '/index');
- 		 
+
  		}
 
 		$this->view('superadmin/edit_col', [

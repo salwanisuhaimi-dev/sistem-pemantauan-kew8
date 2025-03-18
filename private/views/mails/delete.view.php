@@ -15,18 +15,13 @@
                                     <input type="hidden" name="id">
 			 					<a href="<?=ROOT?>/admin/<?= $link ?>">
 			 						<input class="btn btn-success" type="button" value="Kembali">
-			 					</a>		
+			 					</a>
       						</div>
       					</form>
     				</div>
   				</div>
     		</div>
-			
 		</div>
 	<?php endif; ?>
- 
+
 <?php $this->view('includes/footer')?>
-
-
-
-						

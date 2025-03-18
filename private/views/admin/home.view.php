@@ -21,9 +21,6 @@
         padding-top: 50px;
         margin: 20px;
     }
-    i {
-        color: #5896d3;
-    }
 
     h5 {
         color: #5896d3;
@@ -40,7 +37,7 @@
         </div>
 
         <section class="statistics mt-4">
-            
+
             <div class="row">
                 <div class="col-lg-4">
                     <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
@@ -84,6 +81,7 @@
                 <div class="col-lg-6">
                     <div class="chart-container rounded-2 p-3">
                         <h3 class="fs-6 mb-3">Carta pengguna</h3>
+                        <?php if($data['result1']): ?>
                         <div class="pieID--users pie-chart--wrapper">
                             <h2>Pengguna</h2>
                             <div class="pie-chart">
@@ -95,19 +93,22 @@
                                     <li><em><?= $row->name?></em><span><?= $row->count?></span></li>
 
                                     <?php endforeach; ?>
-                                    
+
                                 </ul>
                             </div>
                         </div>
-                    </div>
-                        <!--<div>
+                      <?php else: ?>
+                        <div>
                             <i>Tiada transaksi yang belum selesai.</i>
-                        </div>-->   
+                        </div>
+                      <?php endif; ?>
+                    </div>
                 </div>
-                
+
                 <div class="col-lg-6">
                     <div class="chart-container rounded-2 p-3">
                         <h3 class="fs-6 mb-3">Carta personel</h3>
+                        <?php if($data['result2']): ?>
                         <div class="pieID--personnels pie-chart--wrapper">
                             <h2>Personel</h2>
                             <div class="pie-chart">
@@ -121,9 +122,11 @@
                                 </ul>
                             </div>
                         </div>
-                        <!--<div>
+                      <?php else: ?>
+                      <div>
                             <i>Tiada transaksi yang belum selesai.</i>
-                        </div>-->   
+                      </div>
+                      <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -131,7 +134,7 @@
 
         <section class="statis mt-4 text-center">
             <div class="row">
-               
+
                 <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
                     <a href="<?= ROOT?>/admin/mail" class="text-decoration-none text-white">
                         <div class="box bg-primary p-3">
@@ -159,9 +162,9 @@
                         </div>
                     </a>
                 </div>
-                 
+
                  <div class="col-md-6 col-lg-3 mb-4 mb-lg-0">
-                    <a href="<?= ROOT?>/superadmin/verify/users" class="text-decoration-none text-white">
+                    <a href="<?= ROOT?>/admin/verify/user" class="text-decoration-none text-white">
                         <div class="box bg-danger p-3">
                             <i></i>
                             <h3><?= $data['total_users_to_verify']->count ?></h3>
@@ -169,19 +172,19 @@
                         </div>
                     </a>
                 </div>
-                
+
             </div>
         </section>
 
-        
+
     </div>
 </section>
-  
+
 <script>
 $(function(){
-  $('.toggle_button').on('click', 
+  $('.toggle_button').on('click',
     function() {
-      $(this).closest('.card').toggleClass('card_full');     
+      $(this).closest('.card').toggleClass('card_full');
       $(this).siblings('.card_more_content').slideToggle('fast');
       $(this).toggleClass('flipY');
     }

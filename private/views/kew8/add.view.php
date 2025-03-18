@@ -1,7 +1,9 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/nav')?>
 
-<?php if(isset($row) && $row):?>
+<?php include(views_path('kew8/inc/top')); ?>
+
+<?php if(isset($data) && $data):?>
         <?php if(count($_POST) > 0): ?>
         <div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;"tabindex="-1" id="staticBackdrop" role="dialog">
             <div class="modal-dialog">
@@ -10,59 +12,23 @@
                      Disimpan
                     </div>
                     <div class="modal-footer">
-                        <a href="<?= ROOT?>/transactions/display/<?= $row->id?>/<?= $module->link?>" class="btn btn-secondary">Tutup</a>
+                        <a href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link?>" class="btn btn-secondary">Tutup</a>
                     </div>
                 </div>
             </div>
         </div>
         <?php endif;?>
 
-        <div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px">
-        	<span class="align-middle" style="font-weight: bold; font-size: 20px"><?= $data['module']->name?></span>
-          <span class="align-bottom float-end">
-        		<i class="fa fa-calendar text-primary emphasis"></i><span class="text-primary emphasis"><?php $datetime = new DateTime($data['row']->datetime);$formatDate = $datetime->format('d/m/y');?>
-        			<?= $formatDate?></span>
-        	</span>
-
-        	<ul class="nav nav-underline">
-        			<li class="nav-item">
-        					<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
-        			</li>
-        			<li class="nav-item">
-        					<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['module']->link?>">Indeks</a>
-        			</li>
-        			<li class="nav-item">
-        					<a class="nav-link active" aria-current="page" class="nav-link" href="#">Kew.8</a>
-        			</li>
-        	</ul>
-
-          <div class="row row-cols-auto mt-3">
-            	<div class="col text-secondary pe-0">tagged:</div>
-            	<div class="col">
-        				<div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-        	 				<?= $data['row']->submodule?>
-         				</div>
-        			</div>
-            	<div class="col">
-        				<div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-        	 				<?=ucwords($data['row']->personnel->name)?>
-         				</div>
-        			</div>
-            	<div class="col">
-        			</div>
-          </div>
-        </div>
 
 <div class="container-fluid p-4 shadow mx-auto mt-2" style="max-width: 1500px;">
         <form method="post">
             <div class="card">
-
                 <div class="card-header">
-                   <input type="checkbox" name="checkbox[]" checked value="<?= $row->id?>" hidden> Kew. 8
+                  Kew.8
                 </div>
-                <?php if (!empty($row->submodule)):?>
+                <?php if (!empty($data['transaction']->submodule)):?>
                 <div class="card-header" style="background-color: #ffffff">
-                    <span><?= strtoupper($row->submodule)?></span>
+                    <span><?= strtoupper($data['transaction']->submodule)?></span>
                 </div>
             <?php endif; ?>
                     <table class="table table-borderless">
@@ -82,7 +48,7 @@
                             </td>
                             <td>
                                 <select required class="form-select" name="penyemak_id" style="text-transform: capitalize;">
-                                    <option selected hidden value="<?= Auth::get_penyelia()?>"><?= $penyelia->name?></option>
+                                    <option selected hidden value="<?= $penyelia['id']?>"><?= $penyelia['name']?></option>
                                     <option value="">Pilih Penyemak...</option>
                                         <?php foreach ($penyemak as $penyemak):?>
                                             <option style="text-transform: capitalize;" <?=get_select('penyemak',$penyemak->name)?> value="<?= $penyemak->user_id ?>">[<?= $penyemak->position->short?>]&nbsp;<?= $penyemak->name ?></option>
@@ -100,7 +66,7 @@
                         </tr>
                         <tr>
                             <td>
-                                <input class="form-control" type="date" required name="tarikh_disediakan" min="<?= isset($items)&&$items?$items[0]->tarikh_kuiri:$row->tarikh_dokumen_lengkap;?>">
+                                <input class="form-control" type="date" required name="tarikh_disediakan" min="<?= isset($data['prevFile'])&&$data['prevFile']?$data['prevFile']->tarikh_kuiri:$data['transaction']->tarikh_dokumen_lengkap;?>">
                             </td>
                             <td>
                                 <input type="text" name="" class="form-control" disabled>
@@ -119,7 +85,7 @@
                     </table>
             </div><br>
 
-            <a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $row->id?>/<?= $module->link ?>">Kembali</a>
+            <a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link ?>">Kembali</a>
             <input type="submit" class="btn btn-primary float-end" value="Simpan"><br>
 
     </form>

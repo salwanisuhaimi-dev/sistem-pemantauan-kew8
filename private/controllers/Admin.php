@@ -128,11 +128,9 @@ class Admin extends Controller
 		$std      = new $model();
 		$query    = "describe $describe";
 
-        $limit       = 20;
+      $limit       = 20;
 	    $pager       = new Pager($limit);
 	    $offset      = $pager->offset;
-
-
 
 		$data    = $std->describe($query);
 		$results = $std->paginate($limit, $offset);
@@ -267,56 +265,80 @@ class Admin extends Controller
 
 		if (count($_POST) > 0)
 		{
+		    // Initialize a flag to track the success of all email sends
+		    $allEmailsSent = true;
 
-			foreach($_POST['checkbox'] as $id)
-			{
-				$user = new User();
-				$data = $user->first('id', $id);
+		    foreach ($_POST['checkbox'] as $id) {
+		        $user = new User();
+		        $data = $user->first('id', $id);
 
-				$address = $data->email;
+		        $address = $data->email;
+		        $name = ucwords($data->name);
 
+		        $gmail = new PHPMailer(true);
 
-				$gmail = new PHPMailer(true);
+		        try {
+		            // SMTP configuration
+		            $gmail->isSMTP();
+		            $gmail->CharSet = "utf-8";
+		            $gmail->Host = 'smtp.gmail.com';
+		            $gmail->SMTPAuth = true;
+		            $gmail->Username = 'salwani.suhaimi99@gmail.com';
+		            $gmail->Password = 'gwjmwkzljykizlvc';
+		            $gmail->SMTPSecure = 'tls';
+		            $gmail->Port = 587;
+		            $gmail->SMTPOptions = array(
+		                'ssl' => array(
+		                    'verify_peer' => false,
+		                    'verify_peer_name' => false,
+		                    'allow_self_signed' => true
+		                )
+		            );
+		            $gmail->setFrom('salwani.suhaimi99@gmail.com');
+		            $gmail->addAddress($address);
 
-				$gmail->isSMTP();
-				$gmail->CharSet = "utf-8";
-				$gmail->Host = 'smtp.gmail.com';
-				$gmail->SMTPAuth = true;
-				$gmail->Username = 'salwani.suhaimi99@gmail.com';
-				$gmail->Password = 'gwjmwkzljykizlvc';
-				$gmail->SMTPSecure = 'tsl';
-				$gmail->Port = 587;
-				$gmail->SMTPOptions = array(
-    				'ssl' => array(
-        				'verify_peer' => false,
-        				'verify_peer_name' => false,
-        				'allow_self_signed' => true
-    				)
-				);
-				$gmail->setFrom('salwani.suhaimi99@gmail.com');
+		            // Email content
+		            $gmail->isHTML(true);
+		            $gmail->Subject = "SISTEM PEMANTAUAN PERGERAKAN KEWANGAN. 8: PENGESAHAN AKAUN";
+		            $gmail->Body = "<h2>Hi $name,</h2><br>
+		                            <p>Akaun anda untuk <strong>SISTEM PEMANTAUAN PERGERAKAN KEWANGAN.8</strong> telah disahkan.</p><br>
+		                            <p>Kata laluan sementara adalah <strong>welcome2024</strong></p><br>
+		                            <p>Sila log masuk dengan kad pengenalan anda dan ubah kata laluan anda secepat mungkin untuk keselamatan akaun anda.</p><br>
+		                            <strong>Sekian, Terima Kasih.</strong><br>
+		                            <strong>PASUKAN PEMBANGUNAN SISTEM PEMANTAUAN PERGERAKAN KEWANGAN. 8</strong>";
 
-				$gmail->addAddress($address);
+		            // Send the email
+		            if ($gmail->send()) {
+		                // Email sent successfully, update user
+		                $row['is_verified'] = '1';
+		                $user->update($id, $row);
+		            } else {
+		                // If email fails to send, flag as false
+		                $allEmailsSent = false;
+		            }
+		        } catch (Exception $e) {
+		            // In case of error
+		            $allEmailsSent = false;
+		            // Optionally, log the error for debugging
+		            echo "Error sending email: " . $gmail->ErrorInfo;
+		        }
+		    }
 
-				$gmail->isHTML(true);
+		    // Check if all emails were sent successfully
+		    if ($allEmailsSent) {
+					echo "Emel telah dihantar dan pengguna telah disahkan";
+		    } else {
+					echo "Ralat.";
+		    }
 
-				$gmail->Subject = "SISTEM PEMANTAUAN PERGERAKAN KEWANGAN. 8: PENGESAHAN AKAUN";
-				$gmail->Body = "Akaun telah disahkan. Kata laluan sementara adalah welcome2024";
+				$this->redirect('admin/verify');
 
-				$gmail->send();
-
-				$row['is_verified'] = '1';
-
-				$user->update($id, $row);
-
-			}
-
-			$this->redirect('admin/verify');
 		}
 
 		$this->view('admin/verify', [
 			'rows'=>$data,
 			'total_users_to_verify'=>$total_users_to_verify,
-			'link'=>$link
+			'link'=>$link,
 		]);
 	}
 }

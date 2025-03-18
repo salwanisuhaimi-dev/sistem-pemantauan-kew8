@@ -6,19 +6,42 @@
 class Personnels extends Controller
 {
 
-		public function edit($transaction_id = null, $id = null)
+	 private function getTransactionData($transaction, $id)
+	 {
+
+				$query = "
+						SELECT
+								transactions.*,
+								modules.link, modules.name AS module_name,
+								personnels.name AS personnel_name
+						FROM transactions
+						LEFT JOIN personnels
+								ON transactions.personnel_id = personnels.personnel_id
+						LEFT JOIN modules
+								ON transactions.module_id = modules.id
+						WHERE transactions.id in ('$id');
+				";
+
+				// Execute the query and return the first result (assuming $transaction->describe() returns an array)
+				$data = $transaction->describe($query);
+
+				// Return the first element of the result set, or null if no data is found
+				return isset($data[0]) ? $data[0] : null;
+	 }
+
+
+		public function edit($transaction_id = null, $personnel_id = null)
 		{
+			  $transaction = new Transaction();
+			  $transactionData = $this->getTransactionData($transaction, $transaction_id);
 
 				$personnel = new Personnel();
-				$data = $personnel->first('id', $id);
+				$personnelData = $personnel->first('id', $personnel_id);
 
-				if ($data->user_id != Auth::getUser_id())
+				if ($personnelData->user_id != Auth::getUser_id())
 				{
 						$this->redirect('access_denied');
 				}
-
-				$transaction = new Transaction();
-				$result = $transaction->first('id', $transaction_id);
 
 				$department   = new Department();
         $departments  = $department->findAll();
@@ -28,22 +51,23 @@ class Personnels extends Controller
 
         if (count($_POST) > 0)
         {
-        		$rows['name']       = $_POST['name'];
-        		$rows['file_no']    = "JPA(T)P." . $_POST['file_no'];
-        		$rows['grade']      = $_POST['grade'];
-        		$rows['department'] = $_POST['department'];
-        		$rows['penempatan'] = $_POST['penempatan'];
-        		$rows['mykad']      = $_POST['mykad'];
+        		$row['name']       = $_POST['name'];
+        		$row['file_no']    = "JPA(T)P." . $_POST['file_no'];
+        		$row['grade']      = $_POST['grade'];
+        		$row['department'] = $_POST['department'];
+        		$row['penempatan'] = $_POST['penempatan'];
+        		$row['mykad']      = $_POST['mykad'];
 
- 						$personnel->update($id, $rows);
+ 						$personnel->update($personnel_id, $row);
         }
 
+				$data['transaction'] = $transactionData;
+				$data['personnel'] = $personnelData;
+
  				$this->view('personnel/edit', [
- 					'result'=>$result,
- 					'row'=>$data,
+ 					'data'=>$data,
  					'grades'=>$grades,
  					'departments'=>$departments,
- 					'result'=>$result
 			 ]);
 		}
 }

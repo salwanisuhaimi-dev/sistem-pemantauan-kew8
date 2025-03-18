@@ -1,7 +1,7 @@
 <?php
 
 /**
- * 
+ *
  */
 
 class Change_password extends Controller
@@ -13,12 +13,12 @@ class Change_password extends Controller
 
 		if (count($_POST) > 0)
 		{
-			
+
 			if($_POST['password1'] == $_POST['password2'])
 			{
-			
+
 				$user = new User();
-				
+
 				$row['password'] = $_POST['password1'];
 
 				$user->update($id, $row);
@@ -26,7 +26,7 @@ class Change_password extends Controller
 				$messages[] = "Kata laluan berjaya ditukar";
 
 			}
-			else 
+			else
 			{
 				$errors[] = "Kata laluan yang dimasukkan tidak padan.";
 			}

@@ -5,7 +5,7 @@
  */
 class Register extends Controller
 {
-	
+
 	function index()
 	{
 		$sector  = new Sector();
@@ -26,12 +26,12 @@ class Register extends Controller
  			$user = new User();
  			if($row = $user->where('mykad',$_POST['mykad']))
  			{
- 				$errors['mykad'] = "Kad Pengenalan sudah berdaftar."; 						
+ 				$errors['mykad'] = "Kad Pengenalan sudah berdaftar.";
  			}
-  			
+
 			else
 			{
-				
+
 				$std     = new Position();
 				$role_id = $std->first('id', $_POST['position_id']);
 				$_POST['role_id']  = $role_id->role_id;
@@ -42,7 +42,6 @@ class Register extends Controller
 
 
 			}			
-
  		}
 
 		$this->view('register', [

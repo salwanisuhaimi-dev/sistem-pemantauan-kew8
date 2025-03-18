@@ -1,7 +1,7 @@
 <?php $this->view('includes/header')?>
 <html lang="en" data-bs-theme="auto">
-    <head>    
-   
+    <head>
+
         <link href="https://fonts.googleapis.com/css?family=Playfair&#43;Display:700,900&amp;display=swap" rel="stylesheet">
         <style type="text/css">
                 body {
@@ -14,7 +14,6 @@
         </style>
     </head>
     <body>
-
         <div class="container top" style="max-width: 1800px; height: 500px">
             <header class="border-bottom lh-1 py-3">
                 <div class="row flex-nowrap justify-content-between align-items-center">
@@ -66,10 +65,10 @@
 
                                 <div class="form-floating mb-3">
                                     <input type="email" name="email" class="form-control" id="floatingInputValue" value="@jpa.gov.my">
-  																	<label for="floatingInputValue">Masukkan emel yang berdaftar dengan sistem</label> 
+  																	<label for="floatingInputValue">Masukkan emel yang berdaftar dengan sistem</label>
                                 </div>
                                 <div class="row">
-                                    <div class="d-grid gap-2">      
+                                    <div class="d-grid gap-2">
                                         <button class="btn btn-primary">Hantar</button>
                                     </div>
                                 </div>
@@ -82,13 +81,13 @@
                                         <a href="register" class="float-end">Pendaftaran Baru</a>
                                     </div>
                                 </div>
-                        </form>         
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
 </body>
 </html>
-	
+
 
 <?php $this->view('includes/footer') ?>

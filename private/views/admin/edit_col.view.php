@@ -1,10 +1,19 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/alt_nav')?>
-	
-<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 100px;">
+
+<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 60px;">
 	<?php if($row):?>
 
+		<nav aria-label="breadcrumb">
+					 <ol class="breadcrumb">
+						<li class="breadcrumb-item"><a href="<?=ROOT?>/admin/<?= $link ?>">Field</a>
+						</li>
+						<li class="breadcrumb-item"><a href="#">Edit Column</a>
+						</li>
+					 </ol>
+			 </nav>
 
+		<br>
 		<div>
 			 <form method="post">
 				<table class="table">
@@ -14,7 +23,7 @@
 						<td>Type</td>
 						<td>
 							<input type="text" class="form-control" value="<?= $row['datatype']?>" name="datatype">
-						</td>						
+						</td>
 					</tr>
 				</table>
 			 	<input class="btn btn-primary float-end" type="submit" value="Simpan">
@@ -23,7 +32,7 @@
 			 		<input class="btn btn-danger" type="button" value="Kembali">
 			 	</a>
 			 </form>
-			
+
 		</div>
 		<?php else: ?>
 
@@ -35,7 +44,7 @@
 			 		<input class="btn btn-danger" type="button" value="Kembali">
 			 	</a>
 		 	</div>
-		<?php endif; ?> 
+		<?php endif; ?>
 </div>
- 
+
 <?php $this->view('includes/footer')?>

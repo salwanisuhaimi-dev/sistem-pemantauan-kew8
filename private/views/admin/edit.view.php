@@ -1,7 +1,7 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/alt_nav')?>
-	
-<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 100px;">
+
+<div class="container-fluid p-4 shadow mx-auto" style="margin-top: 60px;">
 	<?php if($row):?>
 		<div>
 			<nav aria-label="breadcrumb">
@@ -11,7 +11,7 @@
     		      <li class="breadcrumb-item"><a href="#">Kemaskini</a>
     		      </li>
     		      <li class="breadcrumb-item"><a href="#"><?= $row->id?></a>
-    		      </li>  		    
+    		      </li>
   		       </ol>
 	       </nav>
 
@@ -41,7 +41,7 @@
 						<td><?= $field->Type?></td>
 						<td>
 							<input class="form-control" value="<?=get_var($column, $row->$column)?>" type="text" name="<?= $column ?>">
-						</td>					
+						</td>
 					</tr>
 					<?php endforeach;?>
 				</table>
@@ -51,7 +51,7 @@
 			 		<input class="btn btn-danger" type="button" value="Kembali">
 			 	</a>
 			 </form>
-			
+
 		</div>
 		<?php else: ?>
 
@@ -63,7 +63,7 @@
 			 		<input class="btn btn-danger" type="button" value="Kembali">
 			 	</a>
 		 	</div>
-		<?php endif; ?> 
+		<?php endif; ?>
 </div>
- 
+
 <?php $this->view('includes/footer')?>

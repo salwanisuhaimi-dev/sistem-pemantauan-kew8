@@ -1,7 +1,7 @@
 <?php $this->view('includes/header')?>
 <html lang="en" data-bs-theme="auto">
-    <head>    
-   
+    <head>
+
         <link href="https://fonts.googleapis.com/css?family=Playfair&#43;Display:700,900&amp;display=swap" rel="stylesheet">
         <style type="text/css">
                 body {
@@ -14,7 +14,6 @@
         </style>
     </head>
     <body>
-
         <div class="container top" style="max-width: 1800px; height: 500px">
             <header class="border-bottom lh-1 py-3">
                 <div class="row flex-nowrap justify-content-between align-items-center">
@@ -118,13 +117,13 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="d-grid gap-2">      
+                                    <div class="d-grid gap-2">
                                         <button class="btn btn-primary">Daftar</button>
                                     </div>
                                 </div>
                                 <br>
                         </form>
-                               
+
                     </div>
                 </div>
             </div>
@@ -140,10 +139,10 @@ function myFunction(e) {
 
   const sector_s = document.getElementsByClassName("1");
   const sector_w = document.getElementsByClassName("2");
-  const sector_x = document.getElementsByClassName("3"); 
+  const sector_x = document.getElementsByClassName("3");
 
     if (sector==3) {
-      
+
         for (let i = 0; i < sector_w.length; i++)
         {
              sector_w[i].style.display = "none";
@@ -152,17 +151,17 @@ function myFunction(e) {
         for (let i = 0; i < sector_s.length; i++)
         {
              sector_s[i].style.display = "none";
-        }     
+        }
 
         for (let i = 0; i < sector_x.length; i++)
         {
              sector_x[i].style.display = "contents";
-        }       
-            
+        }
+
     }
 
     if (sector==2) {
-            
+
             for (let i = 0; i < sector_w.length; i++)
         {
              sector_w[i].style.display = "contents";
@@ -171,16 +170,16 @@ function myFunction(e) {
         for (let i = 0; i < sector_s.length; i++)
         {
              sector_s[i].style.display = "none";
-        }     
+        }
 
         for (let i = 0; i < sector_x.length; i++)
         {
              sector_x[i].style.display = "none";
-        }       
-    } 
+        }
+    }
 
     if (sector==1) {
-            
+
             for (let i = 0; i < sector_w.length; i++)
         {
              sector_w[i].style.display = "none";
@@ -189,12 +188,12 @@ function myFunction(e) {
         for (let i = 0; i < sector_s.length; i++)
         {
              sector_s[i].style.display = "contents";
-        }     
+        }
 
         for (let i = 0; i < sector_x.length; i++)
         {
              sector_x[i].style.display = "none";
-        }       
+        }
     }
 }
 

@@ -1,10 +1,10 @@
 <?php
 
 /**
- * 
+ *
  */
 class Auth
-{	
+{
 	public static function __callStatic($method,$params)
 	{
 		$prop = strtolower(str_replace("get","",$method));
@@ -16,7 +16,7 @@ class Auth
 
 		return 'Unknown';
 	}
-	
+
 	public static function logged_in()
 	{
 
@@ -127,6 +127,7 @@ class Auth
 
 		return false;
 	}
+
 	public static function penyemak()
 	{
 
@@ -149,10 +150,9 @@ class Auth
 		return false;
 	}
 
-
 	public static function unread_mail()
 	{
-		if(isset($_SESSION['USER']))			
+		if(isset($_SESSION['USER']))
 		{
 			$mail = new Mail();
 
@@ -167,33 +167,62 @@ class Auth
 
 			return $mail_count;
 		}
-		
+
 	}
 
-	public static function get_penyelia()
+	public static function get_penyelia($user_id = null)
 	{
-		if(isset($_SESSION['USER']))
-		{
-			if(isset($_SESSION['USER']) && $_SESSION['USER']->role_id == 1)
-			{
-				$unit     = new Unit();
-				$result   = $unit->first('id', $_SESSION['USER']->unit_id);
+	    // If no user_id is passed, use the session value
+	    if ($user_id === null) {
+	        if (isset($_SESSION['USER'])) {
+	            $user_id = $_SESSION['USER']->user_id;
+	            $role_id = $_SESSION['USER']->role_id;
+	            $unit_id = $_SESSION['USER']->unit_id;
+	        } else {
+	            return [
+	                'id'   => 'Unknown',
+	                'name' => 'Unknown'
+	            ];
+	        }
+	    } else {
+	        // If user_id is passed, you can also optionally get role_id and unit_id if needed
+	        $role_id = $_SESSION['USER']->role_id ?? null;  // Default to null if not available
+	        $unit_id = $_SESSION['USER']->unit_id ?? null;  // Default to null if not available
+	    }
 
-				$penyelia = $result->penyelia_id;
-			}
-			
-			if(isset($_SESSION['USER']) && $_SESSION['USER']->role_id == 2)
-			{
-				$unit     = new Unit();
-				$result   = $unit->first('id', $_SESSION['USER']->unit_id);
+	    // Create an instance of the Unit model
+	    $unit = new Unit();
 
-				$penyelia = $result->penyelia2_id;
-			}
-			
+	    // Depending on the role, get the correct penyelia ID
+	    if ($role_id == 1) {
+	        $result = $unit->first('id', $unit_id);
+	        $penyelia_id = isset($result->penyelia_id) ? $result->penyelia_id : null;
+	    } elseif ($role_id == 2) {
+	        $result = $unit->first('id', $unit_id);
+	        $penyelia_id = isset($result->penyelia2_id) ? $result->penyelia2_id : null;
+	    } else {
+	        $result = $unit->first('id', $unit_id);
+	        $penyelia_id = isset($result->penyelia3_id) ? $result->penyelia3_id : null;
+	    }
 
-			return $penyelia;
+	    // If a valid penyelia_id is found, get the penyelia details
+	    if ($penyelia_id) {
+	        $user = new User();
+	        $penyelia = $user->first('user_id', $penyelia_id);
 
+	        if ($penyelia) {
+	            // Return the penyelia id and name
+	            return [
+	                'id'   => $penyelia->user_id,
+	                'name' => $penyelia->name
+	            ];
+	        }
+	    }
 
-		}
+	    // If no penyelia or session data is found, return unknown
+	    return [
+	        'id'   => 'Unknown',
+	        'name' => 'Unknown'
+	    ];
 	}
 }

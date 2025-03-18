@@ -19,7 +19,6 @@
 	</ul>
 
 	<br>
-
 	<form method="post" class="row g-2">
   		<div class="col-auto">
    			<input type="text" readonly class="form-control-plaintext" value="Tindakan: ">
@@ -29,7 +28,7 @@
    				<option>Sahkan Pengguna</option>
    			</select>
   		</div>
-			
+
   		<div class="col-auto">
     		<button type="submit" class="btn btn-primary mb-3">Simpan</button>
   		</div>
@@ -46,10 +45,10 @@
 				<th>E-mel</th>
 				<th>Sektor</th>
 				<th>Unit</th>
-				<th>Jawatan</th>		
-			</tr>	
-		<?php 
-		foreach ($rows as $row):?>					 
+				<th>Jawatan</th>
+			</tr>
+		<?php
+		foreach ($rows as $row):?>
 			<tr>
 				<td>
 					<input type="checkbox" value="<?= $row->id?>" name="checkbox[]">
@@ -60,17 +59,17 @@
 					</a>
 					<a href="<?=ROOT?>/superadmin/delete/<?= $link ?>/<?=$row->id?>">
 					 	<button class="btn-sm btn btn-danger"><i class="fa fa-trash-alt"></i></button>
-					</a>		
+					</a>
 				</td>
 				<td><?=$row->name?></td>
 				<td><?=$row->mykad?></td>
 				<td><?=$row->email?></td>
                 <td><?=$row->sector->name?></td>
                 <td><?=$row->unit->name?></td>
-                <td><?=$row->position->name?></td>		
+                <td><?=$row->position->name?></td>
 			</tr>
 
-		<?php endforeach;?>	
+		<?php endforeach;?>
 		</table>
 	</form>
 	<?php else:?>
