@@ -31,11 +31,12 @@
     			        </td>
   			        </tr>
 
-
 		        </table>
 			</div>
 			<br>
-				<input type="submit" class="btn btn-primary float-end" value="Simpan">
+				<input type="submit" class="btn btn-primary float-end mx-2" name="save" value="Simpan">
+				<input type="submit" class="btn btn-success float-end" name="done" value="Selesai">
+
 				<a href="<?=ROOT?>/transactions/display/<?= $data['row']->id?>/<?= $data['module']->link?>" class="btn btn-danger float-start">Kembali</a>
 		    </form>
 		    <br>

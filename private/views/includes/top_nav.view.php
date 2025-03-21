@@ -2,7 +2,7 @@
     <header class="header" id="header">
         <?php if (!Auth::is_superadmin()): ?>
         <div>
-            <form action="search" method="post">
+            <form action="<?=ROOT?>/search" method="post">
                 <div class="input-group">
                     <span class="btn bg-light-subtle"><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input type="text" class="form-control border border-0" placeholder="Kad Pengenalan" name="mykad">

@@ -40,6 +40,7 @@ class Search extends Controller
 						 t.datetime,
 						 t.status,
 						 m.name AS module_name,
+						 m.link AS link,
 						 u.name AS user_name
 						 from transactions t
 						 LEFT JOIN users u

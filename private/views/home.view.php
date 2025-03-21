@@ -45,7 +45,7 @@
                 <i class="fa fa-check text-center bg-success rounded-circle"></i>
                 <div class="ms-3">
                     <div class="d-flex align-items-center">
-                        <h3 class="mb-0"><?= $value[0]->Selesai?></h3>
+                        <h3 class="mb-0"><?= Auth::sector_w()?$value[0]->B_Rekod:$value[0]->Selesai;?></h3>
                         <span class="d-block ms-2">Selesai</span>
                     </div>
                     <small class="text-body-secondary mb-0">Jumlah transaksi yang selesai</small>
@@ -63,31 +63,37 @@
                 <h3 class="fs-6 mb-3">Carta Transaksi yang Belum Selesai</h3>
                 <div class="pieID--users pie-chart--wrapper">
                     <h2>Belum Selesai</h2>
-                    <?php if (Auth::sector_w()?$value[0]->Dihantar > 0:$value[0]->B_Selesai > 0 ):?>
+                    <?php if (Auth::sector_w()?$value[0]->Semua > 0:$value[0]->B_Selesai > 0 ):?>
 
                     <div class="pie-chart">
                         <div class="pie-chart__pie"></div>
                         <ul class="pie-chart__legend">
                           <li>
-                              <em><a href="<?= ROOT?>/home/status/<?= Auth::sector_w()?'dihantar':'belum_sediakan' ?>"><?= Auth::sector_w()?'Dihantar':'Belum Sediakan' ?></a></em>
+                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'dihantar':'belum_sediakan' ?>"><?= Auth::sector_w()?'Dihantar':'Belum Sediakan' ?></a></em>
                               <span><?= Auth::sector_w()?$value[0]->Dihantar:$value[0]->B_Sediakan?></span>
                           </li>
                           <li>
-                              <em><a href="<?= ROOT?>/home/status/<?= Auth::sector_w()?'diterima':'belum_semak' ?>"><?= Auth::sector_w()?'Diterima':'Belum Semak' ?></a></em>
+                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'diterima':'belum_semak' ?>"><?= Auth::sector_w()?'Diterima':'Belum Semak' ?></a></em>
                               <span><?= Auth::sector_w()?$value[0]->Diterima:$value[0]->B_Semak?></span>
                           </li>
                           <li>
-                              <em><a href="<?= ROOT?>/home/status/<?= Auth::sector_w()?'diagihkan':'belum_hantar' ?>"><?= Auth::sector_w()?'Diagihkan':'Belum Hantar' ?></a></em>
+                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'diagihkan':'belum_hantar' ?>"><?= Auth::sector_w()?'Diagihkan':'Belum Hantar' ?></a></em>
                               <span><?= Auth::sector_w()?$value[0]->Diagihkan:$value[0]->B_Hantar?></span>
 
                           </li>
                           <li>
-                              <em><a href="<?= ROOT?>/home/status/<?= Auth::sector_w()?'kuiri':'dalam_tindakan' ?>"><?= Auth::sector_w()?'Kuiri':'Dalam Tindakan' ?></a></em>
+                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'kuiri':'dalam_tindakan' ?>"><?= Auth::sector_w()?'Kuiri':'Dalam Tindakan' ?></a></em>
                               <span><?= Auth::sector_w()?$value[0]->Kuiri:$value[0]->D_Tindakan?></span>
                           </li>
+                          <?php if(!Auth::sector_w()): ?>
                           <li>
-                              <em><a href="<?= ROOT?>/home/status/<?= Auth::sector_w()?'selesai':'kuiri' ?>"><?= Auth::sector_w()?'Selesai':'Kuiri' ?></a></em>
-                              <span><?= Auth::sector_w()?$value[0]->Selesai:$value[0]->Kuiri?></span>
+                              <em><a href="<?= ROOT?>/status/belum_rekod/hrmis">Belum Rekod</a></em>
+                              <span><?= $value[0]->B_Rekod ?></span>
+                          </li>
+                        <?php endif; ?>
+                          <li>
+                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'selesai':'kuiri' ?>"><?= Auth::sector_w()?'Selesai':'Kuiri' ?></a></em>
+                              <span><?= Auth::sector_w()?$value[0]->B_Rekod:$value[0]->Kuiri?></span>
                           </li>
                         </ul>
                     </div>

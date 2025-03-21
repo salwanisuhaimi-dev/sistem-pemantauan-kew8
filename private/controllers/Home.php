@@ -11,7 +11,7 @@ class Home extends Controller
 		{
 			return "'" . Auth::getUser_id() . "'";
 		}
-		else
+		else if (Auth::penyemak())
 		{
 			$query = "SELECT user_id FROM users WHERE sector_id = :sector_id AND unit_id not in (:unit_id)";
 			$data  = $user->describe($query,[
@@ -23,6 +23,18 @@ class Home extends Controller
 				            		}, $data);
 
       		return "'" . implode("','", $userID) . "'";
+		}
+		else{
+			$query = "SELECT user_id FROM users WHERE sector_id = :sector_id ";
+			$data  = $user->describe($query,[
+									'sector_id'=>Auth::getSector_id(),
+							]);
+			$userID = array_map(function($value) {
+													return $value->user_id;
+												}, $data);
+
+					return "'" . implode("','", $userID) . "'";
+
 		}
 	}
 
@@ -75,6 +87,7 @@ class Home extends Controller
 						 	SUM(CASE WHEN status IN ('Belum Sediakan') THEN 1 ELSE 0 END) AS B_Sediakan,
 						 	SUM(CASE WHEN status IN ('Belum Semak') THEN 1 ELSE 0 END) AS B_Semak,
 						 	SUM(CASE WHEN status IN ('Belum Hantar') THEN 1 ELSE 0 END) AS B_Hantar,
+							SUM(CASE WHEN status IN ('Belum Rekod') THEN 1 ELSE 0 END) AS B_Rekod,
 						 	SUM(CASE WHEN status IN ('Dihantar', 'Diagihkan', 'Diterima') THEN 1 ELSE 0 END) AS D_Tindakan,
 						 	SUM(CASE WHEN status IN ('Kuiri') THEN 1 ELSE 0 END) AS Kuiri
 				 		FROM transactions
@@ -169,15 +182,15 @@ class Home extends Controller
 			SELECT
 			    COUNT(DISTINCT t.transaction_id) AS all_transactions,
 			    COUNT(DISTINCT CASE
-			        WHEN t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri', 'Selesai') THEN t.transaction_id
+			        WHEN t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri', 'Belum Rekod', 'Selesai') THEN t.transaction_id
 			    END) AS Semua,
 			    COUNT(DISTINCT CASE WHEN t.status = 'Dihantar' THEN t.transaction_id END) AS Dihantar,
 			    COUNT(DISTINCT CASE WHEN t.status = 'Diterima' THEN t.transaction_id END) AS Diterima,
 			    COUNT(DISTINCT CASE WHEN t.status = 'Diagihkan' THEN t.transaction_id END) AS Diagihkan,
 			    COUNT(DISTINCT CASE WHEN t.status = 'Kuiri' THEN t.transaction_id END) AS Kuiri,
-			    COUNT(DISTINCT CASE WHEN t.status = 'Selesai' THEN t.transaction_id END) AS Selesai,
+			    COUNT(DISTINCT CASE WHEN t.status IN ('Belum Rekod','Selesai') THEN t.transaction_id END) AS B_Rekod,
 			    COUNT(DISTINCT CASE
-			        WHEN t.status NOT IN ('Selesai') AND t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri')
+			        WHEN t.status NOT IN ('Belum Rekod') AND t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri')
 			        THEN t.transaction_id
 			    END) AS B_Selesai
 			FROM transactions t
@@ -203,7 +216,7 @@ class Home extends Controller
 			    WHERE kategori = 'Tindakan Sektor W'
 			) f ON t.transaction_id = f.transaction_id
 			WHERE YEAR(t.datetime) = $year
-			AND t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri', 'Selesai')
+			AND t.status IN ('Dihantar', 'Diterima', 'Diagihkan', 'Kuiri', 'Belum Rekod', 'Selesai')
 			GROUP BY t.module_id, m.name, m.link;
 			";
 

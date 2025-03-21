@@ -3,6 +3,10 @@
 /**
  *
  */
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+
 class Transactions extends Controller
 {
   private function getUsersIDs($user)
@@ -65,6 +69,58 @@ class Transactions extends Controller
     $resultB = $transaction->describe($queryB);
 
     return [$resultA, $resultB];
+  }
+
+  public function to_record($id, $tarikh_selesai_proses, $tarikh_bpk, $tarikh_hrmis)
+  {
+    $transaction = new Transaction();
+
+    if(isset($_POST['save']))
+    {
+       $transaction->update($id, $_POST);
+    }
+    else
+    {
+      $start = new DateTime($tarikh_selesai_proses);
+
+      $array = array($tarikh_bpk, $tarikh_hrmis);
+      $date  = max($array);
+      $end   = new DateTime($date);
+
+      $end->modify('+1 day');
+
+      $interval = $end->diff($start);
+      $days     = $interval->days;
+      $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
+      $holiday  = new Holiday();
+      $holidays = $holiday->findAll();
+
+      foreach($holidays as $value)
+      {
+          $dates[] = $value->date;
+      }
+
+      foreach($period as $dt)
+      {
+          $curr = $dt->format('D');
+
+          // substract if Saturday or Sunday
+          if ($curr == 'Sat' || $curr == 'Sun') {
+                $days--;
+          }
+
+          // (optional) for the updated holiday
+          elseif (in_array($dt->format('Y-m-d'), $dates)) {
+              $days--;
+           }
+      }
+
+      $_POST['kpi_4'] = $days;
+      $_POST['status'] = "Selesai";
+
+      $transaction->update($id, $_POST);
+
+    }
   }
 
   function index($link = null)
@@ -1068,76 +1124,32 @@ class Transactions extends Controller
                     ";
       $result = $transaction->describe($query);
 
-      $status  = $result[0]->status;
-      $user_id = $result[0]->user_id;
+      $status         = $result[0]->status;
+      $user_id        = $result[0]->user_id;
       $transaction_id = $result[0]->transaction_id;
+      $tarikh_hrmis   = $result[0]->tarikh_hrmis;
+      $tarikh_bpk     = $result[0]->tarikh_bpk;
 
       $file     = new File();
       $prevFileData = $file->query("select * from files where transaction_id = :transaction_id order by tarikh_disediakan desc limit 1",['transaction_id'=>$transaction_id]);
       $prevFileData = isset($prevFileData[0]) ? $prevFileData[0] : [];
 
+      $tarikh_selesai_proses = "0000-00-00"; // Default value in case it's not set or is null
 
-      $tarikh_selesai_proses = null; // Default value in case it's not set or is null
+      if (isset($prevFileData->tarikh_selesai_proses) && $prevFileData->tarikh_selesai_proses !== "0000-00-00") {
 
-      if (isset($prevFileData->tarikh_selesai_proses) && $prevFileData->tarikh_selesai_proses !== null) {
             $tarikh_selesai_proses = $prevFileData->tarikh_selesai_proses;
+
       }
 
-      if ($status !== "Selesai") {
+      if ($status !== "Belum Rekod") {
           // Redirect and pass a custom message
           $this->redirect('access_denied', ['message' => 'Transaksi belum selesai.']);
       }
 
       if(count($_POST) > 0)
  		  {
- 			    $start = new DateTime($tarikh_selesai_proses);
-
- 			    if(empty($_POST['tarikh_hrmis']))
- 			    {
- 				       $end   = new DateTime($_POST['tarikh_bpk']);
- 			    }
-			    else if(empty($_POST['tarikh_bpk']))
- 			    {
- 				        $end   = new DateTime($_POST['tarikh_hrmis']);
- 			    }
- 			    else
- 			    {
- 				        $array = array($_POST['tarikh_bpk'], $_POST['tarikh_hrmis']);
- 				        $date  = max($array);
- 				        $end   = new DateTime($date);
- 			    }
-
- 			    $end->modify('+1 day');
-
-		   	  $interval = $end->diff($start);
-      		$days     = $interval->days;
-      		$period   = new DatePeriod($start, new DateInterval('P1D'), $end);
-      		$holiday  = new Holiday();
-      		$holidays = $holiday->findAll();
-
-      		foreach($holidays as $value)
-      		{
-      			$dates[] = $value->date;
-      		}
-
-      		foreach($period as $dt)
-      		{
-            	$curr = $dt->format('D');
-
-            	// substract if Saturday or Sunday
-            	if ($curr == 'Sat' || $curr == 'Sun') {
-               				$days--;
-            	}
-
-            	// (optional) for the updated holiday
-            	elseif (in_array($dt->format('Y-m-d'), $dates)) {
-               				$days--;
-            	}
-         	}
-
-         	$_POST['kpi_4'] = $days;
-
- 			    $transaction->update($id, $_POST);
+          $this->to_record($id, $tarikh_selesai_proses, $tarikh_bpk, $tarikh_hrmis);
  		  }
 
       $data['row']    = $result[0];
@@ -1148,4 +1160,91 @@ class Transactions extends Controller
 		  ]);
 	 }
 
+  public function downloadExcel($id)
+  {
+      $user    = new User();
+      $userIDs = $this->getUsersIDs($user);
+
+      $transaction = new Transaction();
+
+      // Date filtering (same as before)
+       if (isset($_GET['date_start']) && isset($_GET['date_end'])) {
+           $date_start = $_GET['date_start'];
+           $date_end = $_GET['date_end'];
+           $dateFilter = "
+                         AND datetime >= '$date_start' AND datetime <= '$date_end'
+                         ";
+       } else {
+           $year = date("Y");
+           $dateFilter = "
+                         AND YEAR(datetime) = $year
+                         ";
+       }
+
+       // SQL query to fetch transaction data
+       $query = "
+                SELECT
+                   t.id as t_id, t.datetime, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.transaction_id,
+                   p.file_no, p.name as p_name,
+                   m.link, m.name as m_name, m.id as m_id
+                FROM transactions t
+                LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+                LEFT JOIN modules m ON t.module_id = m.id
+                WHERE t.user_id in ($userIDs)
+                AND t.module_id in ($id)
+                $dateFilter
+                ORDER BY t.id DESC
+                ";
+
+       $data = $transaction->describe($query);
+
+       // Create a new Spreadsheet
+       $spreadsheet = new Spreadsheet();
+       $sheet = $spreadsheet->getActiveSheet();
+
+       // Set the column headers for the Excel file
+       $sheet->setCellValue('A1', 'Transaction ID')
+           ->setCellValue('B1', 'Datetime')
+           ->setCellValue('C1', 'Submodule')
+           ->setCellValue('D1', 'KPI 1')
+           ->setCellValue('E1', 'KPI 2')
+           ->setCellValue('F1', 'KPI 3')
+           ->setCellValue('G1', 'KPI 4')
+           ->setCellValue('H1', 'Transaction ID')
+           ->setCellValue('I1', 'File No')
+           ->setCellValue('J1', 'Personnel Name')
+           ->setCellValue('K1', 'Module Link')
+           ->setCellValue('L1', 'Module Name');
+
+       // Fill the data into the Excel file
+       $row = 2; // Start from row 2 (after the headers)
+       foreach ($data as $transaction) {
+           $sheet->setCellValue('A' . $row, $transaction['t_id'])
+               ->setCellValue('B' . $row, $transaction['datetime'])
+               ->setCellValue('C' . $row, $transaction['submodule'])
+               ->setCellValue('D' . $row, $transaction['kpi_1'])
+               ->setCellValue('E' . $row, $transaction['kpi_2'])
+               ->setCellValue('F' . $row, $transaction['kpi_3'])
+               ->setCellValue('G' . $row, $transaction['kpi_4'])
+               ->setCellValue('H' . $row, $transaction['transaction_id'])
+               ->setCellValue('I' . $row, $transaction['file_no'])
+               ->setCellValue('J' . $row, $transaction['p_name'])
+               ->setCellValue('K' . $row, $transaction['link'])
+               ->setCellValue('L' . $row, $transaction['m_name']);
+           $row++;
+       }
+
+       // Set header for the response to tell the browser it's an Excel file
+       header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+       header('Content-Disposition: attachment;filename="transactions_report.xlsx"');
+       header('Cache-Control: max-age=0');
+
+       // Write the Excel file to the output
+       $writer = new Xlsx($spreadsheet);
+       $writer->save('php://output');
+
+       // Exit to prevent any further output
+       exit();
+
+  }
 }

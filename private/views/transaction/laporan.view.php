@@ -169,7 +169,9 @@
 				        <div class="col-md-auto">
 								</div>
 				        <div class="col col-lg-4 text-end">
-									<button type="button" class="btn btn-primary"><i class="fa fa-download" aria-hidden="true"></i></button>
+									<a href="#" class="btn btn-primary" id="downloadButton">
+										  <i class="fa fa-download" aria-hidden="true"></i>
+									</a>
 									<button type="button" class="btn btn-success"><i class="fa fa-print" aria-hidden="true"></i></button>
 				        </div>
 				    </div>
@@ -229,7 +231,5 @@
 <?php endif; ?>
 
 <div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
-
-
 
 <?php $this->view('includes/footer')?>

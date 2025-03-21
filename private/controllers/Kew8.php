@@ -126,6 +126,344 @@ class Kew8 extends Controller
 				return isset($data[0]) ? $data[0] : null;
 	}
 
+	public function addKew8($transaction_id, $id = null, $prevFileData)
+	{
+			$_POST['file_id']        = "KEW" . rand();
+			$_POST['transaction_id'] = $transaction_id;
+
+			$file = new File();
+
+			if(isset($prevFileData) && $prevFileData)
+			{
+					$_POST['pic_sektor_w_id']        = $prevFileData->pic_sektor_w_id;
+					$_POST['tarikh_terima_kewangan'] = $prevFileData->tarikh_terima_kewangan;
+					$_POST['tarikh_agihan_fail']     = $prevFileData->tarikh_agihan_fail;
+			}
+
+			$file->insert($_POST);
+
+			$mail  = new Mail();
+
+			$_POST['recipient_id'] = $_POST['penyemak_id'];
+			$_POST['post'] = "Kew. 8 telah disediakan";
+			$_POST['date'] = $_POST['tarikh_disediakan'];
+
+			$mail->insert($_POST);
+
+			$transaction      = new Transaction();
+			$to_add['status'] = 'Belum Semak';
+			$transaction->update($id, $to_add);
+
+	}
+
+	public function semakKew8($transaction_id, $id, $file_id, $penyedia_id)
+	{
+			$file   = new File();
+			$file->update($id, $_POST);
+
+			$mail  = new Mail();
+			$mail = $mail->query("delete from mails where post in ('Kew. 8 telah disemak') and file_id = :file_id",['file_id' =>$file_id]);
+			$recipients = array($_POST['pengesah_id'], $penyedia_id);
+
+			foreach ($recipients as $recipient) {
+
+					$value['transaction_id'] = $transaction_id;
+					$value['file_id']        = $file_id;
+					$value['recipient_id']   = $recipient;
+					$value['post']           = "Kew. 8 telah disemak";
+
+					$mail  = new Mail();
+					$mail->insert($value);
+		   }
+
+			 $transaction     = new Transaction();
+			 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
+			 $array['status'] = "Belum Hantar";
+			 $array['transaction_id'] = $transaction_id;
+			 $transaction->query($query, $array);
+
+	 }
+
+  public function sahKew8($transactionData, $id, $link = null, $fileData, $file_id, $penyemak_id, $penyedia_id, $transaction_id)
+	{
+			if(isset($_POST['sah']))
+			{
+					$tarikh_dokumen_lengkap = $transactionData->tarikh_dokumen_lengkap;
+					$tarikh_kelulusan_cuti  = $transactionData->col_2;
+					$tarikh_kelulusan_sara  = $transactionData->col_3; //kelulusan persaraan
+
+					if ($link == "elaun_kemudahan_lain" || $link == "cuti")
+					{
+							if ($transactionData->submodule == "Cuti Belajar")
+							{
+									$start = new DateTime($tarikh_dokumen_lengkap);
+						  }
+							else
+							{
+								 	$start = new DateTime($tarikh_kelulusan_cuti);
+						  }
+				  }
+
+				  elseif ($link == "penamatan_perkhidmatan")
+				  {
+						  if ($transactionData->submodule == "Persaraan Pilihan" || $transactionData->submodule == "Persaraan ASK")
+						  {
+								  $start = new DateTime($tarikh_kelulusan_sara);
+						  }
+						  else
+						  {
+								   $start = new DateTime($tarikh_dokumen_lengkap);
+						  }
+				  }
+
+				  else
+				  {
+						   $start = new DateTime($tarikh_dokumen_lengkap);
+				  }
+
+					$end = new DateTime($_POST['tarikh_disahkan']);
+
+					$end->modify('+1 day');
+
+					$interval = $end->diff($start);
+					$days     = $interval->days;
+					$period   = new DatePeriod($start, new DateInterval('P1D'), $end);
+					$holiday  = new Holiday();
+					$holidays = $holiday->findAll();
+
+					foreach($holidays as $holiday)
+					{
+							$dates[] = $holiday->date;
+					}
+
+					foreach($period as $dt)
+					{
+							$curr = $dt->format('D');
+							// substract if Saturday or Sunday
+							if ($curr == 'Sat' || $curr == 'Sun') {
+							 		$days--;
+							}
+							// (optional) for the updated holiday
+							elseif (in_array($dt->format('Y-m-d'), $dates)) {
+							 		$days--;
+						  }
+				  }
+
+				 	$fileItems['tarikh_disahkan'] = $_POST['tarikh_disahkan'];
+				 	$fileItems['kpi_3'] = $days;
+
+				 	$file   = new File();
+				 	$file->update($id, $fileItems);
+
+				 	$transaction   = new Transaction();
+				 	$transaction->update($transactionData->id, $fileItems);
+
+				 	$kategori = $fileData->kategori;
+
+				 	if ($kategori == "Rekod")
+				 	{
+						 	$transaction     = new Transaction();
+						 	$query           = "update transactions set status = :status where transaction_id = :transaction_id";
+						 	$array['status'] = "Belum Rekod";
+						 	$array['transaction_id'] = $transaction_id;
+						 	$transaction->query($query, $array);
+				  }
+
+				 	$mail  = new Mail();
+				 	$mail = $mail->query("delete from mails where post in ('Kew. 8 telah disahkan') and file_id = :file_id",['file_id' =>$file_id]);
+
+				 	$recipients = array($penyemak_id, $penyedia_id);
+
+				 	foreach ($recipients as $recipient)
+					{
+							$mail_items['transaction_id'] = $transaction_id;
+							$mail_items['file_id']        = $file_id;
+							$mail_items['recipient_id']   = $recipient;
+							$mail_items['post']           = "Kew. 8 telah disahkan";
+
+							$mail  = new Mail();
+							$mail->insert($mail_items);
+				   }
+
+		     }
+
+		  if (isset($_POST['hantar']))
+		  {
+				 $fileItems['tarikh_hantar_dari_s'] = date("Y-m-d");
+
+				 $file = new File();
+				 $file->update($id, $fileItems);
+
+				 $mail  = new Mail();
+				 $mail = $mail->query("delete from mails where post in ('Kew. 8 telah dihantar') and file_id = :file_id",['file_id' =>$file_id]);
+
+				 $file  = new File();
+				 $prevFileData = $file->query("select * from files where transaction_id = :transaction_id order by tarikh_disediakan asc limit 1",['transaction_id'=>$transaction_id]);
+
+				 $user  = new User();
+				 $users = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
+
+				 foreach($users as $user)
+				 {
+						 $sector_w_users[] = $user->user_id;
+				 }
+
+				 $sector_s_users = array($penyemak_id, $penyedia_id);
+
+				 if(isset($prevFileData) && $prevFileData)
+				 {
+						 $pic_sektor_w[] = $prevFileData[0]->pic_sektor_w_id;
+						 $recipients = array_merge($sector_s_users, $sector_w_users, $pic_sektor_w);
+				 } else {
+							$recipients = array_merge($sector_w_users, $sector_s_users);
+				 }
+
+				 foreach ($recipients as $recipient) {
+						$mail  = new Mail();
+						$mail_items['transaction_id'] = $transaction_id;
+						$mail_items['file_id']        = $file_id;
+						$mail_items['recipient_id']   = $recipient;
+						$mail_items['post']           = "Kew. 8 telah dihantar";
+
+						$mail->insert($mail_items);
+				 }
+
+				 $transaction     = new Transaction();
+				 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
+				 if (isset($prevFileData[0]->pic_sektor_w_id) && !empty($prevFileData[0]->pic_sektor_w_id)) {
+			 	 				$array['status'] = "Diagihkan"; // Update status if pic_sektor_w_id is not null
+	       }
+				 else {
+					 $array['status'] = "Dihantar";
+				 }
+				 $array['transaction_id'] = $transaction_id;
+				 $transaction->query($query, $array);
+		  }
+	}
+
+  public function agihFail($transaction_id, $file_id)
+	{
+		if($_POST['tarikh_agihan_fail'] != "0000-00-00" && !empty($_POST['pic_sektor_w_id']))
+		{
+			 $mail  = new Mail();
+			 $mail = $mail->query("delete from mails where post in ('Kew. 8 telah diagihkan') and file_id = :file_id",['file_id' =>$file_id]);
+
+			 $mail  = new Mail();
+
+			 $mail_items['transaction_id'] = $transaction_id;
+			 $mail_items['file_id']        = $file_id;
+			 $mail_items['recipient_id']   = $_POST['pic_sektor_w_id'];
+			 $mail_items['post']           = "Kew. 8 telah diagihkan";
+
+			 $mail->insert($mail_items);
+
+			 $transaction     = new Transaction();
+			 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
+			 $array['status'] = "Diagihkan";
+			 $array['transaction_id'] = $transaction_id;
+			 $transaction->query($query, $array);
+
+		} else
+		{
+			 $transaction     = new Transaction();
+			 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
+			 $array['status'] = "Diterima";
+			 $array['transaction_id'] = $transaction_id;
+			 $transaction->query($query, $array);
+		}
+
+	}
+
+	public function kuiriKew8($id, $penyemak_id, $penyedia_id, $pengesah_id, $transaction_id, $file_id)
+	{
+			if(isset($_POST['kuiri']))
+			{
+					$file   = new File();
+
+					$_POST['kuiri'] = 1;
+					$_POST['tarikh_kuiri']  = date('Y-m-d');
+
+					$file->update($id, $_POST);
+
+					$user = new User();
+					$sector_w_user = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
+
+					foreach($sector_w_user as $sector_w)
+					{
+							$sector_w_users[] = $sector_w->user_id;
+					}
+
+			    $mail  = new Mail();
+			    $mail = $mail->query("delete from mails where post in ('Kew. 8 telah dikuiri') and file_id = :file_id",['file_id' =>$file_id]);
+
+			    $sector_s_users = array($penyemak_id, $penyedia_id, $pengesah_id);
+
+			    $recipients = array_merge($sector_w_users, $sector_s_users);
+
+				  foreach ($recipients as $recipient) {
+
+					     $mail  = new Mail();
+
+					     $_POST['recipient_id'] = $recipient;
+					     $_POST['post']         = "Kew. 8 telah dikuiri";
+					     $_POST['transaction_id'] = $transaction_id;
+					     $_POST['file_id']        = $file_id;
+
+					     $mail->insert($_POST);
+				   }
+
+					 $transaction     = new Transaction();
+					 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
+					 $array['status'] = "Kuiri";
+					 $array['transaction_id'] = $transaction_id;
+					 $transaction->query($query, $array);
+
+		  }
+
+
+	}
+
+	public function sendCompleteKew8($fileData, $file_id, $penyemak_id, $pengesah_id, $penyedia_id, $transaction_id)
+	{
+			$mail  = new Mail();
+			$mail = $mail->query("delete from mails where post in ('Kew. 8 telah selesai') and file_id = :file_id",['file_id' =>$file_id]);
+
+			$user  = new User();
+			$sector_w_user = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
+
+			foreach($sector_w_user as $sector_w)
+			{
+					$w_users[] = $sector_w->user_id;
+		  }
+
+			$pic_sektor_w[] = $fileData->pic_sektor_w_id;
+
+			$sector_w_users = array_merge($w_users, $pic_sektor_w);
+
+			$sector_s_users = array($penyemak_id, $pengesah_id, $penyedia_id);
+
+			$recipients = array_merge($sector_w_users, $sector_s_users);
+
+			foreach ($recipients as $recipient) {
+
+					$mail  = new Mail();
+
+					$mail_items['recipient_id']   = $recipient;
+					$mail_items['transaction_id'] = $transaction_id;
+					$mail_items['file_id']        = $file_id;
+					$mail_items['post']           = 'Kew. 8 telah selesai';
+
+					$mail->insert($mail_items);
+		  }
+
+			$transaction     = new Transaction();
+			$query           = "update transactions set status = :status where transaction_id = :transaction_id";
+			$array['status'] = "Belum Rekod";
+			$array['transaction_id'] = $transaction_id;
+			$transaction->query($query, $array);
+
+	}
+
 	public function add($link = null, $id = null)
 	{
 			if(Auth::sector_w() || Auth::pengesah())
@@ -156,32 +494,7 @@ class Kew8 extends Controller
 
 			if(count($_POST) > 0)
  			{
-
- 					$_POST['file_id']        = "KEW" . rand();
- 					$_POST['transaction_id'] = $transaction_id;
-
-					$file = new File();
-
- 					if(isset($prevFileData) && $prevFileData)
- 					{
- 							$_POST['pic_sektor_w_id']        = $prevFileData->pic_sektor_w_id;
- 							$_POST['tarikh_terima_kewangan'] = $prevFileData->tarikh_terima_kewangan;
- 							$_POST['tarikh_agihan_fail']     = $prevFileData->tarikh_agihan_fail;
- 					}
-
- 					$file->insert($_POST);
-
- 					$mail  = new Mail();
-
-					$_POST['recipient_id'] = $_POST['penyemak_id'];
-					$_POST['post'] = "Kew. 8 telah disediakan";
-					$_POST['date'] = $_POST['tarikh_disediakan'];
-
-					$mail->insert($_POST);
-
-					$transaction      = new Transaction();
- 					$to_add['status'] = 'Belum Semak';
-					$transaction->update($id, $to_add);
+ 					$this->addKew8($transaction_id, $id = null, $prevFileData);
       }
 
 			$data['transaction'] = $transactionData;
@@ -252,30 +565,7 @@ class Kew8 extends Controller
 		$penyelia  = $user->first('user_id', $getpenyelia['id']);
 
 		if(count($_POST) > 0)  {
-			$file   = new File();
-			$file->update($id, $_POST);
-
-			$mail  = new Mail();
-			$mail = $mail->query("delete from mails where post in ('Kew. 8 telah disemak') and file_id = :file_id",['file_id' =>$file_id]);
-			$recipients = array($_POST['pengesah_id'], $penyedia_id);
-
-			foreach ($recipients as $recipient) {
-
-					$value['transaction_id'] = $transaction_id;
-					$value['file_id']        = $file_id;
-					$value['recipient_id']   = $recipient;
-					$value['post']           = "Kew. 8 telah disemak";
-
-					$mail  = new Mail();
-					$mail->insert($value);
-			}
-
-			$transaction     = new Transaction();
-			$query           = "update transactions set status = :status where transaction_id = :transaction_id";
-			$array['status'] = "Belum Hantar";
-			$array['transaction_id'] = $transaction_id;
-			$transaction->query($query, $array);
-
+			  $this->semakKew8($transaction_id, $id, $file_id, $penyedia_id);
 	  }
 
 		$data['transaction'] = $transactionData;
@@ -291,165 +581,21 @@ class Kew8 extends Controller
 
   public function sah($link = null, $id = null)
 	{
-		$file = new File();
-		$fileData = $this->getFileData($file, $id);
+			$file = new File();
+			$fileData = $this->getFileData($file, $id);
 
-		$file_id        = $fileData->file_id;
-		$transaction_id = $fileData->transaction_id;
-		$penyemak_id    = $fileData->penyemak_id;
-		$penyedia_id    = $fileData->penyedia_id;
+			$file_id        = $fileData->file_id;
+			$transaction_id = $fileData->transaction_id;
+			$penyemak_id    = $fileData->penyemak_id;
+			$penyedia_id    = $fileData->penyedia_id;
 
-		$transaction = new Transaction();
-		$transactionData = $this->getTransactionData($transaction, $transaction_id);
+			$transaction = new Transaction();
+			$transactionData = $this->getTransactionData($transaction, $transaction_id);
 
-		if(isset($_POST['sah']))
-		{
-		    $tarikh_dokumen_lengkap = $transactionData->tarikh_dokumen_lengkap;
-		    $tarikh_kelulusan_cuti  = $transactionData->col_2;
-			  $tarikh_kelulusan_sara  = $transactionData->col_3; //kelulusan persaraan
-
-		    if ($link == "elaun_kemudahan_lain" || $link == "cuti")
-		    {
-		   		 	if ($transactionData->submodule == "Cuti Belajar")
-		   		 	{
-		   			  	$start = new DateTime($tarikh_dokumen_lengkap);
-		   		  }
-		   		  else
-		   		  {
-		   			     $start = new DateTime($tarikh_kelulusan_cuti);
-		   		  }
-		    }
-
-			  elseif ($link == "penamatan_perkhidmatan")
-				{
-				 	  if ($transactionData->submodule == "Persaraan Pilihan" || $transactionData->submodule == "Persaraan ASK")
-				 	  {
-					 	    $start = new DateTime($tarikh_kelulusan_sara);
-				 	  }
-				 	  else
-				 	  {
-					 	    $start = new DateTime($tarikh_dokumen_lengkap);
-				 	  }
-			  }
-		    else
-		    {
-		   		  $start = new DateTime($tarikh_dokumen_lengkap);
-		    }
-
-		    $end = new DateTime($_POST['tarikh_disahkan']);
-
-		    $end->modify('+1 day');
-
-		    $interval = $end->diff($start);
-      	$days     = $interval->days;
-      	$period   = new DatePeriod($start, new DateInterval('P1D'), $end);
-      	$holiday  = new Holiday();
-      	$holidays = $holiday->findAll();
-
-      	foreach($holidays as $holiday)
-      	{
-      		$dates[] = $holiday->date;
-      	}
-
-      	foreach($period as $dt)
-      	{
-            $curr = $dt->format('D');
-            // substract if Saturday or Sunday
-            if ($curr == 'Sat' || $curr == 'Sun') {
-               $days--;
-            }
-            // (optional) for the updated holiday
-            elseif (in_array($dt->format('Y-m-d'), $dates)) {
-               $days--;
-            }
-         }
-
-         $fileItems['tarikh_disahkan'] = $_POST['tarikh_disahkan'];
-         $fileItems['kpi_3'] = $days;
-
-         $file   = new File();
- 				 $file->update($id, $fileItems);
-
- 			   $transaction   = new Transaction();
- 			   $transaction->update($transactionData->id, $fileItems);
-
- 			   $kategori = $fileData->kategori;
-
- 			   if ($kategori == "Rekod")
- 			   {
- 				     $transaction     = new Transaction();
- 				     $query           = "update transactions set status = :status where transaction_id = :transaction_id";
- 				     $array['status'] = "Selesai";
- 				     $array['transaction_id'] = $transaction_id;
- 				     $transaction->query($query, $array);
- 			   }
-
- 			   $mail  = new Mail();
- 			   $mail = $mail->query("delete from mails where post in ('Kew. 8 telah disahkan') and file_id = :file_id",['file_id' =>$file_id]);
-
- 			   $recipients = array($penyemak_id, $penyedia_id);
-
- 			   foreach ($recipients as $recipient) {
-
- 				    $mail_items['transaction_id'] = $transaction_id;
- 				    $mail_items['file_id']        = $file_id;
- 				    $mail_items['recipient_id']   = $recipient;
-			      $mail_items['post']           = "Kew. 8 telah disahkan";
-
-			      $mail  = new Mail();
-			      $mail->insert($mail_items);
- 			   }
-
-	   }
-
-	   if (isset($_POST['hantar']))
-	   {
- 			   $fileItems['tarikh_hantar_dari_s'] = date("Y-m-d");
-
- 			   $file = new File();
-		     $file->update($id, $fileItems);
-
-		     $mail  = new Mail();
- 			   $mail = $mail->query("delete from mails where post in ('Kew. 8 telah dihantar') and file_id = :file_id",['file_id' =>$file_id]);
-
- 			   $file  = new File();
-		     $prevFileData = $file->query("select * from files where transaction_id = :transaction_id order by tarikh_disediakan asc limit 1",['transaction_id'=>$transaction_id]);
-
-		     $user  = new User();
- 			   $users = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
-
- 			   foreach($users as $user)
- 			   {
- 					   $sector_w_users[] = $user->user_id;
- 			   }
-
- 		     $sector_s_users = array($penyemak_id, $penyedia_id);
-
-		     if(isset($prevFileData) && $prevFileData)
-		     {
-		   	     $pic_sektor_w[] = $prevFileData[0]->pic_sektor_w_id;
-		   	     $recipients = array_merge($sector_s_users, $sector_w_users, $pic_sektor_w);
-		     } else {
- 			        $recipients = array_merge($sector_w_users, $sector_s_users);
-		     }
-
-		   	 foreach ($recipients as $recipient) {
- 				 		$mail  = new Mail();
- 				 		$mail_items['transaction_id'] = $transaction_id;
- 				 		$mail_items['file_id']        = $file_id;
- 				 		$mail_items['recipient_id']   = $recipient;
-			   		$mail_items['post']           = "Kew. 8 telah dihantar";
-
-			   		$mail->insert($mail_items);
-	   	   }
-
-	   		 $transaction     = new Transaction();
- 				 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
- 				 $array['status'] = "Dihantar";
- 				 $array['transaction_id'] = $transaction_id;
-				 $transaction->query($query, $array);
-	   }
-
+			if(count($_POST) > 0)
+			{
+				 $this->sahKew8($transactionData, $id, $link, $fileData, $file_id, $penyemak_id, $penyedia_id, $transaction_id);
+	  	}
 
 			$data['transaction'] = $transactionData;
 			$data['file'] = $fileData;
@@ -479,34 +625,8 @@ class Kew8 extends Controller
 			$file   = new File();
  			$file->update($id, $_POST);
 
- 			if($_POST['tarikh_agihan_fail'] != "0000-00-00" && !empty($_POST['pic_sektor_w_id']))
- 			{
- 				 $mail  = new Mail();
- 			   $mail = $mail->query("delete from mails where post in ('Kew. 8 telah diagihkan') and file_id = :file_id",['file_id' =>$file_id]);
+			$this->agihFail($transaction_id, $file_id);
 
- 			   $mail  = new Mail();
-
- 				 $mail_items['transaction_id'] = $transaction_id;
- 				 $mail_items['file_id']        = $file_id;
- 				 $mail_items['recipient_id']   = $_POST['pic_sektor_w_id'];
-			   $mail_items['post']           = "Kew. 8 telah diagihkan";
-
-			   $mail->insert($mail_items);
-
-			   $transaction     = new Transaction();
- 				 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
- 				 $array['status'] = "Diagihkan";
- 				 $array['transaction_id'] = $transaction_id;
-				 $transaction->query($query, $array);
-
- 			} else
- 			{
- 				 $transaction     = new Transaction();
- 				 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
- 				 $array['status'] = "Diterima";
- 				 $array['transaction_id'] = $transaction_id;
-				 $transaction->query($query, $array);
- 			}
 	   }
 
 		 $data['transaction'] = $transactionData;
@@ -532,102 +652,31 @@ class Kew8 extends Controller
 		$transaction = new Transaction();
 		$transactionData = $this->getTransactionData($transaction, $transaction_id);
 
-		if(isset($_POST['kuiri']))
+		if(count($_POST) > 0)
 		{
-			$file   = new File();
+			 if(isset($_POST['save']))
+			 {
+					$file = new File();
 
-			$_POST['kuiri'] = 1;
-			$_POST['tarikh_kuiri']  = date('Y-m-d');
+					$row['tarikh_kembali_fail']   = $_POST['tarikh_kembali_fail'];
+					$row['bulan_larian_gaji']     = $_POST['bulan_larian_gaji'];
+					$row['tarikh_selesai_proses'] = $_POST['tarikh_selesai_proses'];
 
- 			$file->update($id, $_POST);
+					$file->update($id, $row);
 
- 			$user = new User();
- 			$sector_w_user = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
+					if ($_POST['tarikh_selesai_proses'] != "0000-00-00" && $_POST['tarikh_kembali_fail'] != "0000-00-00" && empty($_POST['bulan_larian_gaji']))
+					{
+							$this->sendCompleteKew8($fileData, $file_id, $penyemak_id, $pengesah_id, $penyedia_id, $transaction_id);
+					}
 
- 			foreach($sector_w_user as $sector_w)
- 			{
- 				$sector_w_users[] = $sector_w->user_id;
- 			}
+			 } else {
 
- 			$mail  = new Mail();
- 			$mail = $mail->query("delete from mails where post in ('Kew. 8 telah dikuiri') and file_id = :file_id",['file_id' =>$file_id]);
+				 $this->kuiriKew8($id, $penyemak_id, $penyedia_id, $pengesah_id, $transaction_id, $file_id);
 
- 			$sector_s_users = array($penyemak_id, $penyedia_id, $pengesah_id);
-
- 			$recipients = array_merge($sector_w_users, $sector_s_users);
-
-		    foreach ($recipients as $recipient) {
-
- 					$mail  = new Mail();
-
- 					$_POST['recipient_id'] = $recipient;
-			    $_POST['post']         = "Kew. 8 telah dikuiri";
-			    $_POST['transaction_id'] = $transaction_id;
- 				  $_POST['file_id']        = $file_id;
-
-			    $mail->insert($_POST);
- 			  }
-
- 				$transaction     = new Transaction();
- 				$query           = "update transactions set status = :status where transaction_id = :transaction_id";
- 				$array['status'] = "Kuiri";
- 				$array['transaction_id'] = $transaction_id;
- 				$transaction->query($query, $array);
+			 }
 
 		}
 
-		if(isset($_POST['save']))
-		{
-			$file = new File();
-
-			$row['tarikh_kembali_fail'] = $_POST['tarikh_kembali_fail'];
-			$row['bulan_larian_gaji'] = $_POST['bulan_larian_gaji'];
-			$row['tarikh_selesai_proses'] = $_POST['tarikh_selesai_proses'];
-
-			$file->update($id, $row);
-
-			if ($_POST['tarikh_selesai_proses'] != "0000-00-00")
-			{
-				 $mail  = new Mail();
- 			   $mail = $mail->query("delete from mails where post in ('Kew. 8 telah selesai') and file_id = :file_id",['file_id' =>$file_id]);
-
-				 $user  = new User();
- 				 $sector_w_user = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
-
- 			    foreach($sector_w_user as $sector_w)
- 		      {
- 			       $w_users[] = $sector_w->user_id;
- 		      }
-
- 		       $pic_sektor_w[] = $fileData->pic_sektor_w_id;
-
- 		       $sector_w_users = array_merge($w_users, $pic_sektor_w);
-
- 			     $sector_s_users = array($penyemak_id, $pengesah_id, $penyedia_id);
-
- 			     $recipients = array_merge($sector_w_users, $sector_s_users);
-
- 			    foreach ($recipients as $recipient) {
-
- 				      $mail  = new Mail();
-
- 				      $mail_items['recipient_id']   = $recipient;
-              $mail_items['transaction_id'] = $transaction_id;
-			        $mail_items['file_id']        = $file_id;
-			        $mail_items['post']           = 'Kew. 8 telah selesai';
-
-			        $mail->insert($mail_items);
- 			    }
-
- 				$transaction     = new Transaction();
- 				$query           = "update transactions set status = :status where transaction_id = :transaction_id";
- 				$array['status'] = "Selesai";
- 				$array['transaction_id'] = $transaction_id;
- 				$transaction->query($query, $array);
-
-			}
-
-		}
 
 		$data['transaction'] = $transactionData;
 		$data['file'] = $fileData;

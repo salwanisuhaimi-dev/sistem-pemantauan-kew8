@@ -61,7 +61,7 @@
                     <?php foreach ($data['transaction'] as $row):?>
                      <tr>
                          <td class="text-start">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/">
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>">
                                  <button class="btn-sm btn btn-info text-white mx-4">
                                       <i class="fa fa-display"></i>
                                  </button>
