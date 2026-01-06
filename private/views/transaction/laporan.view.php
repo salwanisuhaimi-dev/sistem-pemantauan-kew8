@@ -12,7 +12,7 @@
     				<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
   			</li>
   			<li class="nav-item">
-    				<a class="nav-link" href="<?= ROOT?>/transactions/<?= $module->link?>">Indeks</a>
+    				<a class="nav-link" href="<?= ROOT?>/transactions/<?= $module->link?>">Senarai Tugasan</a>
   			</li>
   			<li class="nav-item">
     				<a class="nav-link active" aria-current="page" class="nav-link" href="<?= ROOT?>/transactions/laporan/<?= $module->id?>">Laporan</a>
@@ -24,13 +24,23 @@
 		</div>
 		<div class="col-6 col-md-4">
 		</div>
-		<div class="col-6 col-md-4 text-end mt-2">
+		<div class="col-6 col-md-4 text-end mt-2 gap-2">
 				<form>
 						<div class="input-group">
 								<input value="<?=isset($_GET['date_start'])?$_GET['date_start']:'';?>" class="form-control" type="date" name="date_start">
 								<span>&nbsp;-&nbsp;</span>
 								<input value="<?=isset($_GET['date_end'])?$_GET['date_end']:'';?>" class="form-control" type="date" name="date_end">
 								<input type="submit" class="btn btn-secondary" value="Cari">
+								<div class="dropdown mx-2">
+									<button class="btn btn-outline-primary dropdown-toggle" type="button" id="penapisDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+										<?= $dropdownLabel ?>
+									</button>
+									<ul class="dropdown-menu" aria-labelledby="penapisDropdown">
+										<li><a class="dropdown-item <?= strpos($currentURL, '/semua') !== false ? 'active' : '' ?>" href="<?= ROOT?>/transactions/laporan/<?= $module->id?>" data-value="semua">Semua</a></li>
+										<li><a class="dropdown-item <?= strpos($currentURL, '/hakiki') !== false ? 'active' : '' ?>" href="<?= ROOT?>/transactions/laporan/<?= $module->id?>/hakiki" data-value="hakiki">Hakiki</a></li>
+										<li><a class="dropdown-item <?= strpos($currentURL, '/kumpulan') !== false ? 'active' : '' ?>" href="<?= ROOT?>/transactions/laporan/<?= $module->id?>/kumpulan" data-value="kumpulan">Kumpulan</a></li>
+									</ul>
+								</div>
 						</div>
 				</form>
 		</div>
@@ -42,7 +52,7 @@
 <section class="statistics m-4">
 		<h3 class="fs-6 mb-3 text-primary">Stats</h3>
 				<div class="row">
-					<?php if($rows[0]->m_id !== 7 && $rows[0]->m_id !== 5 && $rows[0]->m_id !== 2 && $rows[0]->m_id !== 1): ?>
+					<?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
 						<div class="col-lg-3">
 								<div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3 bg-warning-subtle">
 										<div class="ms-3">
@@ -156,12 +166,13 @@
 						</div>
 				</div>
 </section>
+<div class="d-flex justify-content-end px-4">
+	<div class="col-md-auto"><?php $pager->display() ?></div>
+</div>
 
-<div class="clearfix"></div>
-
-<section class="charts p-4">
+<section class="charts px-4">
 		<div class="col-lg-12">
-  			<div class="chart-container rounded-2" style="overflow: auto;">
+  			<div class="rounded-2" style="overflow: auto;">
 						<div class="row  mx-2 mt-3 mb-1">
 				        <div class="col">
 										<h3 class="fs-6 text-primary">Laporan</h3>
@@ -169,10 +180,10 @@
 				        <div class="col-md-auto">
 								</div>
 				        <div class="col col-lg-4 text-end">
-									<a href="#" class="btn btn-primary" id="downloadButton">
-										  <i class="fa fa-download" aria-hidden="true"></i>
-									</a>
-									<button type="button" class="btn btn-success"><i class="fa fa-print" aria-hidden="true"></i></button>
+									<form class="d-flex justify-content-end gap-2">
+										<input type="submit" class="btn btn-success" value="Muat Turun Excel" name="export">
+										</div>
+									</form>
 				        </div>
 				    </div>
 
@@ -184,7 +195,7 @@
     								 <th>No Fail</th>
     								 <th>Nama Pegawai</th>
     								 <th><?=$rows[0]->m_name?></th>
-										 <?php if($rows[0]->m_id !== 7 && $rows[0]->m_id !== 5 && $rows[0]->m_id !== 2 && $rows[0]->m_id !== 1): ?>
+										 <?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
 											 	<th><?=$item['kpi_1'];?></th>
 										<?php endif; ?>
                 		 <th <?=$item['kpi_2']==""?'style="display:none"':'' ?>><?=$item['kpi_2'];?></th>
@@ -197,18 +208,18 @@
     							<tr>
 											<td class="text-center">
 		 								 		<a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-		 									 		<button class="btn-sm btn btn-info text-white"><i class="fa fa-edit"></i></button>
+		 									 		<button class="btn-sm btn btn-info text-white"><i class="fa fa-display"></i></button>
 		 								 		</a>
 		 							 		</td>
 											<td>
-												<i><?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
+												<?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
 													<?= $formatDate?>
-										 		</i>
+
 											</td>
 											<td><?= $row->file_no ?></td>
-  									  <td>&nbsp;<?= ucwords($row->p_name)?></td>
+  									  <td>&nbsp;<?= strtoupper($row->p_name)?></td>
   									  <td>&nbsp;<?=ucwords($row->submodule)?></td>
-											<?php if($rows[0]->m_id !== 7 && $rows[0]->m_id !== 5 && $rows[0]->m_id !== 2 && $rows[0]->m_id !== 1): ?>
+											<?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
   									  <td <?=$row->kpi_1>$item['kpi_1_count']||$row->kpi_1==0?'style="color: red"':'style="color: green"'?>>&nbsp;<?=$row->kpi_1?></td>
 										  <?php endif; ?>
 											<td <?=$item['kpi_2']==""?'style="display:none"':'' ?>>
@@ -224,12 +235,11 @@
 		</div>
 </section>
 <?php else: ?>
-<section class="statistics m-4">
+<section class="m-4">
 	<p class="text-center"><i>Tiada Transaksi</i></p>
 </section>
 
 <?php endif; ?>
 
-<div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
 
 <?php $this->view('includes/footer')?>

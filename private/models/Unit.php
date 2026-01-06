@@ -13,5 +13,7 @@ class Unit extends Model
 		'penyelia3_id'
 	];
 
+	public $displayName = 'Unit';
+
 
 }

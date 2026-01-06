@@ -42,18 +42,21 @@
             </div>
             <div class="col col-lg-3">
                     <div class="input-group">
+                        <span class="input-group-text" id="basic-addon3">Tarikh Agihan Fail</span>
                         <input class="form-control" type="date" name="tarikh_agihan_fail" id="tarikh_agihan_fail" required>
                         <input type="submit" class="btn btn-primary" name="sah" value="Simpan">
                     </div>
             </div>
         </div>
         <div class="card-group justify-content-center">
-          <table class="table table-bordered">
+          <table class="table table-bordered my-2">
                 <tr class="table-light">
                     <th>
-                      <input class="form-check-input" type="checkbox" id="checkAll">
+                       <!--<input class="form-check-input" type="checkbox" id="checkAll">-->
                     </th>
+                    <th>Tindakan</th>
                     <th>Tarikh Terima Kewangan</th>
+                    <th>PIC Sektor S Atau X</th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
                     <th>Nama</th>
@@ -61,26 +64,32 @@
                 </tr>
                 <?php if($rows):?>
                     <?php foreach ($rows as $row):?>
-                      <?php show($row) ?>
                      <tr>
                          <td class="text-start">
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id?>"
                               data-tarikh_terima_kewangan="<?= $row->tarikh_terima_kewangan ?>"
                               data-pengesah_id="<?= Auth::sector_w() && Auth::penyemak()? 'true' : 'false';?>">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
-                             </a>
+
                              <input type="text" name="t_id" value="<?= $row->t_id?>" hidden>
+                         </td>
+                         <td>
+                            <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white my-1">
+                                <i class="fa fa-display"></i>
+                            </a>
+                            <a href="<?=ROOT?>/kew8/terima/<?= $row->link ?>/<?=$row->id?>" class="btn-sm btn btn-primary text-white my-1">
+                                <i class="fa fa-edit"></i>
+                            </a>
                          </td>
                          <td>
                              <?php $datetime = new DateTime($row->tarikh_terima_kewangan);$formatDate = $datetime->format('d/m/y');?>
                                  <?= $formatDate?>
                          </td>
+                         <td>
+                             <?=strtoupper($row->penyedia_name)?>
+                         </td>
                          <td><?=strtoupper($row->submodule)?></td>
                          <td><?=$row->file_no?></td>
-                         <td><?=strtoupper($row->name)?>
+                         <td><?=strtoupper($row->personnel_name)?>
                          </td>
                          <td><?=$row->mykad?></td>
                      </tr>

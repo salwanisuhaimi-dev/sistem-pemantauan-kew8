@@ -25,9 +25,14 @@ class File extends Model
     	'bulan_larian_gaji',
     	'tarikh_kembali_fail',
     	'catatan',
-        'kuiri',
-        'tarikh_kuiri'
+      'kuiri',
+      'tarikh_kuiri',
+			'batal',
+			'tarikh_batal',
+			'status'
     ];
+
+		public $displayName = 'Kew. 8';
 
     protected $beforeInsert = [
         'make_penyedia',

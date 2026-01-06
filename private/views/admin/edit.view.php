@@ -40,7 +40,8 @@
 						<td><?= $field->Field ?></td>
 						<td><?= $field->Type?></td>
 						<td>
-							<input class="form-control" value="<?=get_var($column, $row->$column)?>" type="text" name="<?= $column ?>">
+							<input class="form-control" value="<?=get_var($column, $row->$column)?>" type="text" name="<?= $column ?>"
+							<?= $column === 'name' ? 'style="text-transform: uppercase;"' : '' ?> >
 						</td>
 					</tr>
 					<?php endforeach;?>

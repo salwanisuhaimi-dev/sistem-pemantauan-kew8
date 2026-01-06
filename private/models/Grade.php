@@ -1,7 +1,7 @@
 <?php
 
 /**
- * 
+ *
  */
 class Grade extends Model
 {
@@ -9,5 +9,7 @@ class Grade extends Model
 		'id',
 		'name',
 	];
+
+	public $displayName = 'Gred';
 
 }

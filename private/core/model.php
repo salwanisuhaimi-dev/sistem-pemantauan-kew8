@@ -55,131 +55,6 @@ class Model extends Database
 		return $data;
 	}
 
-	public function where_or($column1,$value1, $column2, $value2)
-	{
-
-		$column1 = addslashes($column1);
-		$column2 = addslashes($column2);
-
-		$query  = "select * from $this->table where $column1 = :value1 or $column2 = :value2";
-		$data   = $this->query($query,[
-			'value1'=>$value1,
-			'value2'=>$value2
-		]);
-
-		//run functions after select
-		if(is_array($data)){
-			if(property_exists($this, 'afterSelect'))
-			{
-				foreach($this->afterSelect as $func)
-				{
-					$data = $this->$func($data);
-				}
-			}
-		}
-
-		return $data;
-	}
-
-	public function where_not($column1,$value1, $column2, $value2)
-	{
-
-		$column1 = addslashes($column1);
-		$column2 = addslashes($column2);
-
-		$query  = "select * from $this->table where $column1 = :value1 and $column2 not in  (:value2)";
-		$data   = $this->query($query,[
-			'value1'=>$value1,
-			'value2'=>$value2
-		]);
-
-		//run functions after select
-		if(is_array($data)){
-			if(property_exists($this, 'afterSelect'))
-			{
-				foreach($this->afterSelect as $func)
-				{
-					$data = $this->$func($data);
-				}
-			}
-		}
-		return $data;
-	}
-
-	public function where_and_not($column1,$value1, $column2, $value2)
-	{
-
-		$column1 = addslashes($column1);
-		$column2 = addslashes($column2);
-
-		$query  = "select * from $this->table where $column1 in ($value1) and $column2 not in  ($value2)";
-		$data   = $this->query($query);
-
-		//run functions after select
-		if(is_array($data)){
-			if(property_exists($this, 'afterSelect'))
-			{
-				foreach($this->afterSelect as $func)
-				{
-					$data = $this->$func($data);
-				}
-			}
-		}
-
-		return $data;
-	}
-
-	public function where_and($column1,$value1, $column2, $value2)
-	{
-
-		$column1 = addslashes($column1);
-		$column2 = addslashes($column2);
-
-		$query  = "select * from $this->table where $column1 = :value1 and $column2 = :value2";
-		$data   = $this->query($query,[
-			'value1'=>$value1,
-			'value2'=>$value2
-		]);
-
-		//run functions after select
-		if(is_array($data)){
-			if(property_exists($this, 'afterSelect'))
-			{
-				foreach($this->afterSelect as $func)
-				{
-					$data = $this->$func($data);
-				}
-			}
-		}
-
-		return $data;
-	}
-
-	public function where_and_in($column1,$value1, $column2, $value2)
-	{
-
-		$column1 = addslashes($column1);
-		$column2 = addslashes($column2);
-
-		$query  = "select * from $this->table where $column1 in ($value1) and $column2 = :value2";
-		$data   = $this->query($query,[
-			'value2'=>$value2
-		]);
-
-		//run functions after select
-		if(is_array($data)){
-			if(property_exists($this, 'afterSelect'))
-			{
-				foreach($this->afterSelect as $func)
-				{
-					$data = $this->$func($data);
-				}
-			}
-		}
-
-		return $data;
-	}
-
 	public function first($column,$value,$orderby = 'desc')
 	{
 		$column = addslashes($column);
@@ -205,6 +80,33 @@ class Model extends Database
 			$data = $data[0];
 		}
 		return $data;
+	}
+
+	public function like($column, $value)
+	{
+		$column = addslashes($column);
+
+		$query = "select * from $this->table where $column LIKE :value LIMIT 1";;
+		$data = $this->query($query,[
+			'value'=> '%' . $value . '%'
+		]);
+
+		//run functions after select
+		if(is_array($data)){
+			if(property_exists($this, 'afterSelect'))
+			{
+				foreach($this->afterSelect as $func)
+				{
+					$data = $this->$func($data);
+				}
+			}
+		}
+
+		if(is_array($data)){
+			$data = $data[0];
+		}
+		return $data;
+
 	}
 
 	public function last($column,$value,$orderby = 'asc')
@@ -323,7 +225,9 @@ class Model extends Database
 		$data['id'] = $id;
 		$query = "update $this->table set $str where id = :id";
 
-		return $this->query($query,$data);
+		$this->query($query,$data);
+
+		return true;
 
 	}
 
@@ -407,49 +311,5 @@ class Model extends Database
 		return $data;
 
 	}
-
-	public function count_where_not($column, $value)
-	{
-
-		$query = "select count(*) as count from $this->table where $column not in ($value)";
-		$data = $this->describe($query);
-
-		if(is_array($data)){
-			$data = $data[0];
-		}
-
-		return $data;
-
-	}
-
-	public function count_where_and($column1, $value1, $column2, $value2)
-	{
-
-		$query = "select count(*) as count from $this->table where $column1 in ($value1) and $column2 in ('$value2')";
-		$data = $this->describe($query);
-
-		if(is_array($data)){
-			$data = $data[0];
-		}
-
-		return $data;
-
-	}
-
-	public function count_where_and_not($column1, $value1, $column2, $value2)
-	{
-
-		$query = "select count(*) as count from $this->table where $column1 in ($value1) and $column2 not in ('$value2')";
-		$data = $this->describe($query);
-
-		if(is_array($data)){
-			$data = $data[0];
-		}
-
-
-		return $data;
-
-	}
-
 
 }

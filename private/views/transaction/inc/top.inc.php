@@ -10,7 +10,10 @@
 					<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
 			</li>
 			<li class="nav-item">
-					<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['module']->link?>">Indeks</a>
+					<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['module']->link?>">Senarai Tugasan</a>
+			</li>
+			<li class="nav-item <?= Auth::sector_w() ? 'd-none' : '' ?>">
+					<a class="nav-link" href="<?= ROOT?>/transactions/laporan/<?= $data['module']->id?>">Laporan</a>
 			</li>
 			<li class="nav-item">
 					<a class="nav-link active" aria-current="page" class="nav-link" href="#">Transaksi</a>
@@ -32,4 +35,8 @@
     	<div class="col">
 			</div>
   </div>
+
+	<small class="d-inline-block p-2 rounded-3 bg-light text-success mt-2">
+            &nbsp;ID: <?= $data['row']->transaction_id ?>
+        </small>
 </div>

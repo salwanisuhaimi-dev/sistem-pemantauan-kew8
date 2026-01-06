@@ -23,27 +23,27 @@ class Kew8 extends Controller
 		 $data = $file->describe($query);
 		 $data = $data[0];
 
-			if(!Auth::sector_w() && $data->penyedia_id === Auth::getUser_id() && $data->tarikh_disemak === "0000-00-00")
+			if(!Auth::sector_w() && strtolower($data->penyedia_id) === strtolower(Auth::getUser_id()) && $data->tarikh_disemak === "0000-00-00")
 			{
 				  $link = ROOT . "/kew8/kemaskini/" . $data->link . "/" . $data->id;
 			}
 
-			else if(!Auth::sector_w() && $data->penyemak_id === Auth::getUser_id() && $data->tarikh_disahkan === "0000-00-00")
+			else if(!Auth::sector_w() && strtolower($data->penyemak_id) === strtolower(Auth::getUser_id()) && $data->tarikh_disahkan === "0000-00-00")
 			{
 				  $link = ROOT . "/kew8/semak/" . $data->link . "/" . $data->id;
 			}
 
-			else if(!Auth::sector_w() && $data->pengesah_id === Auth::getUser_id() && $data->tarikh_hantar_dari_s === "0000-00-00")
+			else if(!Auth::sector_w() && strtolower($data->pengesah_id) === strtolower(Auth::getUser_id()) && $data->tarikh_hantar_dari_s === "0000-00-00")
 			{
 					$link = ROOT . "/kew8/sah/" . $data->link . "/" . $data->id;
 			}
 
-			else if(Auth::sector_w() && Auth::penyemak() && $data->kuiri < 1 && $data->tarikh_selesai_proses == "0000-00-00")
+			else if(Auth::sector_w() && Auth::penyemak() && $data->kuiri < 1 && $data->batal < 1 && $data->tarikh_selesai_proses == "0000-00-00" )
 			{
 					$link = ROOT . "/kew8/terima/" . $data->link . "/" . $data->id;
 			}
 
-			else if(Auth::sector_w() && Auth::penyedia() && $data->pic_sektor_w_id == Auth::getUser_id())
+			else if(Auth::sector_w() && Auth::penyedia() && $data->pic_sektor_w_id == Auth::getUser_id() && ($data->kuiri < 1 || $data->batal < 1))
 			{
 					$link = ROOT . "/kew8/process/" . $data->link . "/" . $data->id;
 			}
@@ -128,6 +128,11 @@ class Kew8 extends Controller
 
 	public function addKew8($transaction_id, $id = null, $prevFileData)
 	{
+		  if(!Auth::logged_in())
+		  {
+				$this->redirect('/login');
+			}
+
 			$_POST['file_id']        = "KEW" . rand();
 			$_POST['transaction_id'] = $transaction_id;
 
@@ -158,6 +163,11 @@ class Kew8 extends Controller
 
 	public function semakKew8($transaction_id, $id, $file_id, $penyedia_id)
 	{
+		  if(!Auth::logged_in())
+		  {
+			   $this->redirect('/login');
+		  }
+
 			$file   = new File();
 			$file->update($id, $_POST);
 
@@ -182,19 +192,41 @@ class Kew8 extends Controller
 			 $array['transaction_id'] = $transaction_id;
 			 $transaction->query($query, $array);
 
-	 }
+	}
 
   public function sahKew8($transactionData, $id, $link = null, $fileData, $file_id, $penyemak_id, $penyedia_id, $transaction_id)
 	{
+		  if(!Auth::logged_in())
+		  {
+			  $this->redirect('/login');
+		  }
+
 			if(isset($_POST['sah']))
 			{
 					$tarikh_dokumen_lengkap = $transactionData->tarikh_dokumen_lengkap;
 					$tarikh_kelulusan_cuti  = $transactionData->col_2;
 					$tarikh_kelulusan_sara  = $transactionData->col_3; //kelulusan persaraan
 
-					if ($link == "elaun_kemudahan_lain" || $link == "cuti")
+					$tarikh_disediakan = $fileData->tarikh_disediakan;
+
+					if ($link === "prestasi")
 					{
-							if ($transactionData->submodule == "Cuti Belajar")
+							if ($transactionData->submodule === "PGT")
+							{
+									$start = new DateTime($tarikh_disediakan);
+									echo 'you here';
+							}
+							else
+							{
+									$start = new DateTime($tarikh_dokumen_lengkap);
+									echo 'you here';
+
+							}
+					}
+
+					elseif ($link === "elaun_kemudahan_lain" || $link === "cuti")
+					{
+							if ($transactionData->submodule === "Cuti Belajar")
 							{
 									$start = new DateTime($tarikh_dokumen_lengkap);
 						  }
@@ -204,9 +236,9 @@ class Kew8 extends Controller
 						  }
 				  }
 
-				  elseif ($link == "penamatan_perkhidmatan")
+				  elseif ($link === "penamatan_perkhidmatan")
 				  {
-						  if ($transactionData->submodule == "Persaraan Pilihan" || $transactionData->submodule == "Persaraan ASK")
+						  if ($transactionData->submodule === "Persaraan Pilihan" || $transactionData->submodule === "Persaraan ASK")
 						  {
 								  $start = new DateTime($tarikh_kelulusan_sara);
 						  }
@@ -260,7 +292,7 @@ class Kew8 extends Controller
 
 				 	$kategori = $fileData->kategori;
 
-				 	if ($kategori == "Rekod")
+				 	if ($kategori === "Rekod")
 				 	{
 						 	$transaction     = new Transaction();
 						 	$query           = "update transactions set status = :status where transaction_id = :transaction_id";
@@ -283,9 +315,9 @@ class Kew8 extends Controller
 
 							$mail  = new Mail();
 							$mail->insert($mail_items);
-				   }
+				  }
 
-		     }
+		  }
 
 		  if (isset($_POST['hantar']))
 		  {
@@ -314,8 +346,10 @@ class Kew8 extends Controller
 				 {
 						 $pic_sektor_w[] = $prevFileData[0]->pic_sektor_w_id;
 						 $recipients = array_merge($sector_s_users, $sector_w_users, $pic_sektor_w);
+
 				 } else {
-							$recipients = array_merge($sector_w_users, $sector_s_users);
+
+						 $recipients = array_merge($sector_w_users, $sector_s_users);
 				 }
 
 				 foreach ($recipients as $recipient) {
@@ -330,12 +364,17 @@ class Kew8 extends Controller
 
 				 $transaction     = new Transaction();
 				 $query           = "update transactions set status = :status where transaction_id = :transaction_id";
+
 				 if (isset($prevFileData[0]->pic_sektor_w_id) && !empty($prevFileData[0]->pic_sektor_w_id)) {
+
 			 	 				$array['status'] = "Diagihkan"; // Update status if pic_sektor_w_id is not null
+
 	       }
-				 else {
-					 $array['status'] = "Dihantar";
+				 else
+				 {
+								$array['status'] = "Dihantar";
 				 }
+
 				 $array['transaction_id'] = $transaction_id;
 				 $transaction->query($query, $array);
 		  }
@@ -343,6 +382,11 @@ class Kew8 extends Controller
 
   public function agihFail($transaction_id, $file_id)
 	{
+		if(!Auth::logged_in())
+		{
+			$this->redirect('/login');
+		}
+
 		if($_POST['tarikh_agihan_fail'] != "0000-00-00" && !empty($_POST['pic_sektor_w_id']))
 		{
 			 $mail  = new Mail();
@@ -376,6 +420,11 @@ class Kew8 extends Controller
 
 	public function kuiriKew8($id, $penyemak_id, $penyedia_id, $pengesah_id, $transaction_id, $file_id)
 	{
+		  if(!Auth::logged_in())
+		  {
+			  $this->redirect('/login');
+		  }
+
 			if(isset($_POST['kuiri']))
 			{
 					$file   = new File();
@@ -425,6 +474,26 @@ class Kew8 extends Controller
 
 	public function sendCompleteKew8($fileData, $file_id, $penyemak_id, $pengesah_id, $penyedia_id, $transaction_id)
 	{
+		  if(!Auth::logged_in())
+	 	  {
+			  $this->redirect('/login');
+		  }
+
+			$file = new File();
+
+			$prevFileData = $file->query("select * from files where transaction_id = :transaction_id and kuiri in ('1')",['transaction_id'=>$transaction_id]);
+			$prevFileData = isset($prevFileData[0]) ? $prevFileData[0] : [];
+
+			if(isset($prevFileData) && $prevFileData)
+			{
+					$query = "update files set status = :status where transaction_id = :transaction_id";
+
+					$array['status'] = 1;
+					$array['transaction_id'] = $transaction_id;
+					$file->query($query, $array);
+
+			}
+
 			$mail  = new Mail();
 			$mail = $mail->query("delete from mails where post in ('Kew. 8 telah selesai') and file_id = :file_id",['file_id' =>$file_id]);
 
@@ -436,13 +505,9 @@ class Kew8 extends Controller
 					$w_users[] = $sector_w->user_id;
 		  }
 
-			$pic_sektor_w[] = $fileData->pic_sektor_w_id;
-
-			$sector_w_users = array_merge($w_users, $pic_sektor_w);
-
 			$sector_s_users = array($penyemak_id, $pengesah_id, $penyedia_id);
 
-			$recipients = array_merge($sector_w_users, $sector_s_users);
+			$recipients = array_merge($w_users, $sector_s_users);
 
 			foreach ($recipients as $recipient) {
 
@@ -466,6 +531,11 @@ class Kew8 extends Controller
 
 	public function add($link = null, $id = null)
 	{
+		 if(!Auth::logged_in())
+		 {
+			   $this->redirect('/login');
+		 }
+
 			if(Auth::sector_w() || Auth::pengesah())
 			{
 					$this->redirect('access_denied');
@@ -480,11 +550,18 @@ class Kew8 extends Controller
 
 			if ($transactionData->tarikh_dokumen_lengkap === "0000-00-00")
 			{
-			  	$this->redirect('access_denied');
+			  	$this->redirect('access_denied/index?message=Dokumen+untuk+transaksi+ini+masih+belum+lengkap');
+			}
+
+			$allowedStatuses = ["Belum Sediakan", "Kuiri"];
+
+			if (!in_array($transactionData->status, $allowedStatuses)) {
+			    $message = urlencode('Kew. 8 telah wujud untuk transaksi ini');
+			    $this->redirect('access_denied/index?message=' . $message);
 			}
 
 			$user     = new User();
-			$penyemak = $user->query("select * from users where sector_id = :sector_id and role_id not in (1)", ['sector_id'=>Auth::getSector_id()]);
+			$penyemak = $user->query("select * from users where sector_id not in (0,2) and role_id not in (1)");
 
 			$penyelia = Auth::get_penyelia();
 
@@ -494,7 +571,7 @@ class Kew8 extends Controller
 
 			if(count($_POST) > 0)
  			{
- 					$this->addKew8($transaction_id, $id = null, $prevFileData);
+ 					$this->addKew8($transaction_id, $id, $prevFileData);
       }
 
 			$data['transaction'] = $transactionData;
@@ -510,6 +587,10 @@ class Kew8 extends Controller
 
 	public function kemaskini($link = null, $id = null)
 	{
+		   if(!Auth::logged_in())
+		  {
+		 	   $this->redirect('/login');
+		  }
 
 			$file    = new File();
 			$fileData = $this->getFileData($file, $id);
@@ -521,7 +602,7 @@ class Kew8 extends Controller
 			$transactionData = $this->getTransactionData($transaction, $transaction_id);
 
 			$user        = new User();
-			$penyemak    = $user->query("select * from users where sector_id = :sector_id and role_id not in (1)", ['sector_id'=>Auth::getSector_id()]);
+			$penyemak    = $user->query("select * from users where sector_id not in (0,2) and role_id not in (1)");
 
 			if(count($_POST) > 0)
  			{
@@ -548,6 +629,11 @@ class Kew8 extends Controller
 
 	public function semak($link = null, $id = null)
 	{
+		if(!Auth::logged_in())
+		{
+			$this->redirect('/login');
+		}
+
 		$file    = new File();
 		$fileData = $this->getFileData($file, $id);
 
@@ -559,7 +645,7 @@ class Kew8 extends Controller
 		$transactionData = $this->getTransactionData($transaction, $transaction_id);
 
 		$user     = new User();
-		$pengesah = $user->query("select * from users where sector_id = :sector_id and role_id in (3)", ['sector_id'=>Auth::getSector_id()]);
+		$pengesah = $user->query("select * from users where sector_id not in (0,2) and role_id in (3)");
 
 		$getpenyelia = Auth::get_penyelia();
 		$penyelia  = $user->first('user_id', $getpenyelia['id']);
@@ -581,6 +667,11 @@ class Kew8 extends Controller
 
   public function sah($link = null, $id = null)
 	{
+		  if(!Auth::logged_in())
+		  {
+			   $this->redirect('/login');
+		  }
+
 			$file = new File();
 			$fileData = $this->getFileData($file, $id);
 
@@ -607,6 +698,10 @@ class Kew8 extends Controller
 
 	public function terima($link = null, $id = null)
 	{
+		if(!Auth::logged_in())
+		{
+			$this->redirect('/login');
+		}
 
 		$file  = new File();
 		$fileData = $this->getFileData($file, $id);
@@ -640,6 +735,10 @@ class Kew8 extends Controller
 
 	public function process($link = null, $id = null)
 	{
+		if(!Auth::logged_in())
+		{
+			$this->redirect('/login');
+		}
 		$file    = new File();
 		$fileData = $this->getFileData($file, $id);
 
@@ -664,19 +763,60 @@ class Kew8 extends Controller
 
 					$file->update($id, $row);
 
-					if ($_POST['tarikh_selesai_proses'] != "0000-00-00" && $_POST['tarikh_kembali_fail'] != "0000-00-00" && empty($_POST['bulan_larian_gaji']))
+					if ($_POST['tarikh_selesai_proses'] != "0000-00-00" && $_POST['tarikh_kembali_fail'] != "0000-00-00" && !empty($_POST['bulan_larian_gaji']))
 					{
 							$this->sendCompleteKew8($fileData, $file_id, $penyemak_id, $pengesah_id, $penyedia_id, $transaction_id);
 					}
 
-			 } else {
+			 } else if(isset($_POST['kuiri'])) {
 
-				 $this->kuiriKew8($id, $penyemak_id, $penyedia_id, $pengesah_id, $transaction_id, $file_id);
+				 	$this->kuiriKew8($id, $penyemak_id, $penyedia_id, $pengesah_id, $transaction_id, $file_id);
+
+			 }
+			 else if (isset($_POST['batal']))
+			 {
+				 	 $file = new File();
+
+					 $_POST['batal'] = 1;
+					 $_POST['status'] = 1;
+
+					 $file->update($id, $_POST);
+
+					 $mail  = new Mail();
+
+					 $user = new User();
+					 $sector_w_user = $user->query("select * from users where sector_id in (2) and role_id not in (1)");
+
+					 foreach($sector_w_user as $sector_w)
+					 {
+							 $sector_w_users[] = $sector_w->user_id;
+					 }
+
+					 $sector_s_users = array($penyemak_id, $penyedia_id, $pengesah_id);
+
+					 $recipients = array_merge($sector_w_users, $sector_s_users);
+
+					 foreach ($recipients as $recipient) {
+
+								$mail  = new Mail();
+
+								$_POST['recipient_id'] = $recipient;
+								$_POST['post']         = "Kew. 8 telah dibatalkan";
+								$_POST['transaction_id'] = $transaction_id;
+								$_POST['file_id']        = $file_id;
+
+								$mail->insert($_POST);
+					}
+
+					$transaction     = new Transaction();
+					$query           = "update transactions set status = :status where transaction_id = :transaction_id";
+					$array['status'] = "Selesai";
+					$array['transaction_id'] = $transaction_id;
+					$transaction->query($query, $array);
 
 			 }
 
 		}
-
 
 		$data['transaction'] = $transactionData;
 		$data['file'] = $fileData;

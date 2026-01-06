@@ -29,7 +29,7 @@
 			<form method="post" name="Form" onsubmit="return validateForm()">
 			    <table class="table">
 			    		<colgroup>
-			    			 <col span="3" style="width: 33%">
+			    			 <col span="4" style="width: 25%">
 			    		</colgroup>
 			    			<tr>
   			        		<th>Prestasi</th>

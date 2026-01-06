@@ -26,14 +26,29 @@
 <section class="charts p-4">
     <div class="chart-container rounded-2 col-lg-12">
         <div class="row mx-2 mb-1">
-            <div class="col col-lg-3">
+            <div class="col col-lg-4">
                 <h3 class="fs-6 text-primary">Indeks</h3>
+            </div>
+            <div class="col col-lg-4 text-end">
+              <form>
+                  <div class="input-group">
+                      <input value="<?=isset($_GET['date_start'])?$_GET['date_start']:'';?>" class="form-control" type="date" name="date_start">
+                      <span>&nbsp;-&nbsp;</span>
+                      <input value="<?=isset($_GET['date_end'])?$_GET['date_end']:'';?>" class="form-control" type="date" name="date_end">
+                      <input type="submit" class="btn btn-secondary" value="Cari">
+                  </div>
+              </form>
+            </div>
+            <div class="col col-lg-4 text-end">
+              <form>
+                <input type="submit" class="btn btn-success" value="Download As Excel" name="export">
+              </form>
             </div>
         </div>
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th>
+                    <th style="width: 5%">Tindakan
                     </th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
@@ -44,12 +59,11 @@
                     <?php foreach ($rows as $row):?>
                      <tr>
                          <td class="text-start">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                                  <i class="fa fa-display"></i>
                              </a>
                          </td>
+
                          <td><?=strtoupper($row->submodule)?></td>
                          <td><?=$row->file_no?></td>
                          <td><?=strtoupper($row->name)?>

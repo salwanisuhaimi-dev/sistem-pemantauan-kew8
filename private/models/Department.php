@@ -6,10 +6,12 @@
 class Department extends Model
 {
 	protected $allowedColumns = [
-        'id',
+    'id',
 		'name',
 		'short'
 	];
+
+	public $displayName = 'Bahagian';
 
 	public function validate($DATA,$id = '')
     {

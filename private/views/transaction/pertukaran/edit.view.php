@@ -99,7 +99,7 @@
     			         		<td>
     			         				<b>Tarikh Memo</b>
     			         				<br>
-    			         				<?php if ($row->personnel->penempatan == "Hakiki"):?>
+    			         				<?php if ($row->penempatan == "Hakiki"):?>
     			         						<input  class="form-control" type="date" name="tarikh_memo" value="<?= $row->col_6 ?>" id="tarikh_memo">
     			         				<?php else: ?>
     			         						<input  class="form-control" type="date" name="tarikh_memo" value="" id="tarikh_memo" readonly>
@@ -108,7 +108,7 @@
     			         		<td>
     			         				<b>Tarikh Terima</b>
     			         				<br>
-    			         				<?php if ($row->personnel->penempatan == "Hakiki"):?>
+    			         				<?php if ($row->penempatan == "Hakiki"):?>
     			         						 <input class="form-control" type="date" name="tarikh_terima_memo" value="<?= $row->col_7 ?>" id="tarikh_terima_memo">
     			         				<?php else: ?>
     			         						 <input  class="form-control" type="date" name="tarikh_terima_memo" value="" id="tarikh_terima_memo" readonly>
@@ -126,14 +126,11 @@
   			       		<?php endif; ?>
   			         			<th>Fail Peribadi</th>
   			         			<td>
-    			         				<b>Jilid</b>
-    			         				<br>
-    			         				<input class="form-control" type="number" name="jilid_fail" value="<?= $row->col_9 ?>">
+												 <b>Tarikh Terima</b>
+												 <br>
+												 <input class="form-control" name="tarikh_terima_fail" type="date" value="<?= $row->col_8 ?>">
     			         		</td>
     			         		<td>
-    			         				<b>Tarikh Terima</b>
-    			         				<br>
-    			         				<input class="form-control" name="tarikh_terima_fail" type="date" value="<?= $row->col_8 ?>">
     			         		</td>
     			         		<td></td>
   			         	</tr>

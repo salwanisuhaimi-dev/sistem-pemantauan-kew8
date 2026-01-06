@@ -51,7 +51,7 @@
 																	<?php if(empty($data['file']->pengesah_id)):  ?>
 																					<option hidden value="<?= empty($penyelia) ? '' : $penyelia->user_id ?>"><?= $penyelia ? $penyelia->name : '' ?></option>
 																	<?php else: ?>
-																					<option hidden value="fgehkehflkj"><?=ucwords($data['file']->pengesah_name)?></option>
+																					<option hidden value="<?= $data['file']->pengesah_id?>"><?=ucwords($data['file']->pengesah_name)?></option>
 																	<?php endif; ?>
 																	<option value="">Pilih..</option>
                                     <?php foreach ($pengesah as $pengesah):?>
@@ -69,7 +69,7 @@
                         <tr>
                             <td>
                                 <input class="form-control" type="date" disabled value="<?= $data['file']->tarikh_disediakan?>">
-                                <input hidden type="date" id="tarikh_disediakan" class="form-control" id="tarikh_disediakan" value="<?= $data['file']->tarikh_disediakan?>">
+                                <input hidden type="date" id="tarikh_disediakan" class="form-control" id="tarikh_disediakan" value="<?= $data['file']->tarikh_disediakan?>" max="<?= date('Y-m-d'); ?>">
                             </td>
                             <td>
 

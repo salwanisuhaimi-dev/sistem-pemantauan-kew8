@@ -9,6 +9,11 @@ class SuperAdmin extends Controller
 
 	public function delete_col($link = null, $field = null)
 	{
+		if (!Auth::logged_in())
+		{
+				$this->redirect('/login');
+		}
+
 		$model    = ucfirst($link);
 		$describe = $link . "s";
 		$std      = new $model();
@@ -18,9 +23,14 @@ class SuperAdmin extends Controller
 
 		$this->redirect('superadmin/' . $link . '/index');
 	}
-	
+
 	public function edit_col($link = null, $field = null, $datatype = null)
 	{
+		if (!Auth::logged_in())
+		{
+				$this->redirect('/login');
+		}
+
 		$model    = ucfirst($link);
 		$describe = $link . "s";
 		$std      = new $model();

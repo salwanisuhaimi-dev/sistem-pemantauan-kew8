@@ -1,14 +1,16 @@
 <?php
 
 /**
- * 
+ *
  */
 class Role extends Model
 {
 	protected $allowedColumns = [
-		'id',
+				'id',
         'name',
 
 	];
+
+	public $displayName = 'Peranan';
 
 }

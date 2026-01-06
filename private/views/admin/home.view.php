@@ -27,21 +27,69 @@
     }
 
 </style>
+
 <section style="margin-top: 80px; height: 100%">
     <div class="p-4">
-        <div class="welcome mt-4">
+        <div class="welcome mt-2">
             <div class="content rounded-3 p-3">
                 <h1 class="fs-3"><?= Auth::is_superadmin()?'Super Admin':'Admin'?>&nbsp;Dashboard</h1>
                 <p class="mb-0">Hai <?= ucwords(Auth::user())?>, selamat datang ke dashboard anda!</p>
             </div>
         </div>
+        <div class="mt-3">
+            <section class="statistics mt-1">
+                <h3 class="fs-6 mb-3 text-dark">
+                    Transaksi
+                </h3>
 
-        <section class="statistics mt-4">
+                <div class="row">
+                    <div class="col-lg-4">
+                        <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
+                            <i class="fa fa-list text-center bg-primary rounded-circle"></i>
+                            <div class="ms-3">
+                                 <div class="d-flex align-items-center">
+                                    <h3 class="mb-0"><?= $valueStats[0]->Semua?></h3>
+                                    <span class="d-block ms-2">Keseluruhan</span>
+                                 </div>
+                                <small class="text-body-secondary mb-0">Keseluruhan transaksi yang dikunci masuk</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
+                            <i class="fa fa-spinner text-center bg-danger rounded-circle"></i>
+                            <div class="ms-3">
+                                <div class="d-flex align-items-center">
+                                    <h3 class="mb-0"><?= $valueStats[0]->Belum_Selesai?></h3>
+                                    <span class="d-block ms-2">Belum Selesai</span>
+                                </div>
+                                <small class="text-body-secondary mb-0">Jumlah transaksi yang belum selesai</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="box d-flex rounded-2 align-items-center p-3">
+                            <i class="fa fa-check text-center bg-success rounded-circle"></i>
+                            <div class="ms-3">
+                                <div class="d-flex align-items-center">
+                                    <h3 class="mb-0"><?= $valueStats[0]->Selesai;?></h3>
+                                    <span class="d-block ms-2">Selesai</span>
+                                </div>
+                                <small class="text-body-secondary mb-0">Jumlah transaksi yang selesai</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              </section>
+        </div>
 
+      <!--  <section class="statistics mt-4">
             <div class="row">
                 <div class="col-lg-4">
                     <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
-                        <i class="fa fa-user text-center bg-primary rounded-circle text-white"></i>
+                      <a href="<?= ROOT?>/admin/user" class="text-decoration-none text-white">
+                        <i class="fa fa-users text-center bg-primary rounded-circle text-white"></i>
+                      </a>
                         <div class="ms-3">
                             <div class="d-flex align-items-center">
                                 <h3 class="mb-0"><?= $data['total_users']->count?></h3> <span class="d-block ms-2">Pengguna</span>
@@ -52,7 +100,9 @@
                 </div>
                 <div class="col-lg-4">
                     <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
-                        <i class="fa fa-spinner text-center bg-danger rounded-circle text-white"></i>
+                      <a href="<?= ROOT?>/admin/personnel" class="text-decoration-none text-white">
+                        <i class="fa-solid fa-user-tie text-center bg-warning rounded-circle text-white"></i>
+                      </a>
                         <div class="ms-3">
                             <div class="d-flex align-items-center">
                                 <h3 class="mb-0"><?= $data['total_personnels']->count ?></h3>
@@ -64,7 +114,9 @@
                 </div>
                 <div class="col-lg-4">
                     <div class="box d-flex rounded-2 align-items-center p-3">
-                        <i class="fa fa-check text-center bg-success rounded-circle text-white"></i>
+                      <a href="<?= ROOT?>/admin/transaction" class="text-decoration-none text-white">
+                        <i class="fa-solid fa-file-lines text-center bg-success rounded-circle text-white"></i>
+                      </a>
                         <div class="ms-3">
                             <div class="d-flex align-items-center">
                                 <h3 class="mb-0"><?= $data['total_transactions']->count ?></h3> <span class="d-block ms-2">Transaksi</span>
@@ -74,7 +126,54 @@
                     </div>
                 </div>
             </div>
+        </section>-->
+
+        <section class="charts mt-4">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="chart-container rounded-2 p-3">
+                        <h3 class="fs-6 mb-3">Carta status</h3>
+                        <div class="pieID--users pie-chart--wrapper">
+                            <h2>Status Transaksi</h2>
+                            <div class="pie-chart">
+                                <div class="pie-chart__pie"></div>
+                                <ul class="pie-chart__legend mt-4" style="max-height: 200px; overflow-y: auto; overflow-x: hidden; padding-right: 10px;">
+                                  <?php foreach ($valueStatus as $row):
+                                      $slug = strtolower(str_replace(' ', '_', $row->status));
+                                  ?>
+                                  <li>
+                                      <em><a href="<?= ROOT ?>/status/<?= $slug ?>"><?= htmlspecialchars($row->status) ?></a></em>
+                                      <span><?= $row->total ?></span>
+                                  </li>
+                                <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="chart-container rounded-2 p-3">
+                        <h3 class="fs-6 mb-3">Carta modul</h3>
+                        <div class="pieID--personnels pie-chart--wrapper">
+                            <h2>Modul</h2>
+                            <div class="pie-chart">
+                                <div class="pie-chart__pie"></div>
+                                <ul class="pie-chart__legend" style="max-height: 200px; overflow-y: auto; overflow-x: hidden; padding-right: 10px;">
+                                    <?php foreach ($valueModule as $row): ?>
+                                      <li>
+                                      <em><a href="<?= ROOT ?>/status/"><?= htmlspecialchars($row->module_name) ?></a></em>
+                                      <span><?= $row->count ?></span>
+                                      </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
+
 
         <section class="charts mt-4">
             <div class="row">
@@ -99,7 +198,7 @@
                         </div>
                       <?php else: ?>
                         <div>
-                            <i>Tiada transaksi yang belum selesai.</i>
+                            <i>Tiada pengguna.</i>
                         </div>
                       <?php endif; ?>
                     </div>
@@ -113,7 +212,7 @@
                             <h2>Personel</h2>
                             <div class="pie-chart">
                                 <div class="pie-chart__pie"></div>
-                                <ul class="pie-chart__legend">
+                                <ul class="pie-chart__legend" style="max-height: 200px; overflow-y: auto; overflow-x: hidden; padding-right: 10px;">
                                     <?php foreach ($data['result2'] as $row): ?>
 
                                     <li><em><?= $row->short?></em><span><?= $row->count?></span></li>
@@ -124,7 +223,7 @@
                         </div>
                       <?php else: ?>
                       <div>
-                            <i>Tiada transaksi yang belum selesai.</i>
+                            <i>Tiada personel.</i>
                       </div>
                       <?php endif; ?>
                     </div>
@@ -180,6 +279,8 @@
     </div>
 </section>
 
+
+
 <script>
 $(function(){
   $('.toggle_button').on('click',
@@ -232,7 +333,7 @@ function createPie(id) {
     pieElement    = id + " .pie-chart__pie"
     dataElement   = id + " .pie-chart__legend"
 
-    color         = [
+    color = [
       "cornflowerblue",
       "olivedrab",
       "orange",
@@ -241,8 +342,24 @@ function createPie(id) {
       "purple",
       "turquoise",
       "forestgreen",
-      "navy"
+      "navy",
+      "gold",
+      "mediumslateblue",
+      "deeppink",
+      "darkcyan",
+      "salmon",
+      "indigo",
+      "darkmagenta",
+      "steelblue",
+      "mediumvioletred",
+      "limegreen",
+      "chocolate",
+      "teal",
+      "darkorange",
+      "dodgerblue",
+      "lightcoral"
     ];
+
 
   color = shuffle( color );
 

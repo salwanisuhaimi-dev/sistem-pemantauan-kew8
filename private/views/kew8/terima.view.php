@@ -66,7 +66,7 @@
                       </td>
                   </tr>
                   <tr>
-                  		<th>Tarikh Hantar Dari S</th>
+                  		<th>Tarikh Hantar</th>
                   		<th></th>
                   		<th></th>
                   </tr>
@@ -98,8 +98,8 @@
 											</td>
 											<td>
 													<select class="form-select" name="pic_sektor_w_id" id="pic_sektor_w_id" style="text-transform: capitalize;">
-														  <?php if (!empty($data['file']->pic_sektor_w)):?>
-														  				<option hidden value="<?= $data['file']->pic_sektor_w->user_id ?>"><?= ucwords($data['file']->pic_sektor_w->name) ?></option>
+														  <?php if (!empty($data['file']->pic_sektor_w_id)):?>
+														  				<option hidden value="<?= $data['file']->pic_sektor_w_id ?>"><?= ucwords($data['file']->pic_sektor_w_name) ?></option>
                           		<?php endif; ?>
                               <option value="">Pilih...</option>
                                 <?php foreach ($pic_sektor_w as $pic_sektor_w):?>

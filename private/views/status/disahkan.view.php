@@ -52,10 +52,10 @@
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th>
+                    <th style="width: 8%">
                       <input class="form-check-input" type="checkbox" id="checkAll">
+                      Tindakan
                     </th>
-                    <th>Tarikh Disahkan</th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
                     <th>Nama</th>
@@ -68,23 +68,9 @@
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id ?>"
                                <?php if ($row->pengesah_id != Auth::getUser_id() || $row->tarikh_disahkan === "0000-00-00") echo 'disabled'; ?>>
 
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                                  <i class="fa fa-display"></i>
                              </a>
-                         </td>
-                         <td>
-                           <?php
-                            if ($row->tarikh_disahkan != '0000-00-00')
-                            {
-                                $datetime = new DateTime($row->tarikh_disahkan);
-                                $formatDate = $datetime->format('d/m/y');
-                                echo $formatDate;
-                            } else {
-                                echo ''; // Or you can display a placeholder like 'N/A'
-                            }
-                            ?>
                          </td>
                          <td><?=strtoupper($row->submodule)?></td>
                          <td><?=$row->file_no?></td>

@@ -50,8 +50,9 @@
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th>
+                    <th style="width: 8%">
                       <input class="form-check-input" type="checkbox" id="checkAll">
+                      Tindakan
                     </th>
                     <th>Tarikh Disediakan</th>
                     <th>Transaksi</th>
@@ -66,10 +67,8 @@
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id ?>"
                               data-tarikh_disediakan="<?= $row->tarikh_disediakan ?>"
                               data-penyemak_id="<?= $row->penyemak_id === Auth::getUser_id()? 'true' : 'false';?>">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                                  <i class="fa fa-display"></i>
                              </a>
                          </td>
                          <td>
@@ -101,6 +100,15 @@
 
   document.addEventListener('DOMContentLoaded', function () {
       const tarikhDisemakInput = document.querySelector('#tarikh_disemak');
+      const checkboxes = document.querySelectorAll('.rowCheckbox');
+
+      checkAll.addEventListener('change', function () {
+          checkboxes.forEach(function (checkbox) {
+              if (!checkbox.disabled) {
+                  checkbox.checked = checkAll.checked;
+              }
+          });
+      });
 
       // Listen for changes in the 'tarikh_disemak' input field
       tarikhDisemakInput.addEventListener('change', function() {

@@ -1,7 +1,7 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/nav')?>
 
-<title><?= ucwords($module->name)?> - Indeks</title>
+<title><?= ucwords($module->name)?> - Senarai Tugasan</title>
 
 <div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px">
 		<span class="align-middle" style="font-weight: bold; font-size: 20px"><?= $module->name?></span>
@@ -13,17 +13,26 @@
     				<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
   			</li>
   			<li class="nav-item">
-    				<a class="nav-link active" href="<?= ROOT?>/transactions/<?= $module->link?>">Indeks</a>
+    				<a class="nav-link active" href="<?= ROOT?>/transactions/<?= $module->link?>">Senarai Tugasan</a>
   			</li>
 				<?php if($rows): ?>
-  			<li class="nav-item">
+  			<li class="nav-item <?= Auth::sector_w()? 'd-none' : '' ?>">
     				<a class="nav-link" href="<?= ROOT?>/transactions/laporan/<?= $module->id?>">Laporan</a>
   			</li>
 				<?php else: ?>
 
 				<?php endif; ?>
-		</ul>
 
+		</ul>
+		<?php if($submodules): ?>
+		    <div class="submodule-container" style="display: flex; flex-wrap: wrap;">
+		        <?php foreach ($submodules as $submodule): ?>
+		            <span class="p-2 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3 mx-2 my-2" style="display: inline-block;">
+		                <?= $submodule->name ?>
+		            </span>
+		        <?php endforeach; ?>
+		    </div>
+		<?php endif; ?>
 		<div class="mt-4 mb-0">
   			<div class="row">
     				<div class="col-6 col-md-4">
@@ -38,7 +47,7 @@
 						</div>
 						<div class="col-6 col-md-4">
 						</div>
-    				<div class="col-6 col-md-4 text-end">
+    				<div class="col-6 col-md-4 text-end <?= !Auth::sector_w()&&!Auth::pengesah() ? '' : 'd-none' ?>">
 								<a class="btn btn-primary" href="<?=ROOT?>/transactions/personnel/<?= $module->link?>">
 										<i class="fa fa-add"></i>&nbsp;Tambah
 								</a>
@@ -53,9 +62,12 @@
 		<div class="chart-container rounded-2 col-lg-12">
 			<div class="row mx-2 pt-3 mb-1">
 					<div class="col">
-							<h3 class="fs-6 text-primary">Indeks</h3>
+							<h3 class="fs-6 text-primary">Senarai Tugasan</h3>
 					</div>
 					<div class="col-md-auto">
+
+							<?php $pager->display() ?>
+
 					</div>
 					<div class="col col-lg-4">
 							<form>
@@ -71,31 +83,46 @@
 			<div class="card-group justify-content-center">
 				<table class="table table-bordered">
 					<tr class="table-light">
-						<th>Tindakan</th>
-						<th>Tarikh</th>
-						<th>Transaksi</th>
-						<th>No Fail</th>
-						<th>Nama</th>
-						<th>Kad Pengenalan</th>
+						<th class="text-center">Tindakan</th>
+						<th class="text-center">Status</th>
+						<th class="text-center">Tarikh</th>
+						<?php if (Auth::sector_w() && !Auth::penyedia()): ?>
+							<th class="text-center">PIC Sektor W</th>
+					 <?php endif; ?>
+						<th class="text-center">Transaksi</th>
+						<th class="text-center">No Fail</th>
+						<th class="text-center">Nama</th>
+						<th class="text-center">Kad Pengenalan</th>
 					</tr>
 					<?php if($rows):?>
 						<?php foreach ($rows as $row):?>
 						 <tr>
 							 <td class="text-center">
 								 <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $module->link?>">
-									 <button class="btn-sm btn btn-info text-white"><i class="fa fa-edit"></i></button>
+									 <button class="btn-sm btn btn-info text-white"><i class="fa fa-display"></i></button>
 								 </a>
+								 <?php if(!in_array($row->status, ["Dihantar", "Diterima", "Diagihkan", "Kuiri", "Belum Rekod", "Selesai"]) && Auth::getUser_id() === $row->user_id): ?>
+								 <a href="<?=ROOT?>/transactions/delete/<?= $row->id ?>/<?= $row->link ?>">
+									 <button class="btn-sm btn btn-danger text-white"><i class="fa fa-trash"></i></button>
+								 </a>
+							   <?php endif; ?>
 							 </td>
-							 <td>
-								 <i><?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
+							 <td class="text-center">
+								 <?= ucwords($row->status) ?>
+							 </td>
+							 <td class="text-center">
+								 <?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
 									 	<?= $formatDate?>
-								 </i>
+
 							 </td>
-							 <td><?=strtoupper($row->submodule)?></td>
-							 <td><?=$row->file_no?></td>
-							 <td><?=strtoupper($row->name)?>
+							 <?php if (Auth::sector_w() && !Auth::penyedia()): ?>
+    				 			<td class="text-center"><?= strtoupper($row->pic_sektor_w_name) ?></td>
+							<?php endif; ?>
+							 <td class="text-center"><?=strtoupper($row->submodule)?></td>
+							 <td class="text-center"><?=$row->file_no?></td>
+							 <td class="text-center"><?=strtoupper($row->name)?>
 							 </td>
-							 <td><?=$row->mykad?></td>
+							 <td class="text-center"><?=$row->mykad?></td>
 						 </tr>
 						<?php endforeach;?>
 
@@ -108,7 +135,6 @@
 
 					<?php endif;?>
 				</table>
-					<div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
 			</div>
 		</div>
 

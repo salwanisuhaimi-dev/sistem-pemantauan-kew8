@@ -4,19 +4,135 @@
 <title>Dashboard</title>
 <link rel="stylesheet" type="text/css" href="<?=ASSETS?>/home.css">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.css" rel="stylesheet" type="text/css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-<div class="welcome p-4" style="margin-top: 80px">
-    <div class="content rounded-3 p-3">
-        <h1 class="fs-3">MyDashboard</h1>
-        <p class="mb-0">Hai <?= ucwords(Auth::user())?>, selamat datang ke dashboard anda!</p>
+<style>
+
+.rounded-4 { border-radius: 1.25rem !important; }
+.shadow-sm { box-shadow: 0 .125rem .25rem rgba(0,0,0,.040) !important; }
+.content {
+    border: 1px solid rgba(0,0,0,0.05) !important; /* Border nipis supaya tak nampak kosong sangat */
+}
+    /* Improved Chart Card Container */
+    .chart-container {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        transition: box-shadow 0.3s ease;
+    }
+
+    .chart-container:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06) !important;
+    }
+
+    /* Professional Chart Titles */
+    .chart-header-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #344767;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #f0f2f5;
+        padding-bottom: 12px;
+    }
+
+    /* Centering the Pie Chart */
+    .pie-chart__pie {
+        margin: 0 auto !important;
+        float: none !important; /* Prevents unwanted shifts */
+    }
+
+    /* Organized Legend Grid */
+    .pie-chart__legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pie-chart__legend li {
+        border-left: 1.25em solid black;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+    }
+
+    .pie-chart__legend li em a {
+        font-style: normal;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #495057;
+        text-decoration: none;
+    }
+
+    .pie-chart__legend li span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #dee2e6;
+        padding: 2px 8px;
+        border-radius: 12px;
+        color: #212529;
+    }
+
+    /* Hide the original H2 inside the wrapper as it's often too bulky */
+    .pie-chart--wrapper h2 {
+        display: none;
+    }
+</style>
+
+<div class="welcome px-4" style="margin-top: 90px">
+    <div class="content rounded-4 p-4 bg-white border-0 shadow-sm d-flex align-items-center">
+
+
+
+        <div>
+            <h1 class="fs-4 fw-bold mb-1 text-dark" style="letter-spacing: -0.5px;">MyDashboard</h1>
+            <p class="mb-0 text-muted">
+                Hai <span class="fw-bold text-dark"><?= ucwords(Auth::user())?></span>, selamat datang ke dashboard anda!
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<div class="filter-section px-4 mt-3">
+    <div class="p-2 px-3 bg-white rounded-3 border shadow-sm d-flex align-items-center justify-content-between">
+        <span class="small fw-bold text-secondary">Saring Data:</span>
+
+        <div class="btn-group" role="group">
+            <a href="?year=<?= $previousYear ?>"
+               class="btn btn-sm btn-outline-dark px-3 <?= ($selectedYear == $previousYear) ? 'active' : '' ?>"
+               style="font-size: 0.75rem;">
+               <?= $previousYear ?>
+            </a>
+
+            <a href="?year=<?= $currentYear ?>"
+               class="btn btn-sm btn-outline-dark px-3 <?= ($selectedYear == $currentYear) ? 'active' : '' ?>"
+               style="font-size: 0.75rem;">
+               <?= $currentYear ?>
+            </a>
+        </div>
     </div>
 </div>
 
 <div class="px-4 mt-3">
-  <section class="statistics mt-1">
-    <h3 class="fs-6 mb-3 text-dark"><?= $getUnitID->unit->name?></h3>
-    <div class="row">
-        <div class="col-lg-4">
+  <section class="statistics">
+    <h3 class="fs-6 mb-3 text-dark">
+        <?php
+            if (Auth::sector_w()) {
+                echo $getUnitID->unit->name;
+            } elseif (Auth::pengesah()) {
+                echo $getUnitID->sector->name;
+            }
+        ?>
+    </h3>
+    <div class="row g-4">
+        <div class="col-lg-4 <?= Auth::sector_w() ? '' : 'd-none' ?>">
             <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
                 <i class="fa fa-list text-center bg-primary rounded-circle"></i>
                 <div class="ms-3">
@@ -28,7 +144,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-4 <?= Auth::sector_w() ? '' : 'd-none' ?>">
             <div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3">
                 <i class="fa fa-spinner text-center bg-danger rounded-circle"></i>
                 <div class="ms-3">
@@ -40,7 +156,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-4 <?= Auth::sector_w() ? '' : 'd-none' ?>">
             <div class="box d-flex rounded-2 align-items-center p-3">
                 <i class="fa fa-check text-center bg-success rounded-circle"></i>
                 <div class="ms-3">
@@ -52,88 +168,206 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+        <div class="stat-card shadow-sm h-100 p-3">
+            <div class="stat-icon bg-primary-light text-primary">
+                <i class="fa fa-list"></i>
+            </div>
+            <div class="ms-3 flex-grow-1">
+                <h3 class="stat-number mb-0"><?= $appendix[0]->Semua ?></h3>
+                <p class="stat-label mb-1">Keseluruhan</p>
+                <small class="stat-desc text-muted">Kew.8 dikunci masuk</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+        <div class="stat-card shadow-sm h-100 p-3">
+            <div class="stat-icon bg-danger-light text-danger">
+                <i class="fa fa-spinner fa-spin-pulse"></i>
+            </div>
+            <div class="ms-3 flex-grow-1">
+                <h3 class="stat-number mb-0"><?= $appendix[0]->Belum_Selesai ?></h3>
+                <p class="stat-label mb-1">Belum Selesai</p>
+                <small class="stat-desc text-muted">Jumlah belum selesai</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+        <a href="<?= ROOT ?>/status/display/0" class="text-decoration-none h-100">
+            <div class="stat-card shadow-sm h-100 p-3">
+                <div class="stat-icon bg-success-light text-success">
+                    <i class="fa fa-check"></i>
+                </div>
+                <div class="ms-3 flex-grow-1">
+                    <h3 class="stat-number mb-0"><?= $appendix[0]->Selesai ?></h3>
+                    <p class="stat-label mb-1">Selesai</p>
+                    <small class="stat-desc text-muted">Jumlah selesai</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+        <a href="<?= ROOT ?>/status/display/1" class="text-decoration-none h-100">
+            <div class="stat-card shadow-sm h-100 p-3">
+                <div class="stat-icon bg-info-light text-info">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                </div>
+                <div class="ms-3 flex-grow-1">
+                    <h3 class="stat-number mb-0"><?= $appendix[0]->Selesai_w_Pindaan ?></h3>
+                    <p class="stat-label mb-1">Dengan Pindaan</p>
+                    <small class="stat-desc text-muted">Selesai dengan pindaan</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
     </div>
   </section>
 </div>
 
-<section class="charts mt-3">
-    <div class="row p-4">
+<section class="charts">
+    <div class="row p-4 g-4">
         <div class="col-lg-6">
-            <div class="chart-container rounded-2 p-3">
-                <h3 class="fs-6 mb-3">Carta Transaksi yang Belum Selesai</h3>
-                <div class="pieID--users pie-chart--wrapper">
-                    <h2>Belum Selesai</h2>
-                    <?php if (Auth::sector_w()?$value[0]->Semua > 0:$value[0]->B_Selesai > 0 ):?>
+            <div class="chart-container rounded-3 p-4">
+                <h3 class="chart-header-title mb-4">
+                    <i class="fa-solid fa-chart-donut me-2"></i>
+                    Carta Transaksi <?= Auth::sector_w() ? '' : 'yang Belum Selesai' ?>
+                </h3>
 
-                    <div class="pie-chart">
-                        <div class="pie-chart__pie"></div>
-                        <ul class="pie-chart__legend">
-                          <li>
-                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'dihantar':'belum_sediakan' ?>"><?= Auth::sector_w()?'Dihantar':'Belum Sediakan' ?></a></em>
-                              <span><?= Auth::sector_w()?$value[0]->Dihantar:$value[0]->B_Sediakan?></span>
-                          </li>
-                          <li>
-                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'diterima':'belum_semak' ?>"><?= Auth::sector_w()?'Diterima':'Belum Semak' ?></a></em>
-                              <span><?= Auth::sector_w()?$value[0]->Diterima:$value[0]->B_Semak?></span>
-                          </li>
-                          <li>
-                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'diagihkan':'belum_hantar' ?>"><?= Auth::sector_w()?'Diagihkan':'Belum Hantar' ?></a></em>
-                              <span><?= Auth::sector_w()?$value[0]->Diagihkan:$value[0]->B_Hantar?></span>
-
-                          </li>
-                          <li>
-                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'kuiri':'dalam_tindakan' ?>"><?= Auth::sector_w()?'Kuiri':'Dalam Tindakan' ?></a></em>
-                              <span><?= Auth::sector_w()?$value[0]->Kuiri:$value[0]->D_Tindakan?></span>
-                          </li>
-                          <?php if(!Auth::sector_w()): ?>
-                          <li>
-                              <em><a href="<?= ROOT?>/status/belum_rekod/hrmis">Belum Rekod</a></em>
-                              <span><?= $value[0]->B_Rekod ?></span>
-                          </li>
-                        <?php endif; ?>
-                          <li>
-                              <em><a href="<?= ROOT?>/status/<?= Auth::sector_w()?'selesai':'kuiri' ?>"><?= Auth::sector_w()?'Selesai':'Kuiri' ?></a></em>
-                              <span><?= Auth::sector_w()?$value[0]->B_Rekod:$value[0]->Kuiri?></span>
-                          </li>
-                        </ul>
-                    </div>
-                  <?php else: ?>
-                    <i>Tiada Transaksi yang belum selesai.</i>
-                  <?php endif; ?>
+                <div class="pieID--users pie-chart--wrapper text-center">
+                    <?php if (Auth::sector_w() ? $value[0]->Semua > 0 : $value[0]->B_Selesai > 0): ?>
+                        <div class="pie-chart">
+                            <div class="pie-chart__pie"></div>
+                            <ul class="pie-chart__legend mt-4">
+                                <li>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'dihantar' : 'belum_sediakan' ?>"><?= Auth::sector_w() ? 'Dihantar' : 'Belum Sediakan' ?></a></em>
+                                    <span><?= Auth::sector_w() ? $value[0]->Dihantar : $value[0]->B_Sediakan ?></span>
+                                </li>
+                                <li>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'diterima' : 'belum_semak' ?>"><?= Auth::sector_w() ? 'Diterima' : 'Belum Semak' ?></a></em>
+                                    <span><?= Auth::sector_w() ? $value[0]->Diterima : $value[0]->B_Semak ?></span>
+                                </li>
+                                <li>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'diagihkan' : 'belum_hantar' ?>"><?= Auth::sector_w() ? 'Diagihkan' : 'Belum Hantar' ?></a></em>
+                                    <span><?= Auth::sector_w() ? $value[0]->Diagihkan : $value[0]->B_Hantar ?></span>
+                                </li>
+                                <li>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'kuiri' : 'dalam_tindakan' ?>"><?= Auth::sector_w() ? 'Kuiri' : 'Dalam Tindakan' ?></a></em>
+                                    <span><?= Auth::sector_w() ? $value[0]->Kuiri : $value[0]->D_Tindakan ?></span>
+                                </li>
+                                <?php if (!Auth::sector_w()): ?>
+                                    <li>
+                                        <em><a href="<?= ROOT ?>/status/belum_rekod/hrmis">Belum Rekod</a></em>
+                                        <span><?= $value[0]->B_Rekod ?></span>
+                                    </li>
+                                <?php endif; ?>
+                                <li>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'selesai' : 'kuiri' ?>"><?= Auth::sector_w() ? 'Selesai' : 'Kuiri' ?></a></em>
+                                    <span><?= Auth::sector_w() ? $value[0]->B_Rekod : $value[0]->Kuiri ?></span>
+                                </li>
+                            </ul>
+                        </div>
+                    <?php else: ?>
+                        <div class="py-5 text-muted">
+                            <i class="fa-solid fa-folder-open d-block mb-2 fs-2 opacity-25"></i>
+                            <i>Tiada Transaksi yang belum selesai.</i>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-6">
-            <div class="chart-container rounded-2 p-3">
-                <h3 class="fs-6 mb-3">Carta Transaksi Mengikut Modul</h3>
-                <div class="pieID--modules pie-chart--wrapper">
-                    <h2>Modul</h2>
-                    <?php if ($moduleDatas):?>
-                    <div class="pie-chart">
-                        <div class="pie-chart__pie"></div>
-                        <ul class="pie-chart__legend">
-                          <?php foreach ($moduleDatas as $data): ?>
-                              <li>
-                                  <em><a href="<?=ROOT?>/transactions/<?= $data->module_link ?>"><?php echo htmlspecialchars($data->module_name); ?></a></em>
-                                  <span><?php echo $data->count; ?></span>
-                              </li>
-                          <?php endforeach; ?>
-                        </ul>
-                    </div>
-                  <?php else: ?>
-                    <i>Tiada Transaksi.</i>
-                  <?php endif; ?>
+            <div class="chart-container rounded-3 p-4">
+                <h3 class="chart-header-title mb-4">
+                    <i class="fa-solid fa-layer-group me-2"></i>
+                    Carta Transaksi Mengikut Modul
+                </h3>
+
+                <div class="pieID--modules pie-chart--wrapper text-center">
+                    <?php if ($moduleDatas): ?>
+                        <div class="pie-chart">
+                            <div class="pie-chart__pie"></div>
+                            <ul class="pie-chart__legend mt-4">
+                                <?php foreach ($moduleDatas as $data): ?>
+                                    <li>
+                                        <em><a href="<?= ROOT ?>/transactions/<?= $data->module_link ?>"><?php echo htmlspecialchars($data->module_name); ?></a></em>
+                                        <span><?php echo $data->count; ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    <?php else: ?>
+                        <div class="py-5 text-muted">
+                            <i class="fa-solid fa-inbox d-block mb-2 fs-2 opacity-25"></i>
+                            <i>Tiada Transaksi.</i>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
+<section class="charts">
+    <div class="row p-4 g-4">
+        <div class="col-lg-6">
+            <div class="chart-container rounded-3 p-4 shadow-sm bg-white">
+                <h3 class="chart-header-title mb-4">
+                    <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>
+                    Statistik Transaksi
+                </h3>
+
+                <div class="transaction-list" style="max-height: 400px; overflow-y: auto;">
+                    <ul class="list-group list-group-flush">
+                        <?php if($countuserBSData): ?>
+                            <?php foreach ($countuserBSData as $row): ?>
+                                <li class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 py-3 border-bottom">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-light text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <i class="fa-solid fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 text-uppercase fw-bold" style="font-size: 0.9rem;">
+                                                <?= $row->name?>
+                                            </h6>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                            <?= $row->total_unfinished ?>
+                                        </span>
+                                    </div>
+                                </li>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="text-center py-5">
+                                <i class="fa-solid fa-circle-check fa-3x text-success mb-3"></i>
+                                <p class="text-muted">Semua transaksi telah selesai!</p>
+                            </div>
+                        <?php endif; ?>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-6"></div>
+    </div>
+</section>
+
+
 <?php if (Auth::pengesah()):?>
-<div class="p-4">
+<div class="mt-0 px-4">
     <section class="statistics">
-        <h3 class="fs-6 mb-3 text-dark">Semua</h3>
+      <h3 class="chart-header-title mb-4">
+          <i class="fa-solid fa-layer-group me-2"></i>
+          Keseluruhan
+      </h3>
         <div class="row">
                 <div class="col-lg-4">
                     <div class="column half_whole">
@@ -174,7 +408,7 @@
                                       <?php foreach ($data1 as $row):?>
                                         <li>
                                           <em>
-                                            <?= strtoupper(strlen($row->submodule) > 20 ? substr($row->submodule, 0, 20) . ".." : $row->submodule) ?>
+                                            <?= strtoupper(strlen($row->submodule) > 18 ? substr($row->submodule, 0, 18) . ".." : $row->submodule) ?>
                                           </em>
                                           <span><?= $row->count?></span>
                                         </li>
@@ -187,7 +421,7 @@
                                       <?php foreach ($data2 as $row):?>
                                         <li>
                                           <em>
-                                            <?= strtoupper(strlen($row->submodule) > 23 ? substr($row->submodule, 0, 23) . ".." : $row->submodule) ?>
+                                            <?= strtoupper(strlen($row->submodule) > 18 ? substr($row->submodule, 0, 18) . ".." : $row->submodule) ?>
                                           </em>
                                           <span><?= $row->count?></span>
                                         </li>
@@ -235,7 +469,7 @@
                                       <?php foreach ($data3 as $row):?>
                                         <li>
                                           <em>
-                                            <?= strtoupper(strlen($row->submodule) > 23 ? substr($row->submodule, 0, 23) . ".." : $row->submodule) ?>
+                                            <?= strtoupper(strlen($row->submodule) > 18 ? substr($row->submodule, 0, 18) . ".." : $row->submodule) ?>
                                           </em>
                                           <span><?= $row->count?></span>
                                         </li>
@@ -249,7 +483,7 @@
                                       <?php foreach ($data4 as $row):?>
                                         <li>
                                           <em>
-                                            <?= strtoupper(strlen($row->submodule) > 23 ? substr($row->submodule, 0, 23) . ".." : $row->submodule) ?>
+                                            <?= strtoupper(strlen($row->submodule) > 18 ? substr($row->submodule, 0, 18) . ".." : $row->submodule) ?>
                                           </em>
                                           <span><?= $row->count?></span>
                                         </li>
@@ -296,7 +530,7 @@
                                       <?php foreach ($data5 as $row):?>
                                         <li>
                                           <em>
-                                            <?= strtoupper(strlen($row->submodule) > 23 ? substr($row->submodule, 0, 23) . ".." : $row->submodule) ?>
+                                            <?= strtoupper(strlen($row->submodule) > 18 ? substr($row->submodule, 0, 18) . ".." : $row->submodule) ?>
                                           </em>
                                           <span><?= $row->count?></span>
                                         </li>
@@ -309,7 +543,7 @@
                                       <?php foreach ($data6 as $row):?>
                                         <li>
                                           <em>
-                                            <?= strtoupper(strlen($row->submodule) > 23 ? substr($row->submodule, 0, 23) . ".." : $row->submodule) ?>
+                                            <?= strtoupper(strlen($row->submodule) > 18 ? substr($row->submodule, 0, 18) . ".." : $row->submodule) ?>
                                           </em>
                                           <span><?= $row->count?></span>
                                         </li>

@@ -1,12 +1,14 @@
 <?php
 
 /**
- * 
+ *
  */
 class Holiday extends Model
 {
 	protected $allowedColumns = [
-    	'id',
+    		'id',
         'date'
-    ];
+  ];
+
+	public $displayName = 'Cuti';
 }

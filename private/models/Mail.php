@@ -15,6 +15,8 @@ class Mail extends Model
       'datetime'
     ];
 
+		public $displayName = 'Mel';
+
     protected $beforeInsert = [
 			'make_mail_id',
 			'make_user_id',

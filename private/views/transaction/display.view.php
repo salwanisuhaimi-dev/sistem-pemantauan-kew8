@@ -2,7 +2,7 @@
 $this->view('includes/header');
 $this->view('includes/nav');
 ?>
-<title>Transaksi</title>
+<title><?= $data['row']->personnel_name ?> - <?= $data['row']->submodule ?></title>
 <style>
 	input[readonly] {
 		background-color: white !important;
@@ -19,8 +19,18 @@ if (!Auth::sector_w()) {
 
 include(views_path('transaction/inc/kew8'));
 
-if (!Auth::sector_w()) {
-	include(views_path('transaction/inc/record'));
+if($data['row']->status === "Belum Rekod")
+{
+		if (!Auth::sector_w()) {
+			include(views_path('transaction/inc/record'));
+		}
+}
+
+if($data['row']->status === "Selesai")
+{
+		if (!Auth::sector_w()) {
+			 include(views_path('transaction/inc/recordview'));
+		}
 }
 
 ?>

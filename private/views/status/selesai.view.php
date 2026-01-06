@@ -33,7 +33,8 @@
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th>
+                    <th style="width : 5%">
+                      Tindakan
                     </th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
@@ -44,10 +45,8 @@
                     <?php foreach ($rows as $row):?>
                      <tr>
                          <td class="text-start">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                                <i class="fa fa-display"></i>
                              </a>
                          </td>
                          <td><?=strtoupper($row->submodule)?></td>

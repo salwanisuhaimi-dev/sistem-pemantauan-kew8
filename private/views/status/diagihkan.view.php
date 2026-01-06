@@ -39,19 +39,19 @@
             <div class="col col-lg-3">
                 <h3 class="fs-6 text-primary">Indeks</h3>
             </div>
-            <div class="col col-lg-3">
+            <div class="col col-lg-3 <?= Auth::penyemak()?'d-none':'' ?>">
               <div class="input-group">
                  <span class="input-group-text" id="basic-addon3">Bulan Larian Gaji</span>
                  <input class="form-control" type="month" name="bulan_larian_gaji" id="bulan_larian_gaji" required>
                </div>
             </div>
-            <div class="col col-lg-4">
+            <div class="col col-lg-4 <?= Auth::penyemak()?'d-none':'' ?>">
               <div class="input-group">
                   <span class="input-group-text" id="basic-addon3">Tarikh Selesai Proses</span>
                   <input class="form-control" type="date" name="tarikh_selesai_proses" id="tarikh_selesai_proses" required>
               </div>
             </div>
-            <div class="col col-lg-2">
+            <div class="col col-lg-2 <?= Auth::penyemak()?'d-none':'' ?>">
               <input type="submit" class="btn btn-primary" name="save" value="Simpan">
               <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#kuiriModal" id="kuiriBtn">Kuiri</button>
             </div>
@@ -81,10 +81,11 @@
           <table class="table table-bordered">
                 <tr class="table-light">
                     <th>
-                      <input class="form-check-input" type="checkbox" id="checkAll">
+                        <!--<input class="form-check-input" type="checkbox" id="checkAll">-->
                     </th>
-                    <th>Tarikh Agihan Fail</th>
-                    <th>PIC Sektor W</th>
+                    <th style="width: 8%">Tindakan</th>
+                    <th style="width: 8%">Tarikh Agihan</th>
+                    <th <?php echo Auth::penyedia() ? 'class="d-none"':''; ?>>PIC Sektor W</th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
                     <th>Nama</th>
@@ -96,18 +97,21 @@
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id?>"
                               data-tarikh_agihan_fail="<?= $row->tarikh_agihan_fail ?>"
                               data-penyedia_id="<?= $row->pic_sektor_w_id === Auth::getUser_id()? 'true' : 'false';?>">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
-                             </a>
                              <input type="text" name="t_id" value="<?= $row->t_id?>" hidden>
+                         </td>
+                         <td>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white my-1">
+                                <i class="fa fa-display"></i>
+                             </a>
+                             <a href="<?=ROOT?>/kew8/<?= $row->pic_sektor_w_id === Auth::getUser_id()? 'process' : 'terima';?>/<?= $row->link ?>/<?=$row->id?>" class="btn-sm btn btn-primary text-white my-1">
+                                 <i class="fa fa-edit"></i>
+                             </a>
                          </td>
                          <td>
                              <?php $datetime = new DateTime($row->tarikh_agihan_fail);$formatDate = $datetime->format('d/m/y');?>
                                  <?= $formatDate?>
                          </td>
-                         <td><?= ucwords($row->u_name)?></td>
+                         <td <?php echo Auth::penyedia() ? 'class="d-none"' : ''; ?>><?= ucwords($row->u_name) ?></td>
                          <td><?=strtoupper($row->submodule)?></td>
                          <td><?=$row->file_no?></td>
                          <td><?=strtoupper($row->name)?>

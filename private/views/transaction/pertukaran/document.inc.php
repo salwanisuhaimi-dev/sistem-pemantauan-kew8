@@ -79,7 +79,7 @@
     				<td>Tarikh Terima</td>
     				<td></td>
   				</tr>
-  				<?php if($data['row']->personnel->penempatan == "Hakiki"): ?>
+  				<?php if($data['row']->penempatan == "Hakiki"): ?>
   				<tr>
     				<td>
  						<input readonly class="form-control" type="text" value="<?= $data['row']->col_6!="0000-00-00"?get_date($data['row']->col_6):'';?>">
@@ -104,18 +104,14 @@
     		<?php endif; ?>
     		<tr>
     			<th rowspan="2">Fail Peribadi</th>
-    			<td>Jilid</td>
     			<td>Tarikh Terima</td>
-    			<td></td>
+    			<td></td><td></td>
   			</tr>
   			<tr>
   				<td>
-  					<input readonly class="form-control" type="number" value="<?= $data['row']->col_9?>">
-  				</td>
-  				<td>
   					<input readonly class="form-control" type="text" value="<?= $data['row']->col_8!="0000-00-00"?get_date($data['row']->col_8):'';?>">
   				</td>
-  				<td></td>
+  				<td></td><td></td>
   			</tr>
 		<?php endif;?>
 

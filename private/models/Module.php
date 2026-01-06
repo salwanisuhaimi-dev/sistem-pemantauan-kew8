@@ -12,10 +12,13 @@ class Module extends Model
 			'icon_link'
     ];
 
-		public function getAllModules() {
-        $module = new Module();
-				$modules = $module->findAll();
-        return $modules;
+		public $displayName = 'Modul';
+
+		public function getAllModules()
+    {
+         $modules = $this->findAll();
+
+         return $modules;
     }
 
 }

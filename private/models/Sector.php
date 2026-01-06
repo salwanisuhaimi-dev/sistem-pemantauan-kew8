@@ -1,15 +1,17 @@
 <?php
 
 /**
- * 
+ *
  */
 class Sector extends Model
 {
 	protected $allowedColumns = [
-		'id',
+				'id',
         'name',
         'short'
 
 	];
+
+	public $displayName = 'Sektor';
 
 }

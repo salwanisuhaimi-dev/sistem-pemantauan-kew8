@@ -6,7 +6,7 @@
 
 	<ul class="nav nav-tabs">
        <li class="nav-item">
-           <a class="nav-link" href="<?= ROOT?>/admin/transaction">Fields</a>
+           <a class="nav-link" href="<?= ROOT?>/admin/<?= $link?>">Fields</a>
        </li>
        <li class="nav-item">
            <a class="nav-link active" aria-current="page" href="#">Data</a>
@@ -20,13 +20,35 @@
 
 	<br>
 
-	<div class="row">
-		<span>
-			<a class="btn btn-primary" href="<?=ROOT?>/admin/add/<?= $link?>">
-				<i class="fa fa-add"></i>&nbsp;Tambah
-			</a>
-		</span>
-	</div>
+<form method="post">
+		<div class="mt-4 mb-0">
+				<div class="row">
+						<div class="col-6 col-md-4">
+								<div class="input-group">
+										<input value="<?=isset($_POST['find'])?$_POST['find']:'';?>" class="form-control" type="text" name="find" placeholder="Masukkan ID" aria-describedby="basic-addon1">
+										<div class="input-group-text">
+									  		<input type="submit" style="border:none; background-color: transparent;" value="Cari" id="basic-addon1">
+										</div>
+						 		</div>
+						</div>
+						<div class="col-6 col-md-4">
+								<select id="dropdown" name="option" class="form-select" style="width: 30%">
+										<option value="">Pilih</option>
+										<?php foreach ($allowed_fields as $allowedfield): ?>
+												<option value="<?= $allowedfield ?>"><?= $allowedfield ?></option>
+										<?php endforeach;?>
+								</select>
+						</div>
+
+						<div class="col-6 col-md-4 text-end">
+								<a class="btn btn-primary" href="<?=ROOT?>/admin/add/<?= $link?>">
+											<i class="fa fa-add"></i>&nbsp;Tambah
+								</a>
+						</div>
+			 </div>
+		</div>
+</form>
+
 	<br>
 	<div class="card-group" style="max-width: 1800px; overflow-x: auto;">
 
@@ -50,7 +72,9 @@
 					</a>
 				</td>
 				<?php foreach ($fields as $field): $column = $field->Field ?>
-				<td><?= $row->$column ?></td>
+				<td><?= $column === 'name'
+            ? htmlspecialchars(strtoupper($row->$column))
+            : htmlspecialchars($row->$column) ?></td>
 				<?php endforeach;?>
 			</tr>
 

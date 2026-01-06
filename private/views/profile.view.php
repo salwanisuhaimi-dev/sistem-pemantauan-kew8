@@ -38,6 +38,7 @@
                       <label for="color">Pilih Warna untuk tukar:</label>
                       <input type="color" class="form-control my-2" id="color" name="color" value="<?php echo $color; ?>">
                   </div>
+                  <a href="<?= ROOT ?>/home" class="btn btn-danger btn-block my-2">Kembali</a>
                   <input type="submit" class="btn btn-primary btn-block my-2" value="Simpan">
               </form>
             </div>

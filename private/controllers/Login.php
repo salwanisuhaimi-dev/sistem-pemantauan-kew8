@@ -10,6 +10,7 @@ class Login extends Controller
 	{
 		// code...
 		$errors = array();
+		$currentYear = date("Y");
 
 		if(count($_POST) > 0)
  		{
@@ -23,19 +24,18 @@ class Login extends Controller
  					if(password_verify($_POST['password'], $row->password))
  					{
  						Auth::authenticate($row);
- 						$this->redirect('/home');
+ 						$this->redirect('/home?year=' . $currentYear);
  					} else
  					{
  						$errors['mykad'] = "Kad Pengenalan atau Kata Laluan salah";
  					}
- 			    } else
- 			    {
+ 			  } else {
  			    	$errors['verified'] = "Akaun ini masih belum disahkan. Sila hubungi pentadbir.";
- 			    }
+ 			  }
 
  			} else
  			{
- 				$errors['unknown'] = "Kad Pengenalan atau Kata Laluan salah.";
+ 				$errors['unknown'] = "Akaun belum wujud. Sila daftar akaun";
  			}
 
  		}

@@ -9,7 +9,7 @@
           <a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
       </li>
       <li class="nav-item">
-          <a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['transaction']->link?>">Indeks</a>
+          <a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['transaction']->link?>">Senarai Tugasan</a>
       </li>
       <li class="nav-item">
           <a class="nav-link active" aria-current="page" class="nav-link" href="#">Kew.8</a>

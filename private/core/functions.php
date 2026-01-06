@@ -13,7 +13,7 @@ function get_var($key,$default = "")
 
 function get_select($key,$value)
 {
-	
+
 	if(isset($_POST[$key]))
 	{
 		if($_POST[$key] == $value)
@@ -23,11 +23,6 @@ function get_select($key,$value)
 	}
 
 	return "";
-}
-
-function esc($var)
-{
-	return htmlspecialchars($var);
 }
 
 function random_string($length)
@@ -47,12 +42,25 @@ function random_string($length)
 
 function get_date($date)
 {
+		if ($date == "0000-00-00" || empty($date))
+		{
+				return "";
+	  }
+
 		return date("d/m/Y", strtotime($date));
 }
 
 function get_month($month)
 {
-		return date("F", strtotime($month . "-01"));
+
+	  if (empty($month) || $month == "0000-00" || $month == "0000-00-00") {
+	        return "";
+	  }
+
+	  setlocale(LC_TIME, 'ms_MY.UTF-8', 'ms_MY', 'malay');
+	  return strftime("%B", strtotime($month . "-01"));
+
+
 }
 
 function show($data)

@@ -53,10 +53,11 @@
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th>
+                    <th style="width: 8%">
                       <input class="form-check-input" type="checkbox" id="checkAll">
+                      Tindakan
                     </th>
-                    <th>Tarikh Disemak</th>
+                    <th  style="width: 10%">Tarikh Disemak</th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
                     <th>Nama</th>
@@ -69,10 +70,8 @@
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id?>"
                               data-tarikh_disemak="<?= $row->tarikh_disemak ?>"
                               data-pengesah_id="<?= $row->pengesah_id === Auth::getUser_id()? 'true' : 'false';?>">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                                  <i class="fa fa-display"></i>
                              </a>
                          </td>
                          <td>
@@ -104,7 +103,15 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     const tarikhDisahkanInput = document.querySelector('#tarikh_disahkan');
+    const checkboxes = document.querySelectorAll('.rowCheckbox');
 
+    checkAll.addEventListener('change', function () {
+        checkboxes.forEach(function (checkbox) {
+            if (!checkbox.disabled) {
+                checkbox.checked = checkAll.checked;
+            }
+        });
+    });
     // Listen for changes in the 'tarikh_disahkan' input field
     tarikhDisahkanInput.addEventListener('change', function() {
         const tarikhDisahkanValue = tarikhDisahkanInput.value;  // The selected 'tarikh_disahkan' value

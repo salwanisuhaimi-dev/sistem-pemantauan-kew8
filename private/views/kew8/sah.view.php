@@ -78,7 +78,7 @@
                             <input hidden type="date" id="tarikh_disemak" class="form-control" id="tarikh_disemak" value="<?= $data['file']->tarikh_disemak?>">
                         </td>
                         <td>
-                            <input class="form-control" type="date" name="tarikh_disahkan" id="tarikh_disahkan" value="<?= $data['file']->tarikh_disahkan ?>">
+                            <input class="form-control" type="date" name="tarikh_disahkan" id="tarikh_disahkan" value="<?= $data['file']->tarikh_disahkan ?>" min="<?= date('Y-m-d'); ?>">
                         </td>
                     </tr>
                     <tr>
@@ -90,7 +90,7 @@
             </div>
 
 		</div><br>
-				<a class="btn btn-danger">Kembali</a>
+				<a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link ?>">Kembali</a>
 
                 <?php if ($data['file']->tarikh_disahkan == "0000-00-00"): ?>
 
@@ -99,7 +99,7 @@
                 <?php elseif ($data['file']->kategori == "Tindakan Sektor W" && $data['file']->tarikh_disahkan != "0000-00-00" && $data['file']->tarikh_hantar_dari_s == "0000-00-00"):?>
 
                         <input name="hantar" type="submit" class="btn btn-primary float-end mx-2" value="Hantar">
-                		<input name="sah" type="submit" class="btn btn-primary float-end" value="Simpan">
+                		    <input name="sah" type="submit" class="btn btn-primary float-end" value="Simpan">
 
                 <?php endif; ?>
 		</form>

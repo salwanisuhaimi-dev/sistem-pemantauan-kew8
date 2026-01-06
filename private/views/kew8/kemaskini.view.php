@@ -66,7 +66,8 @@
                                     </tr>
                                     <tr>
                                     	<td>
-                                    		<input class="form-control" type="date" name="tarikh_disediakan" id="tarikh_disediakan" value="<?= $data['file']->tarikh_disediakan?>" min="<?= isset($data['prevFile'])&&$data['prevFile']?$data['prevFile']->tarikh_kuiri:$data['transaction']->tarikh_dokumen_lengkap;?>">
+                                    		<input class="form-control" type="date" name="tarikh_disediakan" id="tarikh_disediakan" value="<?= $data['file']->tarikh_disediakan?>" min="<?= isset($data['prevFile'])&&$data['prevFile']?$data['prevFile']->tarikh_kuiri:$data['transaction']->tarikh_dokumen_lengkap;?>"
+																				max="<?= date('Y-m-d'); ?>">
                                     	</td>
                                     	<td>
                                     		<input type="text" name="" class="form-control" disabled>

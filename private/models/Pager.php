@@ -11,9 +11,15 @@ class Pager
 	public $start 			= 1;
 	public $end 				= 1;
 
+	public $per_page = 10;
+	public $total_rows = 0;
+
 	public function __construct($limit = 10, $extras = 1)
 	{
 		// code...
+
+		$this->per_page = $limit;
+
   	$page_number = isset($_GET['page']) ? (int)$_GET['page']: 1;
  		$page_number = $page_number < 1 ? 1:$page_number;
 
@@ -47,11 +53,25 @@ class Pager
 
 	public function display()
 	{
+		$start_row = ($this->page_number - 1) * $this->per_page + 1;
+    $end_row = min($start_row + $this->per_page - 1, $this->total_rows);
+
+		$has_data = ($start_row <= $this->total_rows) && ($this->total_rows > 0);
 		?>
-		<br class="clearfix">
-		<div>
+		<div class="d-flex justify-content-end align-items-center mb-2 gap-3">
+				<div class="text-muted">
+						<?php if ($has_data): ?>
+								<?php if ($this->total_rows > 0): ?>
+										Memaparkan <?=$start_row?>–<?=$end_row?> daripada <?=$this->total_rows?>
+								<?php else: ?>
+										Tiada data untuk dipaparkan
+								<?php endif; ?>
+						<?php else: ?>
+								Tiada data untuk dipaparkan
+						<?php endif; ?>
+				</div>
 			<nav>
-			  <ul class="pagination justify-content-end mt-2">
+			  <ul class="pagination mb-0">
 			    <li class="page-item"><a class="page-link" href="<?=$this->links['first']?>"><<</a></li>
 
 			    <?php for($x = $this->start; $x <= $this->end;$x++):?>
@@ -71,8 +91,25 @@ class Pager
 
 	public function mail()
 	{
+		$start_row = ($this->page_number - 1) * $this->per_page + 1;
+		$end_row = min($start_row + $this->per_page - 1, $this->total_rows);
+
+		$has_data = ($start_row <= $this->total_rows) && ($this->total_rows > 0);
+
 		?>
-		<ul class="unstyled inbox-pagination">
+		<div class="text-muted m-2" style="display: inline-block">
+				<?php if ($has_data): ?>
+						<?php if ($this->total_rows > 0): ?>
+								Memaparkan <?=$start_row?>–<?=$end_row?> daripada <?=$this->total_rows?>
+						<?php else: ?>
+								Tiada data untuk dipaparkan
+						<?php endif; ?>
+				<?php else: ?>
+						Tiada data untuk dipaparkan
+				<?php endif; ?>
+		</div>
+
+		<ul class="unstyled inbox-pagination" style="display: inline-block">
             <li>
               <a class="np-btn" href="<?=$this->links['before']?>"><i class="fa fa-angle-left  pagination-left"></i></a>
             </li>
@@ -81,7 +118,7 @@ class Pager
             </li>
     </ul>
 
-        <?php
+    <?php
 
 	}
 

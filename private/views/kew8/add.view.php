@@ -51,7 +51,7 @@
                                     <option selected hidden value="<?= $penyelia['id']?>"><?= $penyelia['name']?></option>
                                     <option value="">Pilih Penyemak...</option>
                                         <?php foreach ($penyemak as $penyemak):?>
-                                            <option style="text-transform: capitalize;" <?=get_select('penyemak',$penyemak->name)?> value="<?= $penyemak->user_id ?>">[<?= $penyemak->position->short?>]&nbsp;<?= $penyemak->name ?></option>
+                                            <option style="text-transform: uppercase;" <?=get_select('penyemak',$penyemak->name)?> value="<?= $penyemak->user_id ?>">[<?= $penyemak->position->short?>]&nbsp;<?= $penyemak->name ?></option>
                                         <?php endforeach;?>
                                 </select>
                             </td>
@@ -66,7 +66,7 @@
                         </tr>
                         <tr>
                             <td>
-                                <input class="form-control" type="date" required name="tarikh_disediakan" min="<?= isset($data['prevFile'])&&$data['prevFile']?$data['prevFile']->tarikh_kuiri:$data['transaction']->tarikh_dokumen_lengkap;?>">
+                                <input class="form-control" type="date" required name="tarikh_disediakan" max="<?= date('Y-m-d'); ?>">
                             </td>
                             <td>
                                 <input type="text" name="" class="form-control" disabled>
@@ -92,6 +92,9 @@
 
         <?php endif;?>
 </div>
+
+
+
 <script type="text/javascript">
 
     const tarikh_kuiri = document.querySelector('#tarikh_kuiri').value;

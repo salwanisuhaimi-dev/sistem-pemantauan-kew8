@@ -34,8 +34,16 @@ class Mails extends Controller
 				return date('j M', $timestamp); // Display the full date
 		}
 
+		private function getStatusColor($status)
+		{
+    		return match ($status) {
+        		'Selesai'   => 'success',
+        		'Kuiri'     => 'danger',
+        		default     => 'warning',
+    		};
+    }
 
-		public function index()
+		public function index($status = null)
 		{
 				// code...
 				if(!Auth::logged_in())
@@ -45,9 +53,29 @@ class Mails extends Controller
 
 				$year = date("Y");
 
-				$limit = 10;
+				$limit = 20;
 				$pager = new Pager($limit);
 				$offset = $pager->offset;
+
+				if ($status !== null)
+				{
+							$status = str_replace('_', ' ', strtolower($status));  // "belum hantar"
+							$status = ucwords($status);
+
+							//$postFilter = "AND mails.post LIKE :post";
+							$statusFilter = "
+																	AND transactions.status = :status
+															";
+							$groupby = "";
+							$array['status'] = $status;
+
+				} else {
+
+							//$postFilter = "";
+							$statusFilter = "";
+							$groupby = "";
+				}
+
 				$query = "
 				SELECT
 				    users.name AS user_name,
@@ -57,7 +85,8 @@ class Mails extends Controller
 						mails.is_read,
 						modules.name as module_name,
 						personnels.file_no as file_no,
-						personnels.name as personnel_name
+						personnels.name as personnel_name,
+						transactions.status as status
 				FROM mails
 				LEFT JOIN users
 						ON mails.user_id=users.user_id
@@ -68,16 +97,29 @@ class Mails extends Controller
 				LEFT JOIN personnels
 						ON personnels.personnel_id=transactions.personnel_id
 				WHERE mails.recipient_id = :user_id
+				$statusFilter
 				AND YEAR(mails.datetime) = $year
+				$groupby
 				ORDER BY mails.id DESC
 				LIMIT $limit OFFSET $offset
 				";
-				$array = ['user_id' => Auth::getUser_id()];
+				$array['user_id'] = Auth::getUser_id();
+
+				$count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+				$count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+				$count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+				$count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+				$count_result = $this->mail->describe($count_query, $array);
+				$pager->total_rows = $count_result[0]->total ?? 0;
+
 				$data = $this->mail->query($query, $array);
 
 				$processedMails = [];
 
-				foreach ($data as $row) {
+
+				if (!empty($data)) {
+					foreach ($data as $row) {
     					// Extract values directly from SQL result
 							$formattedDatetime = $this->formatDate($row->datetime);
 
@@ -88,11 +130,16 @@ class Mails extends Controller
         					'file_no'        => $row->file_no ?? 'N/A',
         					'personnel_name' => !empty($row->personnel_name) ? ucwords($row->personnel_name) : 'Unknown',
 									'datetime'       => $formattedDatetime,
+									'status'         => $row->status,
+									'status_color'   => $this->getStatusColor($row->status),
         					'post'           => $row->post ?? 'No Post',
         					'user_name'      => (strlen($row->user_name) > 21)
                             					? ucwords(substr($row->user_name, 0, 21)) . "."
                             					: ucwords($row->user_name)
     					];
+					}
+				} else {
+					echo "";
 				}
 
 				if (isset($_POST['delete']) && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
@@ -116,8 +163,31 @@ class Mails extends Controller
 
         		// Optionally, redirect or show a success message
         		$this->redirect('mails');
-    }
+        }
 
+			 if (isset($_POST['read']) && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
+			 {
+					 // Get the IDs of the selected mails to delete
+					 $selectedMails = $_POST['checkbox'];
+
+					 // Create a comma-separated list of IDs
+					 $idList = implode(',', array_map('intval', $selectedMails));
+
+					 // Perform the delete query (ensure this query is safe)
+					 $readQuery = "
+												 UPDATE mails
+												 SET is_read = 1
+												 WHERE id IN ($idList) AND recipient_id = :user_id
+					 ";
+
+					 $array = ['user_id' => Auth::getUser_id()];
+
+					 // Execute the deletion query
+					 $this->mail->query($readQuery, $array);
+
+					 // Optionally, redirect or show a success message
+					 $this->redirect('mails');
+			 }
 
 				$this->view('mails/index', [
 						'mails' => $processedMails,

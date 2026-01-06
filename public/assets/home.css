@@ -161,7 +161,7 @@ margin: 0 100px;
   user-select: none;
 }
 .chart-container {
-	height: 400px;
+	height: 500px;
 }
 a {
 	text-decoration: none;
@@ -239,10 +239,12 @@ ul {
 }
 .pie-chart {
   font-family: "Open Sans", Arial;
-  display: inline-flex;
+	display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 .pie-chart--wrapper {
-  width: 400px;
   margin: 10px;
   text-align: center;
 }
@@ -296,31 +298,6 @@ ul {
   height: 200px;
   border-radius: 50%;
   clip: rect(0px, 200px, 200px, 100px);
-}
-
-.pie-chart__legend {
-  display: block;
-  list-style-type: none;
-  padding: 0;
-  background: #f9f9f9;
-  padding: 0.75em 0.75em 0.05em;
-  font-size: 13px;
-  box-shadow: 1px 1px 1px 1px #DDD, 2px 2px 2px 2px #BBB;
-  text-align: left;
-  width: 300px;
-  height: fit-content;
-}
-.pie-chart__legend li {
-  height: 1.25em;
-  margin-bottom: 0.7em;
-  padding-left: 0.5em;
-  border-left: 1.25em solid black;
-}
-.pie-chart__legend em {
-  font-style: normal;
-}
-.pie-chart__legend span {
-  float: right;
 }
 
 .pie-charts {

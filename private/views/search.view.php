@@ -50,7 +50,7 @@
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th></th>
+                    <th style="width: 5%"></th>
                     <th>Tarikh</th>
                     <th>Modul</th>
 										<th>Transaksi</th>

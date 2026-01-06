@@ -43,13 +43,13 @@
               <div class="input-group">
                </div>
             </div>
-            <div class="col col-lg-4">
+            <div class="col col-lg-4 <?= Auth::penyemak()?'d-none':'' ?>">
               <div class="input-group">
                   <span class="input-group-text" id="basic-addon3">Tarikh Kembali Fail</span>
                   <input class="form-control" type="date" name="tarikh_kembali_fail" id="tarikh_kembali_fail" required>
               </div>
             </div>
-            <div class="col col-lg-2">
+            <div class="col col-lg-2 <?= Auth::penyemak()?'d-none':'' ?>">
               <input type="submit" class="btn btn-primary" name="save" value="Simpan">
             </div>
         </div>
@@ -58,10 +58,11 @@
           <table class="table table-bordered">
                 <tr class="table-light">
                     <th>
-                      <input class="form-check-input" type="checkbox" id="checkAll">
+                      <!--<input class="form-check-input" type="checkbox" id="checkAll">-->
                     </th>
-                    <th>Tarikh Selesai Proses</th>
-                    <th>PIC Sektor W</th>
+                    <th style="width: 8%">Tindakan</th>
+                    <th style="width: 8%">Tarikh Selesai</th>
+                    <th <?php echo Auth::penyedia() ? 'class="d-none"' : ''; ?>>PIC Sektor W</th>
                     <th>Transaksi</th>
                     <th>No Fail</th>
                     <th>Nama</th>
@@ -73,18 +74,22 @@
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id?>"
                               data-tarikh_selesai_proses="<?= $row->tarikh_selesai_proses ?>"
                               data-penyedia_id="<?= $row->pic_sektor_w_id === Auth::getUser_id()? 'true' : 'false';?>">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
-                             </a>
+
                              <input type="text" name="t_id" value="<?= $row->t_id?>" hidden>
+                         </td>
+                         <td>
+                            <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white my-1">
+                               <i class="fa fa-display"></i>
+                            </a>
+                            <a href="<?=ROOT?>/kew8/process/<?= $row->link ?>/<?=$row->id?>" class="btn-sm btn btn-primary text-white my-1 <?= Auth::penyemak()?'d-none':'' ?>">
+                                <i class="fa fa-edit"></i>
+                            </a>
                          </td>
                          <td>
                              <?php $datetime = new DateTime($row->tarikh_selesai_proses);$formatDate = $datetime->format('d/m/y');?>
                                  <?= $formatDate?>
                          </td>
-                         <td><?= ucwords($row->u_name)?></td>
+                         <td <?php echo Auth::penyedia() ? 'class="d-none"' : ''; ?>><?= ucwords($row->u_name)?></td>
                          <td><?=strtoupper($row->submodule)?></td>
                          <td><?=$row->file_no?></td>
                          <td><?=strtoupper($row->name)?>

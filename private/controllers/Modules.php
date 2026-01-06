@@ -10,7 +10,7 @@ class Modules extends Controller
     public function __construct() {
 
         $this->module = new Module();
-        
+
     }
 
     public function getModules() {

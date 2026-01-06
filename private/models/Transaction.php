@@ -19,6 +19,7 @@ class Transaction extends Model
 		'col_8',
 		'col_9',
 		'tarikh_dokumen_lengkap',
+		'hrmis',
 		'tarikh_hrmis',
 		'tarikh_bpk',
 		'module_id',
@@ -30,6 +31,8 @@ class Transaction extends Model
 		'kpi_3',
 		'kpi_4'
 	];
+
+	public $displayName = 'Transaksi';
 
 	protected $beforeInsert = [
 		'make_user_id'

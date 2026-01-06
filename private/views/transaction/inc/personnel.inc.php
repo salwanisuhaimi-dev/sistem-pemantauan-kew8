@@ -26,7 +26,7 @@
     			</td>
     			<td><span>Gred</span></td>
     			<td>
-    			    <input readonly class="form-control" type="" name="" value="<?= strtoupper($data['row']->grade_name)?>">
+    			    <input readonly class="form-control" type="" name="" value="<?= strtoupper($data['row']->grade_name)?> <?= $data['row']->grade_desc?>">
     			</td>
     	</tr>
     	<tr>

@@ -14,7 +14,7 @@
 						<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
 				</li>
 				<li class="nav-item">
-						<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['transaction']->link?>">Indeks</a>
+						<a class="nav-link" href="<?= ROOT?>/transactions/<?= $data['transaction']->link?>">Senarai Tugasan</a>
 				</li>
 				<li class="nav-item">
 						<a class="nav-link active" aria-current="page" class="nav-link" href="#>">Pegawai</a>
@@ -58,6 +58,7 @@
 								<span>Kemaskini</span>
 	        	</div>
 						<div class="card-body">
+							<?php var_dump($selectedOptions); ?>
 								<table class="table table-borderless">
 					  				<colgroup>
 												<col span="4" style="width: 25%">
@@ -65,15 +66,15 @@
     								<tr>
     										<td><span>Nama</span></td>
     										<td colspan="3">
-    												<input class="form-control" type="" name="name" value="<?=ucwords($data['personnel']->name)?>">
+    												<input class="form-control" type="" name="name" value="<?=ucwords($data['personnel']->name)?>" style="text-transform: uppercase">
     										</td>
     								</tr>
 										<tr>
     		        				<td><span>No Fail</span></td>
     										<td>
     												<div class="input-group mb-3">
-    														<span class="input-group-text">JPA(T)P.</span>
-  															<input type="text" class="form-control" maxlength="6" name="file_no" value="<?= substr($data['personnel']->file_no, 8)?>">
+    														<span class="input-group-text">JPA(T)</span>
+  															<input type="text" class="form-control" maxlength="25" name="file_no" value="<?= substr($data['personnel']->file_no, 6)?>">
 														</div>
     		    						</td>
     			        			<td><span>Kad Pengenalan</span></td>
@@ -84,21 +85,45 @@
     			    		 <tr>
     			        		 <td><span>Gred</span></td>
     			        		 <td>
-    			        				 <select class="form-select" name="grade" style="width: 100%">
+    			        				 <select class="form-select" name="grade_id" style="width: 100%">
          					    		 		<option hidden value="<?= $data['personnel']->grade->id ?>"><?=strtoupper($data['personnel']->grade->name)?></option>
   				    		     				<?php foreach ($grades as $grade):?>
   				    		     							<option style="text-transform: uppercase;"  value="<?= $grade->id ?>"><?= strtoupper($grade->name) ?></option>
 							     						<?php endforeach;?>
   						    				 </select>
     			        	   </td>
-    			        		 <td><span>Bahagian</span></td>
+    			        		 <td><span>Jawatan</span></td>
     			        		 <td>
-    				        			 <select style="text-transform: capitalize;width: 100%" class="form-select form-select-lg mb-3" name="department">
-  				    				 		 		<option hidden value="<?= $data['personnel']->department->id ?>"><?=ucwords($data['personnel']->department->name)?></option>
-  				    								<?php foreach ($departments as $dept):?>
-  				    											<option style="text-transform: capitalize;" value="<?= $dept->name ?>"><?= strtoupper($dept->name) ?></option>
-															<?php endforeach;?>
-      										 </select>
+												 <div class="form-check">
+  											 		<input class="form-check-input" type="checkbox" value="(Memangku)" name="grade_desc[]" id="checkMemangku" <?php if (in_array("(Memangku)", $selectedOptions)) echo "checked"; ?>>
+  													<label class="form-check-label" for="Memangku">
+    														Memangku
+  													</label>
+												</div>
+												<div class="form-check">
+  													<input class="form-check-input" type="checkbox" value="(KUP)" name="grade_desc[]" id="checkKUP" <?php if (in_array("(KUP)", $selectedOptions)) echo "checked"; ?>>
+  													<label class="form-check-label" for="checkChecked">
+    														KUP
+  													</label>
+												</div>
+												<div class="form-check">
+														<input class="form-check-input" type="checkbox" value="(TBK)" name="grade_desc[]" id="checkTBK" <?php if (in_array("(TBK)", $selectedOptions)) echo "checked"; ?>>
+														<label class="form-check-label" for="checkChecked">
+																TBK
+														</label>
+												</div>
+												<div class="form-check">
+														<input class="form-check-input" type="checkbox" value="(KONTRAK)" name="grade_desc[]" id="checkKONTRAK" <?php if (in_array("(KONTRAK)", $selectedOptions)) echo "checked"; ?>>
+														<label class="form-check-label" for="checkChecked">
+																KONTRAK
+														</label>
+												</div>
+												<div class="form-check">
+														<input class="form-check-input" type="checkbox" value="(KONTRAK INTERIM)" name="grade_desc[]" id="checkKONTRAKINTERIM" <?php if (in_array("(KONTRAK INTERIM)", $selectedOptions)) echo "checked"; ?>>
+														<label class="form-check-label" for="checkChecked">
+																KONTRAK INTERIM
+														</label>
+												</div>
     			        		 </td>
     		        	 </tr>
     		        	 <tr>
@@ -110,6 +135,15 @@
         							 				 <option <?=get_select('penempatan','Kumpulan')?> value="Kumpulan">Kumpulan</option>
       								     </select>
     		            	</td>
+											<td><span>Bahagian</span></td>
+											<td>
+													<select style="text-transform: capitalize;width: 100%" class="form-select form-select-lg mb-3" name="department_id">
+														 <option hidden value="<?= $data['personnel']->department->id ?>"><?=ucwords($data['personnel']->department->name)?></option>
+														 <?php foreach ($departments as $dept):?>
+																	 <option style="text-transform: capitalize;" value="<?= $dept->id ?>"><?= strtoupper($dept->name) ?></option>
+														 <?php endforeach;?>
+													</select>
+											</td>
     	    				 </tr>
     					  </table>
     						<input class="btn btn-primary float-end" type="submit" value="Simpan">

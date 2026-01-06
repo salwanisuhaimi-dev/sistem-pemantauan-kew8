@@ -52,11 +52,20 @@ class Personnels extends Controller
         if (count($_POST) > 0)
         {
         		$row['name']       = $_POST['name'];
-        		$row['file_no']    = "JPA(T)P." . $_POST['file_no'];
-        		$row['grade']      = $_POST['grade'];
-        		$row['department'] = $_POST['department'];
+        		$row['file_no']    = "JPA(T)" . $_POST['file_no'];
+        		$row['grade_id']   = $_POST['grade_id'];
+
+						if (!empty($_POST['grade_desc'])) {
+								// Combine values with space between
+								$desc = implode(' ', $_POST['grade_desc']);
+						} else {
+								$desc = ''; // Or set default if nothing is checked
+						}
+
+						$row['grade_desc'] = $desc;
         		$row['penempatan'] = $_POST['penempatan'];
         		$row['mykad']      = $_POST['mykad'];
+						$row['department_id'] = $_POST['department_id'];
 
  						$personnel->update($personnel_id, $row);
         }
@@ -64,10 +73,20 @@ class Personnels extends Controller
 				$data['transaction'] = $transactionData;
 				$data['personnel'] = $personnelData;
 
+				// Example: pull from DB (might be empty)
+				$storedValue = (string)($data['personnel']->grade_desc ?? '');
+
+				// Match including the parentheses
+				preg_match_all('/\([^)]+\)/', $storedValue, $matches);
+
+				$selectedOptions = $matches[0] ?? [];
+
+
  				$this->view('personnel/edit', [
  					'data'=>$data,
  					'grades'=>$grades,
  					'departments'=>$departments,
+					'selectedOptions'=>$selectedOptions
 			 ]);
 		}
 }

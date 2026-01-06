@@ -18,6 +18,7 @@
 	      <div class="card">
 		      <div class="card-header">
 			       <span>Kew. 8</span>
+						 <span class="badge text-bg-danger <?= $data['file']->batal > 0 ? '' : 'd-none'; ?>">Batal</span>
 						 <a class="float-end" style="font-size: 20px" href="<?= $link?>">
 							 	<i class="fa fa-edit"></i>
 						 </a>
@@ -59,7 +60,7 @@
 			<?php if ($data['file']->kategori == "Tindakan Sektor W"): ?>
 
 						<tr>
-							 <th>Tarikh Hantar Dari S</th><th>Tarikh Terima Kewangan</th><th>Tarikh Agihan Fail</th>
+							 <th>Tarikh Hantar Dari S Atau X</th><th>Tarikh Terima Kewangan</th><th>Tarikh Agihan Fail</th>
 						</tr>
 						<tr>
 							 <td>
@@ -73,7 +74,7 @@
                </td>
 						</tr>
             <tr>
-								<th>PIC Sektor W</th><th>Tindakan Unit Gaji</th><th><?= $data['file']->kuiri > 0?'Tarikh Kuiri':'Tarikh Selesai Proses'?></th>
+								<th>PIC Sektor W</th><th>Kuiri Unit Gaji</th><th><?= $data['file']->kuiri > 0?'Tarikh Kuiri':'Tarikh Selesai Proses'?></th>
 						</tr>
 						<tr>
 								<td>
@@ -96,13 +97,13 @@
 						<tr>
 								<th></th>
 						</tr>
-								<?php if ($data['file']->kuiri > 0): ?>
+								<?php if ($data['file']->kuiri > 0 || $data['file']->batal > 0): ?>
 									<tr>
-											<th colspan="3">Catatan: </th>
+											<th colspan="3"><?= $data['file']->batal > 0 ? 'Justifikasi: ' : 'Catatan: '; ?></th>
 									</tr>
 									<tr>
 											<td colspan="3" style="text-transform: uppercase;">
-												<div class="alert alert-danger">
+												<div class="alert <?= $data['file']->batal > 0 ? 'alert-warning' : 'alert-danger'; ?>">
 													<?= $data['file']->catatan?>
 												</div>
 											</td>

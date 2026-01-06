@@ -30,12 +30,12 @@
             <div class="col col-lg-3">
                 <h3 class="fs-6 text-primary">Indeks</h3>
             </div>
-            <div class="col col-lg-3">
+            <div class="col col-lg-3 <?= Auth::pengesah() || Auth::sector_w()?'d-none':''; ?>">
               <input type="radio" name="kategori" value="Rekod">&nbsp;Rekod
                            &nbsp;&nbsp;&nbsp;&nbsp;
               <input type="radio" name="kategori" value="Tindakan Sektor W">&nbsp;Tindakan Sektor W
             </div>
-            <div class="col col-lg-3">
+            <div class="col col-lg-3 <?= Auth::pengesah() || Auth::sector_w()?'d-none':''; ?>">
               <select class="form-select" name="penyemak_id" style="text-transform: capitalize;">
                   <option value="">Pilih Penyemak...</option>
                       <?php foreach ($penyemak as $penyemak):?>
@@ -43,7 +43,7 @@
                       <?php endforeach;?>
               </select>
             </div>
-            <div class="col col-lg-3">
+            <div class="col col-lg-3 <?= Auth::pengesah() || Auth::sector_w()?'d-none':''; ?>">
                     <div class="input-group">
                         <input value="<?php echo date('Y-m-d'); ?>" class="form-control" type="date" name="tarikh_disediakan">
                         <input type="submit" class="btn btn-primary" value="Simpan">
@@ -53,8 +53,9 @@
         <div class="card-group justify-content-center">
           <table class="table table-bordered">
                 <tr class="table-light">
-                    <th>
+                    <th style="width: 8%">
                       <input class="form-check-input" type="checkbox" id="checkAll">
+                      Tindakan
                     </th>
                     <th>Tarikh</th>
                     <th>Transaksi</th>
@@ -68,16 +69,14 @@
                          <td class="text-start">
                            <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->transaction_id ?>"
                                <?php if ($row->tarikh_dokumen_lengkap == '0000-00-00' || $row->user_id !== Auth::getUser_id()) echo 'disabled'; ?>>
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>">
-                                 <button class="btn-sm btn btn-info text-white mx-4">
-                                      <i class="fa fa-display"></i>
-                                 </button>
+                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                                <i class="fa fa-display"></i>
                              </a>
                          </td>
                          <td>
-                             <i><?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
+                             <?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
                                  <?= $formatDate?>
-                             </i>
+
                          </td>
                          <td><?=strtoupper($row->submodule)?></td>
                          <td><?=$row->file_no?></td>

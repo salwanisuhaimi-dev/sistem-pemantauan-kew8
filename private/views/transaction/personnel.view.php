@@ -13,7 +13,7 @@
 					<a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
 			</li>
 			<li class="nav-item">
-					<a class="nav-link" href="<?= ROOT?>/transactions/<?= $module->link?>">Indeks</a>
+					<a class="nav-link" href="<?= ROOT?>/transactions/<?= $module->link?>">Senarai Tugasan</a>
 			</li>
 			<li class="nav-item">
 					<a class="nav-link active" aria-current="page" class="nav-link" href="#">Maklumat Peribadi</a>
@@ -130,9 +130,8 @@
 										<td>No Fail</td>
 										<td>
 											<div class="input-group">
-												<div class="input-group-text">JPA(T)P.</div>
-												<input type="text" class="form-control" autocomplete="off" name="file_no" value="<?=get_var('file_no')?>" onkeypress="if (isNaN(this.value + String.fromCharCode(event.keyCode))) return false;" maxlength="6">
-
+												<div class="input-group-text">JPA(T)</div>
+												<input type="text" class="form-control" autocomplete="off" name="file_no" value="<?=get_var('file_no')?>" maxlength="25">
 											</div>
 										 </td>
 										 <td>Kad Pengenalan</td>
@@ -150,15 +149,39 @@
 													<?php endforeach;?>
 												</select>
 											</td>
-											<td>Bahagian</td>
+											<td>Jawatan</td>
 											<td>
-												<select style="text-transform: capitalize;" class="form-select" name="department_id">
-													<option value="">Pilih Bahagian...</option>
-													<?php foreach ($departments as $dept):?>
-				  				    					<option style="text-transform: capitalize;" <?=get_select('department',$dept->name)?> value="<?= $dept->id ?>"><?= $dept->short ?> - <?= strtoupper($dept->name) ?></option>
-													<?php endforeach;?>
-												</select>
-											</td>
+												 <div class="form-check">
+  											 		<input class="form-check-input" type="checkbox" value="(Memangku)" name="grade_desc[]" id="checkMemangku">
+  													<label class="form-check-label" for="Memangku">
+    														Memangku
+  													</label>
+												</div>
+												<div class="form-check">
+  													<input class="form-check-input" type="checkbox" value="(KUP)" name="grade_desc[]" id="checkKUP">
+  													<label class="form-check-label" for="KUP">
+    														KUP
+  													</label>
+												</div>
+												<div class="form-check">
+														<input class="form-check-input" type="checkbox" value="(TBK)" name="grade_desc[]" id="checkTBK">
+														<label class="form-check-label" for="TBK">
+																TBK
+														</label>
+												</div>
+												<div class="form-check">
+														<input class="form-check-input" type="checkbox" value="(KONTRAK)" name="grade_desc[]" id="checkKONTRAK">
+														<label class="form-check-label" for="KONTRAK">
+																KONTRAK
+														</label>
+												</div>
+												<div class="form-check">
+														<input class="form-check-input" type="checkbox" value="(KONTRAK INTERIM)" name="grade_desc[]" id="checkKONTRAKINTERIM">
+														<label class="form-check-label" for="KONTRAKINTERIM">
+																KONTRAK INTERIM
+														</label>
+												</div>
+										 </td>
 									 </tr>
 									 <tr>
 											<td>Penempatan</td>
@@ -176,7 +199,15 @@
 														</label>
 												</div>
 										  </td>
-											<td colspan="2"></td>
+											<td>Bahagian</td>
+											<td>
+												<select style="text-transform: capitalize;" class="form-select" name="department_id">
+													<option value="">Pilih Bahagian...</option>
+													<?php foreach ($departments as $dept):?>
+																<option style="text-transform: capitalize;" <?=get_select('department',$dept->name)?> value="<?= $dept->id ?>"><?= $dept->short ?> - <?= strtoupper($dept->name) ?></option>
+													<?php endforeach;?>
+												</select>
+											</td>
 									  </tr>
 									</table>
 								</div>
@@ -196,5 +227,9 @@
 //change selectboxes to selectize mode to be searchable
    $("select").select2();
 });
+
+
 </script>
+
+
 <?php $this->view('includes/footer')?>

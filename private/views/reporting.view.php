@@ -94,7 +94,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/1" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/1/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -132,7 +132,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/2" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/2/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -169,7 +169,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/3" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/3/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -206,7 +206,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/4" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/4/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -243,7 +243,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/5" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/5/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -280,7 +280,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/6" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/6/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -317,7 +317,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/7" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/7/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -354,7 +354,7 @@
                           </div>
                           <div class="d-flex justify-content-between align-items-center mt-2">
                             <div class="btn-group">
-                              <a href="<?=ROOT?>/transactions/laporan/8" class="btn btn-sm btn-primary">View</a>
+                              <a href="<?=ROOT?>/transactions/laporan/8/hakiki" class="btn btn-sm btn-primary">View</a>
                             </div>
                           </div>
                         </div>
@@ -434,7 +434,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/1" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/1/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -471,7 +471,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/2" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/2/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -507,7 +507,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/3" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/3/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -543,7 +543,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/4" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/4/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -580,7 +580,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/5" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/5/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -616,7 +616,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/6" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/6/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -652,7 +652,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/7" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/7/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>
@@ -689,7 +689,7 @@
                          </div>
                          <div class="d-flex justify-content-between align-items-center mt-2">
                            <div class="btn-group">
-                             <a href="<?=ROOT?>/transactions/laporan/8" class="btn btn-sm btn-primary">View</a>
+                             <a href="<?=ROOT?>/transactions/laporan/8/kumpulan" class="btn btn-sm btn-primary">View</a>
                            </div>
                          </div>
                        </div>

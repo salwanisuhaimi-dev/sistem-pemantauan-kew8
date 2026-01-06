@@ -24,7 +24,7 @@ class Status extends Controller
 
         		return "'" . implode("','", $userID) . "'";
   		}
-  		else{
+  		else {
   			$query = "SELECT user_id FROM users WHERE sector_id = :sector_id ";
   			$data  = $user->describe($query,[
   									'sector_id'=>Auth::getSector_id(),
@@ -45,21 +45,32 @@ class Status extends Controller
                       t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
                       t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
                       t.tarikh_hrmis AS tarikh_hrmis, t.tarikh_bpk AS tarikh_bpk,
+                      f.tarikh_kuiri AS tarikh_kuiri,
                       p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
                       m.link
                   FROM transactions t
                   LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
                   LEFT JOIN modules m ON t.module_id = m.id
+                  LEFT JOIN files f on t.transaction_id = f.transaction_id
                   WHERE t.user_id IN ($userIDs)
                   AND t.status IN ('$status')
                   ORDER BY t.id DESC
                   LIMIT $limit OFFSET $offset
         ";
 
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $total = $count_result[0]->total ?? 0;
+
         $data  = $transaction->describe($query);
-
-        return $data;
-
+        return [
+               'data' => $data,
+               'total' => $total
+           ];
     }
 
     private function getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh)
@@ -100,34 +111,30 @@ class Status extends Controller
                 LIMIT $limit OFFSET $offset
                ";
 
-          $data  = $transaction->describe($query);
+               $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+               $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+               $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+               $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
 
-          return $data;
+               $count_result = $transaction->describe($count_query);
+               $total = $count_result[0]->total ?? 0;
+
+               $data  = $transaction->describe($query);
+               return [
+                      'data' => $data,
+                      'total' => $total
+                  ];
 
     }
 
     public function belum_sediakan()
     {
+        if (!Auth::logged_in())
+			  {
+				  	$this->redirect('/login');
+			  }
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox'])) {
-            // Process the form data
-
-            $user    = new User();
-            $userIDs = $this->getUsersIDs($user);
-
-            $transaction = new Transaction();
-            $limit       = 10;
-            $pager       = new Pager($limit);
-            $offset      = $pager->offset;
-
-            $status = "Belum Sediakan";
-            $data  = $this->getTransactionData($transaction, $userIDs, $limit, $offset, $status);
-
-            $user     = new User();
-            $penyemak = $user->query("select * from users where sector_id = :sector_id and role_id not in (1) and user_id != :current_uID", [
-                'sector_id'=>Auth::getSector_id(),
-                'current_uID'=>Auth::getUser_id(),
-            ]);
 
             // Process selected transactions
             $transaction_ids = $_POST['checkbox'];
@@ -162,7 +169,10 @@ class Status extends Controller
         $offset      = $pager->offset;
 
         $status = "Belum Sediakan";
-        $data  = $this->getTransactionData($transaction, $userIDs, $limit, $offset, $status);
+        $result  = $this->getTransactionData($transaction, $userIDs, $limit, $offset, $status);
+
+        $rows = $result['data'];
+        $pager->total_rows = $result['total'];
 
         $penyemak = $user->query("select * from users where sector_id = :sector_id and role_id not in (1) and user_id != :current_uID", [
             'sector_id'=>Auth::getSector_id(),
@@ -170,7 +180,7 @@ class Status extends Controller
         ]);
 
         $this->view('status/belum_sediakan', [
-            'rows'=>$data,
+            'rows'=>$rows,
             'pager'=>$pager,
             'penyemak'=>$penyemak
         ]);
@@ -178,6 +188,11 @@ class Status extends Controller
 
     public function belum_semak()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox'])) {
             // Process the form data
@@ -216,7 +231,10 @@ class Status extends Controller
 
         $status = "Belum Semak";
         $tarikh = "tarikh_disemak";
-        $data  = $this->getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh);
+        $result  = $this->getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh);
+
+        $rows = $result['data'];
+        $pager->total_rows = $result['total'];
 
         $user     = new User();
         $pengesah = $user->query("select * from users where sector_id = :sector_id and role_id in (3) and user_id != :current_uID", [
@@ -226,7 +244,7 @@ class Status extends Controller
 
         // Step 4: Display the updated data (after redirection)
         $this->view('status/belum_semak', [
-            'rows'=>$data,
+            'rows'=>$rows,
             'pager'=>$pager,
             'pengesah'=>$pengesah
         ]);
@@ -234,6 +252,11 @@ class Status extends Controller
 
     public function belum_hantar()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox'])) {
             // Process the selected checkboxes
@@ -286,17 +309,25 @@ class Status extends Controller
 
         $status = "Belum Hantar";
         $tarikh = "tarikh_disahkan";
-        $data  = $this->getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh);
+        $result = $this->getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh);
+
+        $rows = $result['data'];
+        $pager->total_rows = $result['total'];
 
         // Step 4: Render the updated data after the GET request (page refresh)
         $this->view('status/belum_hantar', [
-            'rows'=>$data,
+            'rows'=>$rows,
             'pager'=>$pager,
         ]);
     }
 
     public function disahkan()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox'])) {
             // Process the selected checkboxes
@@ -349,17 +380,25 @@ class Status extends Controller
 
         $status = "Belum Hantar";
         $tarikh = "tarikh_hantar_dari_s";
-        $data  = $this->getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh);
+        $result  = $this->getTransactionandFileData($transaction, $userIDs, $limit, $offset, $status, $tarikh);
+
+        $rows = $result['data'];
+        $pager->total_rows = $result['total'];
 
         // Step 4: Render the updated data after the GET request (page refresh)
         $this->view('status/disahkan', [
-            'rows'=>$data,
+            'rows'=>$rows,
             'pager'=>$pager,
         ]);
     }
 
     public function dalam_tindakan()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         $user    = new User();
         $userIDs = $this->getUsersIDs($user);
 
@@ -368,24 +407,117 @@ class Status extends Controller
         $pager       = new Pager($limit);
         $offset      = $pager->offset;
 
+        if (isset($_GET['date_start']) && isset($_GET['date_end']))
+        {
+            $date_start = $_GET['date_start'];
+            $date_end   = $_GET['date_end'];
+            $dateFilter = "
+                          AND DATE(datetime) BETWEEN '$date_start' AND '$date_end'
+                          ";
+        } else {
+            $year = date("Y");
+            $dateFilter = "
+                          AND YEAR(datetime) = $year
+                          ";
+        }
+
+        if (isset($_GET['export']))
+        {
+            $pageFilter = "";
+        }
+        else {
+            $pageFilter = "DESC LIMIT $limit OFFSET $offset";
+        }
+
         $array['status'] = "'Dihantar', 'Diterima', 'Diagihkan'";
 
         $query = "
-          SELECT
-            t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
-            t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
-            p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
-            m.link
-          FROM transactions t
-          LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
-          LEFT JOIN modules m ON t.module_id = m.id
-          WHERE t.user_id IN ($userIDs)
-          AND t.status IN ({$array['status']})
-          ORDER BY t.id DESC
-          LIMIT $limit OFFSET $offset
-          ";
+                  SELECT
+                        t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+                        t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+                        p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+                        m.link
+                  FROM transactions t
+                  LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+                  LEFT JOIN modules m ON t.module_id = m.id
+                  WHERE t.user_id IN ($userIDs)
+                  AND t.status IN ({$array['status']})
+                  $dateFilter
+                  ORDER BY t.id
+                  $pageFilter
+                  ";
+
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $pager->total_rows = $count_result[0]->total ?? 0;
 
         $data  = $transaction->describe($query);
+
+        if (isset($_GET['export']))
+        {
+
+            $header = [
+                        'No',
+                        'Transaksi',
+                        'Nama',
+                        'Kad Pengenalan',
+                        'No Fail'
+                      ];
+
+            $excludeColumns = ['datetime', 'user_id', 'transaction_id', 'tarikh_dokumen_lengkap', 'link'];
+
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="pergerakan_fail_kewangan.csv"');
+            echo "\xEF\xBB\xBF";
+
+
+            $output = fopen('php://output', 'w');
+
+            fputcsv($output, ['Pergerakan Fail Ke Kewangan']);
+            // Add current date
+            fputcsv($output, ['Tarikh: ' . date('d/m/Y')]); // Format: DD/MM/YYYY
+
+            // Add empty line (optional for spacing)
+            fputcsv($output, []);
+
+            fputcsv($output, $header);
+
+            if ($data && is_array($data)) {
+
+                $counter = 1; // Start at 1
+
+                foreach ($data as $row)
+                {
+                   $row->datetime = date('m-d-Y', strtotime($row->datetime));
+
+                   foreach ($excludeColumns as $column) {
+                       unset($row->$column); // Remove the unwanted column from the row
+                   }
+
+                   if (isset($row->mykad)) {
+                      $row->mykad = "\t" . $row->mykad;
+                   }
+
+                  $csvRow = [
+                          $counter++,                  // ID (running number)
+                          $row->submodule ?? '',
+                          $row->name ?? '',
+                          $row->mykad ?? '',
+                          $row->file_no ?? '',
+                      ];
+                   fputcsv($output, $csvRow);
+               }
+            } else {
+               fputcsv($output, ['No data available.']);
+            }
+
+            fclose($output);
+            exit;
+        }
 
         // Step 4: Render the updated data after the GET request (page refresh)
         $this->view('status/dalam_tindakan', [
@@ -395,17 +527,83 @@ class Status extends Controller
 
     }
 
+    public function display($status)
+    {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+
+        $file    = new File();
+        $limit   = 10;
+        $pager   = new Pager($limit);
+        $offset  = $pager->offset;
+
+        if ($status === "0")
+        {
+          $fstatus = "NOT IN ('1')";
+          $status = "Selesai";
+        }
+
+        if ($status === "1")
+        {
+          $fstatus = "IN ('1')";
+          $status = "Selesai Dengan Pindaan";
+        }
+
+        $query = "
+                  SELECT
+                    t.id AS t_id, t.submodule AS submodule, t.status AS t_status,
+                    p.name AS p_name, p.mykad AS p_mykad, p.file_no AS p_file_no,
+                    m.link, m.name AS m_name
+                  FROM files f
+                  LEFT JOIN transactions t ON f.transaction_id = t.transaction_id
+                  LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+                  LEFT JOIN modules m ON t.module_id = m.id
+                  WHERE t.user_id IN ($userIDs)
+                  AND t.status IN ('Selesai')
+                  AND f.status $fstatus
+                  ORDER BY f.id DESC
+                  LIMIT $limit OFFSET $offset
+                ";
+
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $file->describe($count_query);
+        $pager->total_rows = $count_result[0]->total ?? 0;
+
+        $data  = $file->describe($query);
+
+        $this->view('status/stats_selesai', [
+              'rows'=>$data,
+              'status'=>$status,
+              'pager'=>$pager,
+        ]);
+
+    }
+
     public function dihantar()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
         {
              // Process the selected checkboxes
-             $ids = $_POST['checkbox'];
+             $file_ids = $_POST['checkbox'];
 
-             foreach ($ids as $id) {
+             foreach ($file_ids as $file_id) {
                   $file = new File();
-                  $file->update($id, $_POST);
+                  $file->update($file_id, $_POST);
 
                   $transaction = new Transaction();
 
@@ -424,24 +622,47 @@ class Status extends Controller
         $pager       = new Pager($limit);
         $offset      = $pager->offset;
 
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+
+        if (Auth::penyedia())
+        {
+             $condition = "
+                          AND pic_sektor_w_id IN ($userIDs)
+                          ";
+        } else {
+             $condition = "";
+        }
+
         $query = "
                  SELECT
                     t.id AS t_id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
                     t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
-                    p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+                    p.name AS personnel_name, p.mykad AS mykad, p.file_no AS file_no,
                     m.link,
                     f.tarikh_hantar_dari_s AS tarikh_hantar_dari_s,
-                    f.id AS id
+                    f.id AS id,
+                    u.name AS penyedia_name
                  FROM transactions t
                  LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
                  LEFT JOIN modules m ON t.module_id = m.id
                  LEFT JOIN files f ON t.transaction_id = f.transaction_id
+                 LEFT JOIN users u ON f.penyedia_id = u.user_id
                  WHERE t.status IN ('Dihantar')
                  AND f.kategori IN ('Tindakan Sektor W')
+                 $condition
                  AND f.kuiri < 1
                  ORDER BY t.id DESC
                  LIMIT $limit OFFSET $offset
                  ";
+
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $pager->total_rows = $count_result[0]->total ?? 0;
 
         $data  = $transaction->describe($query);
 
@@ -455,6 +676,11 @@ class Status extends Controller
 
     public function diterima()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
         {
@@ -462,6 +688,7 @@ class Status extends Controller
              $ids = $_POST['checkbox'];
 
              foreach ($ids as $id) {
+
                   $file = new File();
 
                   $fileData = $file->first('id', $id);
@@ -473,7 +700,8 @@ class Status extends Controller
 
                   $kew8 = new Kew8();
                   $kew8->agihFail($transaction_id, $file_id);
-             }
+
+            }
 
              // Step 2: After processing the form, redirect to prevent re-submission on page refresh
              header("Location: " . $_SERVER['REQUEST_URI']);
@@ -485,24 +713,47 @@ class Status extends Controller
         $pager       = new Pager($limit);
         $offset      = $pager->offset;
 
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+
+        if (Auth::penyedia())
+        {
+             $condition = "
+                          AND pic_sektor_w_id IN ($userIDs)
+                          ";
+        } else {
+             $condition = "";
+        }
+
         $query = "
                  SELECT
                     t.id AS t_id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
                     t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
-                    p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+                    p.name AS personnel_name, p.mykad AS mykad, p.file_no AS file_no,
                     m.link,
                     f.tarikh_hantar_dari_s AS tarikh_hantar_dari_s, f.tarikh_terima_kewangan AS tarikh_terima_kewangan,
-                    f.id AS id
+                    f.id AS id,
+                    u.name AS penyedia_name
                  FROM transactions t
                  LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
                  LEFT JOIN modules m ON t.module_id = m.id
                  LEFT JOIN files f ON t.transaction_id = f.transaction_id
+                 LEFT JOIN users u ON f.penyedia_id = u.user_id
                  WHERE t.status IN ('Diterima')
                  AND f.kategori IN ('Tindakan Sektor W')
+                 $condition
                  AND f.kuiri < 1
                  ORDER BY t.id DESC
                  LIMIT $limit OFFSET $offset
                  ";
+
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $pager->total_rows = $count_result[0]->total ?? 0;
 
         $data  = $transaction->describe($query);
 
@@ -523,6 +774,11 @@ class Status extends Controller
 
     public function diagihkan()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
         // Step 1: If the form has been submitted (POST request)
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
         {
@@ -572,6 +828,19 @@ class Status extends Controller
         $pager       = new Pager($limit);
         $offset      = $pager->offset;
 
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+
+        if (Auth::penyedia())
+        {
+             $condition = "
+                          AND pic_sektor_w_id IN ($userIDs)
+                          ";
+        } else {
+             $condition = "";
+        }
+
+
         $query = "
                SELECT
                   t.id AS t_id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
@@ -591,11 +860,19 @@ class Status extends Controller
                LEFT JOIN users u ON f.pic_sektor_w_id = u.user_id
                WHERE t.status IN ('Diagihkan')
                AND f.kategori IN ('Tindakan Sektor W')
+               $condition
                AND f.tarikh_selesai_proses IN ('0000-00-00')
-               AND f.kuiri < 1
                ORDER BY t.id DESC
                LIMIT $limit OFFSET $offset
                ";
+
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $pager->total_rows = $count_result[0]->total ?? 0;
 
         $data  = $transaction->describe($query);
 
@@ -609,43 +886,60 @@ class Status extends Controller
 
     public function kembali_fail()
     {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
 
-      if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
-      {
-          // Process the selected checkboxes
-          $ids = $_POST['checkbox'];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
+        {
+            // Process the selected checkboxes
+            $ids = $_POST['checkbox'];
 
-          foreach ($ids as $id)
-          {
-              $file = new File();
+            foreach ($ids as $id)
+            {
+                $file = new File();
 
-              $fileData = $file->first('id', $id);
+                $fileData = $file->first('id', $id);
 
-              $file->update($id, $_POST);
+                $file->update($id, $_POST);
 
-              $transaction_id = $fileData->transaction_id;
-              $file_id = $fileData->file_id;
-              $penyedia_id = $fileData->penyedia_id;
-              $penyemak_id = $fileData->penyemak_id;
-              $pengesah_id = $fileData->pengesah_id;
+                $transaction_id = $fileData->transaction_id;
+                $file_id = $fileData->file_id;
+                $penyedia_id = $fileData->penyedia_id;
+                $penyemak_id = $fileData->penyemak_id;
+                $pengesah_id = $fileData->pengesah_id;
 
-              if(count($_POST) > 0)
-              {
+                if(count($_POST) > 0)
+                {
                     $kew8 = new Kew8();
                     $kew8->sendCompleteKew8($fileData, $file_id, $penyemak_id, $pengesah_id, $penyedia_id, $transaction_id);
 
-              }
-          }
+                }
+             }
 
-            // Step 2: After processing the form, redirect to prevent re-submission on page refresh
-            header("Location: " . $_SERVER['REQUEST_URI']);
-            exit(); // Prevent further code execution after redirect
-        }
+             // Step 2: After processing the form, redirect to prevent re-submission on page refresh
+             header("Location: " . $_SERVER['REQUEST_URI']);
+             exit(); // Prevent further code execution after redirect
+          }
 
         $transaction = new Transaction();
         $limit       = 10;
         $pager       = new Pager($limit);
         $offset      = $pager->offset;
+
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+
+        if (Auth::penyedia())
+        {
+             $condition = "
+                          AND pic_sektor_w_id IN ($userIDs)
+                          ";
+        } else {
+             $condition = "";
+        }
+
 
         $query = "
              SELECT
@@ -667,6 +961,7 @@ class Status extends Controller
              LEFT JOIN users u ON f.pic_sektor_w_id = u.user_id
              WHERE t.status IN ('Diagihkan')
              AND f.kategori IN ('Tindakan Sektor W')
+             $condition
              AND f.tarikh_selesai_proses NOT IN ('0000-00-00')
              AND f.tarikh_kembali_fail IN ('0000-00-00')
              AND f.kuiri < 1
@@ -674,7 +969,15 @@ class Status extends Controller
              LIMIT $limit OFFSET $offset
              ";
 
-             $data  = $transaction->describe($query);
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $pager->total_rows = $count_result[0]->total ?? 0;
+
+        $data  = $transaction->describe($query);
 
         // Step 4: Render the updated data after the GET request (page refresh)
         $this->view('status/kembali_fail', [
@@ -686,10 +989,15 @@ class Status extends Controller
 
     public function kuiri()
     {
-      if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
-      {
-          // Process the selected checkboxes
-          $transaction_ids = $_POST['checkbox'];
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox']))
+        {
+              // Process the selected checkboxes
+              $transaction_ids = $_POST['checkbox'];
 
               foreach ($transaction_ids as $transaction_id) {
                   $file     = new File();
@@ -706,36 +1014,73 @@ class Status extends Controller
               }
 
 
-         // Step 2: After processing the form, redirect to prevent re-submission on page refresh
-         header("Location: " . $_SERVER['REQUEST_URI']);
-         exit(); // Prevent further code execution after redirect
-      }
+              // Step 2: After processing the form, redirect to prevent re-submission on page refresh
+              header("Location: " . $_SERVER['REQUEST_URI']);
+              exit(); // Prevent further code execution after redirect
+        }
 
         $transaction = new Transaction();
         $limit       = 10;
         $pager       = new Pager($limit);
         $offset      = $pager->offset;
 
-        $query = "
-               SELECT
-                  t.id AS t_id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
-                  t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
-                  p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
-                  m.link,
-                  f.tarikh_hantar_dari_s AS tarikh_hantar_dari_s,
-                  f.id AS id,
-                  f.tarikh_kuiri AS tarikh_kuiri
-               FROM transactions t
-               LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
-               LEFT JOIN modules m ON t.module_id = m.id
-               LEFT JOIN files f ON t.transaction_id = f.transaction_id
-               WHERE t.status IN ('Kuiri')
-               AND f.kategori IN ('Tindakan Sektor W')
-               ORDER BY t.id DESC
-               LIMIT $limit OFFSET $offset
-               ";
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
 
-        $data  = $transaction->describe($query);
+        if (Auth::sector_w())
+        {
+            if (Auth::penyedia())
+            {
+                  $condition = "
+                                  AND pic_sektor_w_id IN ($userIDs)
+                               ";
+            } else
+            {
+                  $condition = "";
+            }
+
+
+            $query = "
+                      SELECT
+                          t.id AS t_id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+                          t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+                          p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+                          m.link,
+                          f.tarikh_hantar_dari_s AS tarikh_hantar_dari_s,
+                          f.id AS id,
+                          f.tarikh_kuiri AS tarikh_kuiri
+                      FROM transactions t
+                      LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+                      LEFT JOIN modules m ON t.module_id = m.id
+                      LEFT JOIN files f ON t.transaction_id = f.transaction_id
+                      WHERE t.status IN ('Kuiri')
+                      AND f.kategori IN ('Tindakan Sektor W')
+                      $condition
+                      ORDER BY t.id DESC
+                      LIMIT $limit OFFSET $offset
+                    ";
+
+                    $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+                    $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+                    $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+                    $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+                    $count_result = $transaction->describe($count_query);
+                    $pager->total_rows = $count_result[0]->total ?? 0;
+
+                    $rows  = $transaction->describe($query);
+
+        }
+        else {
+
+              $status = "Kuiri";
+              $result  = $this->getTransactionData($transaction, $userIDs, $limit, $offset, $status);
+
+              $rows = $result['data'];
+              $pager->total_rows = $result['total'];
+
+        }
+
 
         $user = new User();
         $penyemak = $user->query("select * from users where sector_id = :sector_id and role_id not in (1) and user_id != :current_uID", [
@@ -745,7 +1090,7 @@ class Status extends Controller
 
                // Step 4: Render the updated data after the GET request (page refresh)
           $this->view('status/kuiri', [
-            'rows'=>$data,
+            'rows'=>$rows,
             'pager'=>$pager,
             'penyemak'=>$penyemak
           ]);
@@ -754,6 +1099,11 @@ class Status extends Controller
 
     public function belum_rekod($type)
     {
+      if (!Auth::logged_in())
+      {
+          $this->redirect('/login');
+      }
+
       // Step 1: If the form has been submitted (POST request)
       if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['checkbox']) && !empty($_POST['checkbox'])) {
           // Process the selected checkboxes
@@ -801,11 +1151,14 @@ class Status extends Controller
       $offset      = $pager->offset;
 
       $status = "Belum Rekod";
-      $data  = $this->getTransactionData($transaction, $userIDs, $limit, $offset, $status);
+      $result  = $this->getTransactionData($transaction, $userIDs, $limit, $offset, $status);
+
+      $rows = $result['data'];
+      $pager->total_rows = $result['total'];
 
       // Step 4: Render the updated data after the GET request (page refresh)
       $this->view('status/belum_rekod', [
-          'rows'=>$data,
+          'rows'=>$rows,
           'pager'=>$pager,
           'type'=>$type
       ]);
@@ -814,13 +1167,32 @@ class Status extends Controller
 
     public function selesai()
     {
+      if (!Auth::logged_in())
+      {
+          $this->redirect('/login');
+      }
+
       $transaction = new Transaction();
       $limit       = 10;
       $pager       = new Pager($limit);
       $offset      = $pager->offset;
 
+      $user    = new User();
+      $userIDs = $this->getUsersIDs($user);
+
+      if (Auth::penyedia())
+      {
+           $condition = "
+                        AND pic_sektor_w_id IN ($userIDs)
+                        ";
+      } else {
+           $condition = "";
+      }
+
+
       $query = "
            SELECT
+              DISTINCT f.transaction_id,
               t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
               t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
               p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
@@ -836,14 +1208,22 @@ class Status extends Controller
            LEFT JOIN modules m ON t.module_id = m.id
            LEFT JOIN files f ON t.transaction_id = f.transaction_id
            LEFT JOIN users u ON f.pic_sektor_w_id = u.user_id
-           WHERE t.status IN ('Selesai', 'Belum Rekod')
+           WHERE t.status IN ('Belum Rekod','Selesai')
            AND f.kategori IN ('Tindakan Sektor W')
-           GROUP BY f.transaction_id
+           $condition
            ORDER BY t.id DESC
            LIMIT $limit OFFSET $offset
            ";
 
-           $data  = $transaction->describe($query);
+      $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(DISTINCT t.transaction_id) as total FROM', $query);
+      $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+      $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+      $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+      $count_result = $transaction->describe($count_query);
+      $pager->total_rows = $count_result[0]->total ?? 0;
+
+      $data  = $transaction->describe($query);
 
       // Step 4: Render the updated data after the GET request (page refresh)
       $this->view('status/selesai', [
@@ -851,5 +1231,84 @@ class Status extends Controller
           'pager'=>$pager,
       ]);
 
+    }
+
+    public function downloadExcel($id)
+    {
+        if (!Auth::logged_in())
+        {
+           $this->redirect('/login');
+        }
+
+        $user    = new User();
+        $userIDs = $this->getUsersIDs($user);
+
+        $transaction = new Transaction();
+
+        if (isset($_GET['date_start']) && isset($_GET['date_end'])) {
+            $date_start = $_GET['date_start'];
+            $date_end   = $_GET['date_end'];
+            $dateFilter = "
+                          AND datetime >= '$date_start' AND datetime <= '$date_end'
+                          ";
+        } else {
+            $year = date("Y");
+            $dateFilter = "
+                          AND YEAR(datetime) = $year
+                          ";
+        }
+
+        $array['status'] = "'Dihantar', 'Diterima', 'Diagihkan'";
+
+        $query = "
+          SELECT
+            t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+            t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+            p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+            m.link
+          FROM transactions t
+          LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+          LEFT JOIN modules m ON t.module_id = m.id
+          WHERE t.user_id IN ($userIDs)
+          AND t.status IN ({$array['status']})
+          $dateFilter
+          ORDER BY t.id DESC
+          ";
+
+        $data = $transaction->describe($query);
+
+        // Create a new Spreadsheet
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set the column headers for the Excel file
+        $sheet->setCellValue('A1', 'Transaction ID')
+            ->setCellValue('B1', 'Transaksi')
+            ->setCellValue('C1', 'No Fail')
+            ->setCellValue('D1', 'Nama')
+            ->setCellValue('E1', 'Kad Pengenalan');
+
+        // Fill the data into the Excel file
+        $row = 2; // Start from row 2 (after the headers)
+        foreach ($data as $transaction) {
+            $sheet->setCellValue('A' . $row, $transaction['id'])
+                ->setCellValue('B' . $row, $transaction['submodule'])
+                ->setCellValue('C' . $row, $transaction['file_no'])
+                ->setCellValue('D' . $row, $transaction['name'])
+                ->setCellValue('E' . $row, $transaction['mykad']);
+            $row++;
+        }
+
+        // Set header for the response to tell the browser it's an Excel file
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="transactions_report.xlsx"');
+        header('Cache-Control: max-age=0');
+
+        // Write the Excel file to the output
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+
+        // Exit to prevent any further output
+        exit();
     }
 }

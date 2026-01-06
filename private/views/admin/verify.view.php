@@ -56,10 +56,10 @@
 				</td>
 				<td>
 					<a href="<?=ROOT?>/admin/edit/<?= $link ?>/<?=$row->id?>">
-					 	<button class="btn-sm btn btn-info text-white"><i class="fa fa-edit"></i></button>
+					 	<i class="fa fa-edit btn-sm btn btn-info text-white"></i>
 					</a>
 					<a href="<?=ROOT?>/admin/delete/<?= $link ?>/<?=$row->id?>">
-					 	<button class="btn-sm btn btn-danger"><i class="fa fa-trash-alt"></i></button>
+					 	<i class="fa fa-trash-alt btn-sm btn btn-danger"></i>
 					</a>
 				</td>
 				<td><?=$row->name?></td>
@@ -69,8 +69,8 @@
                 <td><?=$row->unit->name?></td>
                 <td><?=$row->position->name?></td>
 			</tr>
-		</table>
 		<?php endforeach;?>
+	</table>
 	</form>
 	<?php else:?>
    			<div class="col-md-6 offset-md-3">Tiada Pengguna</div>

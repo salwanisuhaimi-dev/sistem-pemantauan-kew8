@@ -22,14 +22,12 @@ class User extends Model
 			'color',
     ];
 
+		public $displayName = 'Pengguna';
+
     protected $beforeInsert = [
     	'make_user_id',
     	'hash_password',
 			'make_color'
-    ];
-
-    protected $beforeUpdate = [
-        'hash_password'
     ];
 
     protected $afterSelect = [
