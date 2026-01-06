@@ -10,18 +10,6 @@ $current_path = $_SERVER['REQUEST_URI'];
 
 <style>
     /* Main Sidebar styling */
-    .l-navbar {
-        position: fixed;
-        top: 0;
-        left: -30%;
-        width: 250px;
-        height: 100vh;
-        background-color: <?= $color ?>;
-        padding: .5rem 0 0 0;
-        transition: .5s;
-        z-index: 100;
-        box-shadow: 4px 0 15px rgba(0,0,0,0.15);
-    }
 
     .header, .l-navbar {
       background-color: <?= $color ?>;
@@ -85,16 +73,6 @@ $current_path = $_SERVER['REQUEST_URI'];
         font-weight: 700;
     }
 
-    /* Media Queries for Medium Screens */
-    @media screen and (min-width: 768px) {
-        .l-navbar {
-            left: 0;
-            width: 260px;
-        }
-        .body-pd {
-            padding-left: calc(260px + 1rem);
-        }
-    }
 </style>
 
 <body id="body-pd" class="body-pd">
@@ -109,7 +87,7 @@ $current_path = $_SERVER['REQUEST_URI'];
             </div>
 
             <div class="nav_list">
-                <div class="nav_section_title">Utama</div>
+                <hr class="nav_divider">
 
                 <?php if(Auth::is_admin()):?>
                 <a href="<?= ROOT?>/admin/home" class="nav_link">
@@ -123,7 +101,7 @@ $current_path = $_SERVER['REQUEST_URI'];
                     <span class="nav_name">Halaman Utama</span>
                 </a>
 
-                <div class="nav_section_title">Modul Transaksi</div>
+                <hr class="nav_divider">
 
                 <?php foreach ($modules as $module): ?>
                     <?php
@@ -142,7 +120,7 @@ $current_path = $_SERVER['REQUEST_URI'];
                     </a>
                 <?php endforeach; ?>
 
-                <div class="nav_section_title">Analisa</div>
+                <hr class="nav_divider">
 
                 <a href="<?=ROOT ?>/reporting" class="nav_link <?= Auth::sector_w() ? 'd-none' : '';?> <?= str_contains($current_path, '/reporting') ? 'active' : '' ?>">
                     <i class='bx bxs-report nav_icon'></i>

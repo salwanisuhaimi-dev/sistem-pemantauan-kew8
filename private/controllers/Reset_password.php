@@ -1,76 +1,54 @@
 <?php
 
-/**
- *
- */
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
-
-require 'phpmailer/src/Exception.php';
-require 'phpmailer/src/PHPMailer.php';
-require 'phpmailer/src/SMTP.php';
-
 class Reset_password extends Controller
 {
-	public function index($id = null)
-	{
-		$errors   = array();
-		$messages = array();
+    public function index()
+    {
+        $user = new User();
+        $errors = array();
 
-		if (count($_POST) > 0)
-		{
-			$user = new User();
+        // 1. Semak jika user sudah login (Case: Paksa Tukar)
+        // Jika tidak login, ini mungkin case "Lupa Password" biasa
+        $is_logged_in = Auth::logged_in();
 
-			if($row = $user->first('email', $_POST['email']))
-			{
+        if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
-				$gmail = new PHPMailer(true);
+            // Validasi Server-Side (Backup kepada JavaScript anda)
+            $password = $_POST['password'] ?? '';
+            $retype_password = $_POST['retype_password'] ?? '';
 
-				$gmail->isSMTP();
-				$gmail->CharSet = "utf-8";
-				$gmail->Host = 'smtp.gmail.com';
-				$gmail->SMTPAuth = true;
-				$gmail->Username = 'salwani.suhaimi99@gmail.com';
-				$gmail->Password = 'gwjmwkzljykizlvc';
-				$gmail->SMTPSecure = 'tls';
-				$gmail->Port = 587;
-				$gmail->SMTPOptions = array(
-    				'ssl' => array(
-        				'verify_peer' => false,
-        				'verify_peer_name' => false,
-        				'allow_self_signed' => true
-    				)
-				);
-				$gmail->setFrom('salwani.suhaimi99@gmail.com');
+            if ($password !== $retype_password) {
+                $errors['password'] = "Kata laluan tidak sepadan.";
+            } elseif ($password === 'welcom2024') {
+                $errors['password'] = "Anda tidak dibenarkan menggunakan kata laluan sementara.";
+            } else {
 
-				$gmail->addAddress($row->email);
+                // Ambil ID user dari Session (kerana mereka sudah login)
+                $id = Auth::getid();
 
-				$gmail->isHTML(true);
+                if ($id) {
+                    // 2. Kemaskini Database
+                    // Set password baru dan tukar flag password_expired ke 0
+                    $user->update($id, [
+                        'password' => password_hash($password, PASSWORD_DEFAULT),
+                        'password_expired' => 0
+                    ]);
 
-				$gmail->Subject = "KATA LALUAN SEMENTARA - SISTEM PEMANTAUAN PERGERAKAN KEWANGAN. 8";
+                    // 3. AUTO LOGOUT
+                    // Kita buang session supaya user terpaksa login semula dengan pass baru
+                    Auth::logout();
 
-				$temp_password = random_string(12);
+                    // 4. Redirect ke Login dengan parameter sukses
+                    $this->redirect('/login?reset=success');
+                    die();
+                }
+            }
+        }
 
-				$gmail->Body = "Kata laluan sementara untuk akaun anda adalah " . $temp_password;
-
-				$gmail->send();
-
-				$messages[] = "Sila buka emel untuk mendapatkan kata laluan sementara.";
-
-				$data['password'] = $temp_password;
-
-				$user->update($row->id, $data);
-			}
-			else
-			{
-				$errors[] = "Tiada emel yang berdaftar dengan sistem.";
-			}
-		}
-
-		$this->view('reset_password', [
-			'errors'=>$errors,
-			'messages'=>$messages
-		]);
-	}
-
+        // Paparkan View Reset Password yang anda buat tadi
+        $this->view('reset_password', [
+            'errors' => $errors,
+            'is_logged_in' => $is_logged_in
+        ]);
+    }
 }

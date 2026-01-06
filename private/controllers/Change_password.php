@@ -9,10 +9,12 @@ class Change_password extends Controller
 		public function index($id = null)
 		{
 				// Redirect if no ID is provided or user is not logged in
-				if (!Auth::logged_in() || $id != $_SESSION['USER']->id) {
-						header("Location: " . ROOT . "/login");
+				if (!Auth::logged_in()) {
+						$this->redirect('/login');
 						die();
 				}
+
+				$id = Auth::getid();
 
 				$errors   = array();
 				$messages = array();

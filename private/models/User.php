@@ -20,6 +20,7 @@ class User extends Model
       'position_id',
       'is_verified',
 			'color',
+			'password_expired'
     ];
 
 		public $displayName = 'Pengguna';

@@ -87,9 +87,6 @@
 
 <div class="welcome px-4" style="margin-top: 90px">
     <div class="content rounded-4 p-4 bg-white border-0 shadow-sm d-flex align-items-center">
-
-
-
         <div>
             <h1 class="fs-4 fw-bold mb-1 text-dark" style="letter-spacing: -0.5px;">MyDashboard</h1>
             <p class="mb-0 text-muted">
@@ -169,7 +166,8 @@
             </div>
         </div>
 
-        <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+    <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+      <a href="#" class="text-decoration-none h-100">
         <div class="stat-card shadow-sm h-100 p-3">
             <div class="stat-icon bg-primary-light text-primary">
                 <i class="fa fa-list"></i>
@@ -180,9 +178,11 @@
                 <small class="stat-desc text-muted">Kew.8 dikunci masuk</small>
             </div>
         </div>
+      </a>
     </div>
 
     <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
+      <a href="#" class="text-decoration-none h-100">
         <div class="stat-card shadow-sm h-100 p-3">
             <div class="stat-icon bg-danger-light text-danger">
                 <i class="fa fa-spinner fa-spin-pulse"></i>
@@ -193,6 +193,7 @@
                 <small class="stat-desc text-muted">Jumlah belum selesai</small>
             </div>
         </div>
+      </a>
     </div>
 
     <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">

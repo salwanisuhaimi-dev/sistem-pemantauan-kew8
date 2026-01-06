@@ -58,6 +58,14 @@ justify-content: center;
 overflow: hidden;
 }
 
+.nav_divider {
+    border: 0;
+    height: 1px;
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+    margin: 1.5rem 0;
+    opacity: 0.3;
+}
+
 .header_img img {
 width: 40px;
 }
@@ -65,12 +73,14 @@ width: 40px;
 .l-navbar {
 position: fixed;
 top: 0;
-left: 0;
+left: -30%;
 width: var(--nav-width);
 height: 100vh;
-padding: 0.5rem 1rem 0 0;
+padding: 0.5rem 0 0 0;
 transition: 0.5s;
 z-index: var(--z-fixed);
+box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+
 }
 .sidenav {
 height: 100%;

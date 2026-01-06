@@ -325,6 +325,7 @@ class Transactions extends Controller
 
 	public function laporan($id = null, $penempatan = null)
 	{
+
       if(!Auth::logged_in())
       {
           $this->redirect('/login');

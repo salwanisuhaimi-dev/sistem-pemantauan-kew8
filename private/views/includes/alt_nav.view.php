@@ -9,19 +9,6 @@ $current_path = $_SERVER['REQUEST_URI'];
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <style>
-    /* Main Sidebar styling */
-    .l-navbar {
-        position: fixed;
-        top: 0;
-        left: -30%;
-        width: 250px;
-        height: 100vh;
-        background-color: <?= $color ?>;
-        padding: .5rem 0 0 0;
-        transition: .5s;
-        z-index: 100;
-        box-shadow: 4px 0 15px rgba(0,0,0,0.15);
-    }
 
     .header, .l-navbar {
       background-color: <?= $color ?>;
@@ -85,16 +72,21 @@ $current_path = $_SERVER['REQUEST_URI'];
         font-weight: 700;
     }
 
-    /* Media Queries for Medium Screens */
-    @media screen and (min-width: 768px) {
-        .l-navbar {
-            left: 0;
-            width: 260px;
-        }
-        .body-pd {
-            padding-left: calc(260px + 1rem);
-        }
-    }
+    /* Menetapkan had ketinggian dan membolehkan skrol */
+.dropdown-menu-scrollable {
+    max-height: 300px; /* Anda boleh ubah ketinggian ini ikut kesesuaian */
+    overflow-y: auto;  /* Skrol akan muncul secara automatik jika perlu */
+    overflow-x: hidden; /* Elakkan skrol mendatar */
+}
+
+/* Custom scrollbar supaya nampak lebih cantik (Optional) */
+.dropdown-menu-scrollable::-webkit-scrollbar {
+    width: 6px;
+}
+.dropdown-menu-scrollable::-webkit-scrollbar-thumb {
+    background-color: #444;
+    border-radius: 10px;
+}
 </style>
 
 <body id="body-pd" class="body-pd">
@@ -129,7 +121,7 @@ $models = ['Department', 'File', 'Grade', 'Holiday', 'Mail', 'Module',
                     <i class='bx bx-grid-alt nav_icon'></i>
                     <span class="nav_name text-white" style="margin-left: 40px">Modul</span>
                 </a>
-                <ul class="dropdown-menu dropdown-menu-dark mx-5">
+                <ul class="dropdown-menu dropdown-menu-dark mx-5 dropdown-menu-scrollable">
                       <?php foreach ($models as $modelName):
                                 require_once PRIVATE_PATH . 'models/' . $modelName . '.php';
                                 $model = new $modelName();

@@ -27,8 +27,7 @@
         .brand-section {
             flex: 1.2;
             background: linear-gradient(rgba(0, 51, 102, 0.85), rgba(0, 51, 102, 0.85)),
-                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop'); /* Replace with actual building image */
-            background-size: cover;
+                                url('<?php echo ASSETS; ?>/background.jpg');            background-size: cover;
             background-position: center;
             display: flex;
             flex-direction: column;
@@ -115,21 +114,26 @@
     </style>
 </head>
 <body>
-
     <div class="split-container">
         <div class="brand-section">
             <img src="https://upload.wikimedia.org/wikipedia/commons/2/26/Coat_of_arms_of_Malaysia.svg" alt="Logo" class="brand-logo">
             <h1 class="system-title">
-                Sistem Pemantauan Pergerakan Penyata Perubahan Mengenai Pendapatan Seseorang Pegawai (Kew. 8)
+                Kew. 8 Track
             </h1>
-            <p class="mt-4 opacity-75">Jabatan Perkhidmatan Awam Malaysia</p>
+            <h2>Sistem Pemantauan Pergerakan Penyata Perubahan Mengenai Pendapatan Seseorang Pegawai (Kew. 8)</h2>
+            <p class="mt-4 opacity-75">Jabatan Perkhidmatan Awam</p>
         </div>
 
         <div class="login-section">
             <div class="login-card">
                 <h2 class="fw-bold mb-4">Log Masuk</h2>
-
                 <form method="post">
+                  <?php if(!empty($errors)): ?>
+                          <div class="alert alert-danger border-0 shadow-sm" style="font-size: 0.85rem;">
+                              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                              <?php echo implode('<br>', $errors); ?>
+                          </div>
+                  <?php endif; ?>
                     <div class="mb-3">
                         <label for="ic" class="form-label">Kad Pengenalan</label>
                         <div class="input-group">
@@ -147,7 +151,7 @@
                                 <i class="bi bi-eye" id="toggleIcon"></i>
                             </span>
                         </div>
-                        
+
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 mb-3">Log Masuk</button>

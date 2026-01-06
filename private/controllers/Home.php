@@ -66,6 +66,12 @@ class Home extends Controller
 					$this->redirect('admin/home');
 			}
 
+			if (Auth::logged_in() && Auth::getPassword_expired() == 1) {
+    			// Jika masih expired, hantar balik ke reset_password
+    			$this->redirect('/reset_password');
+    			die();
+			}
+
 			if (Auth::logged_in() && !Auth::sector_w())
 			{
 
