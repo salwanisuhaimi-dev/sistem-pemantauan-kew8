@@ -314,6 +314,7 @@
     </div>
 </section>
 
+<?php if (Auth::pengesah()):?>
 <section class="charts">
     <div class="row p-4 g-4">
         <div class="col-lg-6">
@@ -356,13 +357,10 @@
 
             </div>
         </div>
-
         <div class="col-lg-6"></div>
     </div>
 </section>
 
-
-<?php if (Auth::pengesah()):?>
 <div class="mt-0 px-4">
     <section class="statistics">
       <h3 class="chart-header-title mb-4">

@@ -27,7 +27,8 @@
         .brand-section {
             flex: 1.2;
             background: linear-gradient(rgba(0, 51, 102, 0.85), rgba(0, 51, 102, 0.85)),
-                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop'); /* Replace with actual building image */
+                                url('<?php echo ASSETS; ?>/background.jpg');
+            background-size: cover;
             background-size: cover;
             background-position: center;
             display: flex;
@@ -203,7 +204,8 @@
                         <div id="matchText" class="mt-2 small d-none"></div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm" id="submitBtn" disabled>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm" id="submitBtn" <?= (!Auth::logged_in()) ? 'disabled' : '' ?>
+        disabled>
                         Simpan
                     </button>
                 </form>

@@ -23,11 +23,6 @@
         color: rgba(255,255,255,0.7);
     }
 
-    .input-group input {
-        background: transparent !important;
-        color: #fff !important;
-    }
-
     /* Icon Buttons */
     .header_icons_container {
         display: flex;
