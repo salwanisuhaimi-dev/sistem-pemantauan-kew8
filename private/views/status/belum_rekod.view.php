@@ -49,7 +49,7 @@
                     <?php foreach ($rows as $row):?>
                      <tr>
                          <td>
-                           <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
+                           <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
                                 <i class="fa fa-display"></i>
                            </a>
                          </td>
