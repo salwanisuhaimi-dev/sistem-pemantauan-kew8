@@ -22,7 +22,6 @@ class Personnel extends Model
 
     protected $beforeInsert = [
         'make_user_id',
-        'make_personnel_id'
     ];
 
     protected $afterSelect = [
@@ -39,13 +38,6 @@ class Personnel extends Model
         }
         return $data;
     }
-
-    public function make_personnel_id($data)
-    {
-        $data['personnel_id'] = sha1($data['mykad']);
-        return $data;
-    }
-
 
     public function get_user($data)
     {

@@ -214,13 +214,10 @@ class Kew8 extends Controller
 							if ($transactionData->submodule === "PGT")
 							{
 									$start = new DateTime($tarikh_disediakan);
-									echo 'you here';
 							}
 							else
 							{
 									$start = new DateTime($tarikh_dokumen_lengkap);
-									echo 'you here';
-
 							}
 					}
 

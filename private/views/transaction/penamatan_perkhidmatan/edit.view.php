@@ -34,7 +34,7 @@
   			        		<th><span style="color:red">*&nbsp;&nbsp;</span>Persaraan</th>
   			        		<td colspan="3">
   			        			<?php if($row->submodule == ""): ?>
-  			        			<select required class="form-select" name="submodule" id="submodule" style="text-transform: capitalize;">
+  			        			<select required class="form-select" name="submodule" id="submodule" style="text-transform: capitalize;" onchange="toggleDateField()">
                             <option value="">Pilih...</option>
                                  <?php foreach ($submodules as $submodule):?>
   				    		          <option style="text-transform: capitalize;" value="<?= $submodule->name ?>"><?= $submodule->name ?></option>
@@ -47,17 +47,42 @@
 
   			        		</td>
   			        </tr>
-  			        <tr>
+								<tr>
+  			    	    <th id="label1">Tarikh Dokumen Diterima</th>
+  			    	    <td><input id="tarikh_dokumen_lengkap" type="date" class="form-control" name="tarikh_dokumen_lengkap" value="<?= $row->tarikh_dokumen_lengkap ?>" 							<?php if ($data['row']->submodule === "Peletakan Jawatan"): ?>
+																				 disabled
+																				 style="background-color: #c0c6cf  !important; cursor: not-allowed;"
+																<?php endif; ?>>
+									</td>
+  			    	    <td></td>
+									<td></td>
+  			       </tr>
+
+								<tr>
     			        <th>Tarikh Persaraan</th>
     			        <td><input  class="form-control" type="date" name="col_1" value="<?= $row->col_1 ?>"></td>
     			        <th>Tarikh Surat ke KWAP</th>
     			        <td>
-    				       		<input  required class="form-control" type="date" name="col_2" value="<?= $row->col_2 ?>">
+    				       		<input id="tarikh_KWAP" required class="form-control" type="date" name="col_2" value="<?= $row->col_2 ?>"
+											<?php if ($data['row']->submodule === "Peletakan Jawatan"): ?>
+																						 disabled
+																						 style="background-color: #c0c6cf  !important; cursor: not-allowed;"
+											<?php endif; ?>
+											>
     			        </td>
   			        </tr>
+
   			        <tr>
-    			        <th rowspan="2">
-    				        Surat Kelulusan Persaraan
+    			        <th rowspan="2" id="label2">
+										<?php
+														$sub = $data['row']->submodule;
+														if (in_array($sub, ["Peletakan Jawatan"])) {
+																echo "Tarikh Surat Pemakluman";
+														} else {
+																echo "Tarikh Kelulusan Persaraan";
+														}
+												?>
+
     			        </th>
     			        <th>Tarikh Surat</th>
     			        <td>
@@ -67,18 +92,17 @@
   			        </tr>
 								<tr>
 									<td>
-    				       		<input  required class="form-control" type="date" name="col_3" value="<?= $row->col_3 ?>">
+    				       		<input id="surat_kelulusan" required class="form-control" type="date" name="col_3" value="<?= $row->col_3 ?>"
+											<?php if ($data['row']->submodule === "Persaraan Paksa"): ?>
+																						 disabled
+																						 style="background-color: #c0c6cf  !important; cursor: not-allowed;"
+											<?php endif; ?>
+
+											>
     			        </td>
 									<td></td>
 									<td></td>
 								</tr>
-  			        <tr>
-  			    	    <th>Tarikh Dokumen Lengkap</th>
-  			    	    <td><input type="date" class="form-control" name="tarikh_dokumen_lengkap" value="<?= $row->tarikh_dokumen_lengkap ?>"></td>
-  			    	    <td></td>
-									<td></td>
-  			       </tr>
-
 		        </table>
 			</div>
 			<br>
@@ -102,5 +126,56 @@
     		document.getElementById("others").style.display = "none";
     }
   }
+
+	function toggleDateField() {
+		var submodule = document.getElementById("submodule").value;
+		var label1 = document.getElementById("label1");
+		var label2 = document.getElementById("label2");
+
+		var dateField1 = document.getElementById("tarikh_KWAP");
+		var dateField2 = document.getElementById("tarikh_dokumen_lengkap");
+		var dateField3 = document.getElementById("surat_kelulusan");
+
+		console.log("Nilai submodule sekarang:", submodule);
+
+		// Fungsi pembantu untuk "lock" field
+		function lockField(field, isLocked) {
+				field.readOnly = isLocked; // Guna readOnly supaya data tetap boleh di-POST
+				field.style.backgroundColor = isLocked ? "#c0c6cf" : "";
+				field.style.cursor = isLocked ? "not-allowed" : "default";
+				if (isLocked) {
+					field.value = "";
+					field.required = false;
+				} else {
+					field.required = true;
+				}
+		}
+
+	// Logik Peletakan Jawatan
+	if (submodule === "Peletakan Jawatan") {
+		label2.innerHTML = "Tarikh Surat Pemakluman";
+		lockField(dateField1, true);
+		lockField(dateField2, true);
+	} else {
+		lockField(dateField1, false);
+		lockField(dateField2, false);
+	}
+
+	if (submodule === "Persaraan ASK" || submodule === "PDKA") {
+		label1.innerHTML = "Tarikh Terima Dokumen Lengkap";
+	} else {
+		label1.innerHTML = "Tarikh Dokumen Diterima";
+	}
+
+	// Logik Persaraan Paksa
+	if (submodule === "Persaraan Paksa") {
+		lockField(dateField3, true);
+	} else {
+		lockField(dateField3, false);
+	}
+}
+
+// Jalankan fungsi ini semasa halaman mula dimuatkan (jika data sudah ada)
+window.onload = toggleDateField;
 </script>
 <?php $this->view('includes/footer')?>

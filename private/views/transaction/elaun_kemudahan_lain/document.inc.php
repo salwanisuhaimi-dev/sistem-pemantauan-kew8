@@ -36,7 +36,21 @@
   	     <tr>
     	        <th rowspan="2">Dokumen</th>
     	        <td class="fw-semibold text-secondary">Tarikh Terima Dokumen</td>
-    	        <td class="fw-semibold text-secondary">Tarikh Kelulusan</td>
+    	        <td class="fw-semibold text-secondary">
+								<?php
+										// Tukar data dari database ke huruf kecil
+										$sub = strtolower($data['row']->submodule);
+
+										// Pastikan nilai di dalam array juga huruf kecil
+										if (in_array($sub, ["elaun tanggung kerja"])) {
+												echo "Tarikh Kelulusan HRMIS";
+										} else {
+												echo "Tarikh Kelulusan";
+										}
+								?>
+
+
+							</td>
 
   	     </tr>
   	     <tr>

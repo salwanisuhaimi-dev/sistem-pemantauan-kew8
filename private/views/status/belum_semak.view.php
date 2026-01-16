@@ -47,51 +47,9 @@
                     </div>
             </div>
         </div>
-        <div class="card-group justify-content-center">
-          <table class="table table-bordered">
-                <tr class="table-light">
-                    <th style="width: 8%">
-                      <input class="form-check-input" type="checkbox" id="checkAll">
-                      Tindakan
-                    </th>
-                    <th>Tarikh Disediakan</th>
-                    <th>Transaksi</th>
-                    <th>No Fail</th>
-                    <th>Nama</th>
-                    <th>Kad Pengenalan</th>
-                </tr>
-                <?php if($rows):?>
-                    <?php foreach ($rows as $row):?>
-                     <tr>
-                         <td class="text-start">
-                           <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->id ?>"
-                              data-tarikh_disediakan="<?= $row->tarikh_disediakan ?>"
-                              data-penyemak_id="<?= $row->penyemak_id === Auth::getUser_id()? 'true' : 'false';?>">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
-                                  <i class="fa fa-display"></i>
-                             </a>
-                         </td>
-                         <td>
-                             <?php $datetime = new DateTime($row->tarikh_disediakan);$formatDate = $datetime->format('d/m/y');?>
-                                 <?= $formatDate?>
-                         </td>
-                         <td><?=strtoupper($row->submodule)?></td>
-                         <td><?=$row->file_no?></td>
-                         <td><?=strtoupper($row->name)?>
-                         </td>
-                         <td><?=$row->mykad?></td>
-                     </tr>
-                    <?php endforeach;?>
-            </form>
-                <?php else:?>
-                    <tr>
-                        <td class="text-center" colspan="6">
-                            <i>Tiada transaksi</i>
-                        </td>
-                    </tr>
-                <?php endif;?>
-            </table>
-            <div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
+        <div class="card-body p-0">
+          <?php include(views_path('status/inc/table')); ?>
+            <div class="col-md-6 offset-md-3 my-2"><?php $pager->display() ?></div>
         </div>
     </div>
 </section>

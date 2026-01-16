@@ -314,7 +314,8 @@
     </div>
 </section>
 
-<?php if (Auth::pengesah()):?>
+<?php if (!Auth::sector_w() && !Auth::penyedia()):?>
+
 <section class="charts">
     <div class="row p-4 g-4">
         <div class="col-lg-6">
@@ -334,9 +335,11 @@
                                             <i class="fa-solid fa-user"></i>
                                         </div>
                                         <div>
+                                          <a href="status/stats_trans/<?= $row->u_id ?>/?year=<?= $selectedYear ?>">
                                             <h6 class="mb-0 text-uppercase fw-bold" style="font-size: 0.9rem;">
                                                 <?= $row->name?>
                                             </h6>
+                                          </a>
                                         </div>
                                     </div>
                                     <div class="text-end">
@@ -360,7 +363,9 @@
         <div class="col-lg-6"></div>
     </div>
 </section>
+<?php endif; ?>
 
+<?php if (Auth::pengesah()):?>
 <div class="mt-0 px-4">
     <section class="statistics">
       <h3 class="chart-header-title mb-4">

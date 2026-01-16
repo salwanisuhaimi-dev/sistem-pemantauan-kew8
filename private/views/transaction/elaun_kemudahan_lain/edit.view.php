@@ -34,13 +34,25 @@
 			    			<tr>
   			        		<th><span style="color:red">*&nbsp;&nbsp;</span>Elaun & Kemudahan Lain</th>
   			        		<td colspan="2">
-  			        			<textarea name="submodule" required class="form-control" placeholder="Nyatakan Elaun dan Kemudahan Lain" style="text-transform: uppercase; height: 100px"><?= $row->submodule?></textarea>
+  			        			<textarea name="submodule" id="elaun_input" required class="form-control" placeholder="Nyatakan Elaun dan Kemudahan Lain" style="text-transform: uppercase; height: 100px" onkeyup="toggleDateField()"><?= $row->submodule?></textarea>
   			        		</td>
   			        </tr>
   			        <tr>
     			        <th rowspan="2">Dokumen</th>
     			        <td>Tarikh Terima Dokumen</td>
-    			        <td>Tarikh Kelulusan</td>
+    			        <td id="label_tarikh_kelulusan">
+										<?php
+										    // Tukar data dari database ke huruf kecil
+										    $sub = strtolower($data['row']->submodule);
+
+										    // Pastikan nilai di dalam array juga huruf kecil
+										    if (in_array($sub, ["elaun tanggung kerja"])) {
+										        echo "Tarikh Kelulusan HRMIS";
+										    } else {
+										        echo "Tarikh Kelulusan";
+										    }
+										?>
+									</td>
   			        </tr>
   			        <tr>
     			        <td>
@@ -64,4 +76,21 @@
 	 <?php endif;?>
 
 </div>
+<script>
+function toggleDateField() {
+		// Ambil nilai daripada textarea elaun
+		var elaunValue = document.getElementById("elaun_input").value.toLowerCase();
+		var labelLulus = document.getElementById("label_tarikh_kelulusan");
+
+		// Logik: Jika perkataan 'elaun tanggung kerja' wujud dalam ayat yang ditaip
+		if (elaunValue.includes("tanggung kerja")) {
+				labelLulus.innerHTML = "Tarikh Kelulusan HRMIS"; // Contoh nama baru
+		} else {
+				labelLulus.innerHTML = "Tarikh Kelulusan"; // Nama asal
+		}
+
+		// ... sambungkan dengan logik submodule anda yang sedia ada di bawah ...
+}
+
+</script>
 <?php $this->view('includes/footer')?>

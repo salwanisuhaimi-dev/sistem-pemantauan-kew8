@@ -2,7 +2,7 @@
 	 <div class="card-header">
 		 <span>Pegawai</span>
 		 <?php if($data['row']->user_id == Auth::getUser_id()): ?>
-			 <a class="float-end" href="<?= ROOT?>/personnels/edit/<?= $data['row']->id?>/<?= $data['row']->p_id?>" style="">
+			 <a class="float-end" href="<?= ROOT?>/personnelrecords/edit/<?= $data['row']->id?>/<?= $data['row']->pr_id?>" style="">
 				 <i class="fa fa-edit"></i>
 			 </a>
 		 <?php endif; ?>

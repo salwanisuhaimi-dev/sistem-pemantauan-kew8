@@ -25,7 +25,7 @@
 
 <section class="charts p-4">
     <div class="chart-container rounded-2 col-lg-12">
-        <div class="row mx-2 mb-1">
+        <div class="row mx-2 mb-1 my-2">
             <div class="col col-lg-4">
                 <h3 class="fs-6 text-primary">Indeks</h3>
             </div>
@@ -45,42 +45,9 @@
               </form>
             </div>
         </div>
-        <div class="card-group justify-content-center">
-          <table class="table table-bordered">
-                <tr class="table-light">
-                    <th style="width: 5%">Tindakan
-                    </th>
-                    <th>Transaksi</th>
-                    <th>No Fail</th>
-                    <th>Nama</th>
-                    <th>Kad Pengenalan</th>
-                </tr>
-                <?php if($rows):?>
-                    <?php foreach ($rows as $row):?>
-                     <tr>
-                         <td class="text-start">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
-                                  <i class="fa fa-display"></i>
-                             </a>
-                         </td>
-
-                         <td><?=strtoupper($row->submodule)?></td>
-                         <td><?=$row->file_no?></td>
-                         <td><?=strtoupper($row->name)?>
-                         </td>
-                         <td><?=$row->mykad?></td>
-                     </tr>
-                    <?php endforeach;?>
-            </form>
-                <?php else:?>
-                    <tr>
-                        <td class="text-center" colspan="6">
-                            <i>Tiada transaksi</i>
-                        </td>
-                    </tr>
-                <?php endif;?>
-            </table>
-            <div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
+        <div class="card-body p-0">
+          <?php include(views_path('status/inc/table')); ?>
+            <div class="col-md-6 offset-md-3 my-3"><?php $pager->display() ?></div>
         </div>
     </div>
 </section>

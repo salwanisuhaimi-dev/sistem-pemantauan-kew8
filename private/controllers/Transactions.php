@@ -67,98 +67,90 @@ class Transactions extends Controller
     return [$resultA, $resultB];
   }
 
+  function generate_p_record_id($personnel, $p_id) {
+      // 1. Ambil 6 digit pertama daripada personnel_id (kekal seadanya)
+      $middle_code = substr($p_id, 0, 6);
+      $prefix = "PR-" . $middle_code . "-";
+
+      // 2. Cari p_record_id terakhir yang bermula dengan prefix ini
+      $query = "SELECT p_record_id FROM personnelrecords
+                WHERE p_record_id LIKE :prefix
+                ORDER BY p_record_id DESC LIMIT 1";
+
+      $lastRecord = $personnel->query($query, ['prefix' => $prefix . '%']);
+
+      if ($lastRecord) {
+          // Ambil 4 angka terakhir, tukar ke integer, dan tambah 1
+          $lastNumber = (int)substr($lastRecord[0]->p_record_id, -4);
+          $newNumber = $lastNumber + 1;
+      } else {
+          // Jika rekod pertama, bermula dengan 0001
+          $newNumber = 1;
+      }
+
+      // 3. Gabungkan: PR- + 6 aksara asal + 4 angka increment
+      return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+  }
+
   public function to_record($id, $tarikh_selesai_proses, $tarikh_bpk, $tarikh_hrmis, $hrmis)
   {
-     echo $id;
-     echo $tarikh_selesai_proses;
-     echo $tarikh_bpk;
-     echo $tarikh_hrmis;
-     echo $hrmis;
-
       $transaction = new Transaction();
+      $days = null;
+      $status = "Belum Rekod"; // Updated status
+      $endDate = null;
 
-      $start = new DateTime($tarikh_selesai_proses);
+      // Determine if we can calculate the KPI
+      if ($hrmis == 1) {
+          // Scenario 3: Only needs BPK
+          if ($tarikh_bpk !== "0000-00-00") {
+              $endDate = $tarikh_bpk;
+          }
+      } else {
+          // Scenario 1 & 2: Needs both BPK and HRMIS
+          if ($tarikh_bpk !== "0000-00-00" && $tarikh_hrmis !== "0000-00-00") {
+              $endDate = (strtotime($tarikh_bpk) > strtotime($tarikh_hrmis)) ? $tarikh_bpk : $tarikh_hrmis;
+          }
+      }
 
-      if($hrmis > 0)
-      {
-         $end = new DateTime($tarikh_bpk);
-         $end->modify('+1 day');
+      // Only perform the math if we have a valid end date and a start date
+      if ($endDate && $tarikh_selesai_proses && $tarikh_selesai_proses !== "0000-00-00") {
+          $start = new DateTime($tarikh_selesai_proses);
+          $end   = new DateTime($endDate);
+          $end->modify('+1 day');
 
-         $interval = $end->diff($start);
-         $days     = $interval->days;
-         $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
-         $holiday  = new Holiday();
-         $holidays = $holiday->findAll();
+          if ($start <= $end) {
+              $interval = $end->diff($start);
+              $workingDays = $interval->days;
+              $period = new DatePeriod($start, new DateInterval('P1D'), $end);
 
-         foreach($holidays as $value)
-         {
-             $dates[] = $value->date;
-         }
-
-         foreach($period as $dt)
-         {
-             $curr = $dt->format('D');
-
-             // substract if Saturday or Sunday
-             if ($curr == 'Sat' || $curr == 'Sun') {
-                   $days--;
-             }
-
-             // (optional) for the updated holiday
-             elseif (in_array($dt->format('Y-m-d'), $dates)) {
-                 $days--;
+              // Holiday Logic
+              $holiday = new Holiday();
+              $holidays = $holiday->findAll();
+              $holidayDates = [];
+              if ($holidays) {
+                  foreach ($holidays as $h) { $holidayDates[] = $h->date; }
               }
-         }
 
-         $_POST['tarikh_bpk'] = $tarikh_bpk;
-         $_POST['hrmis']      = $hrmis;
-         $_POST['kpi_4']      = $days;
-         $_POST['status']     = "Selesai";
+              foreach ($period as $dt) {
+                  $curr = $dt->format('D');
+                  if ($curr == 'Sat' || $curr == 'Sun' || in_array($dt->format('Y-m-d'), $holidayDates)) {
+                      $workingDays--;
+                  }
+              }
+              $days = max(0, $workingDays);
+              $status = "Selesai";
+          }
       }
 
-      else
-      {
-         if($tarikh_bpk !== "0000-00-00" && $tarikh_hrmis !== "0000-00-00")
-         {
-            $array = array($tarikh_bpk, $tarikh_hrmis);
-            $date  = max($array);
-            $end   = new DateTime($date);
+      $updateData = [
+          'tarikh_bpk'   => $tarikh_bpk,
+          'tarikh_hrmis' => $tarikh_hrmis,
+          'hrmis'        => $hrmis,
+          'kpi_4'        => $days,
+          'status'       => $status
+      ];
 
-            $end->modify('+1 day');
-
-            $interval = $end->diff($start);
-            $days     = $interval->days;
-            $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
-            $holiday  = new Holiday();
-            $holidays = $holiday->findAll();
-
-            foreach($holidays as $value)
-            {
-                $dates[] = $value->date;
-            }
-
-            foreach($period as $dt)
-            {
-                $curr = $dt->format('D');
-
-                // substract if Saturday or Sunday
-                if ($curr == 'Sat' || $curr == 'Sun') {
-                      $days--;
-                }
-
-                // (optional) for the updated holiday
-                elseif (in_array($dt->format('Y-m-d'), $dates)) {
-                    $days--;
-                 }
-            }
-
-            $_POST['kpi_4'] = $days;
-            $_POST['status'] = "Selesai";
-         }
-      }
-
-      $transaction->update($id, $_POST);
-
+      $transaction->update($id, $updateData);
   }
 
   function index($link = null)
@@ -629,16 +621,18 @@ class Transactions extends Controller
                 t.*,
                 p.id AS p_id,
                 p.name AS personnel_name,
-                p.file_no AS file_no,
+                pr.file_no AS file_no,
                 p.mykad AS mykad,
-                p.penempatan,
-                p.grade_desc AS grade_desc,
+                pr.penempatan,
+                pr.grade_desc AS grade_desc,
+                pr.id AS pr_id,
                 g.name AS grade_name,
                 d.name AS department_name
             FROM transactions t
+            LEFT JOIN personnelrecords pr ON pr.p_record_id = t.p_record_id
             LEFT JOIN personnels p ON p.personnel_id = t.personnel_id
-            LEFT JOIN grades g ON g.id = p.grade_id
-            LEFT JOIN departments d ON d.id = p.department_id
+            LEFT JOIN grades g ON g.id = pr.grade_id
+            LEFT JOIN departments d ON d.id = pr.department_id
             WHERE t.id = $id;
             ";
 		$result = $transaction->describe($query);
@@ -751,13 +745,27 @@ class Transactions extends Controller
 
     $personnel = new Personnel();
 
+    $findRow = null;
+
     if(isset($_GET['find'])) {
 
 			$find  = '%' . $_GET['find'] . '%';
-			$query = "select * from personnels where mykad like :find";
+
+      $query = "SELECT p.*, pr.* FROM personnels p
+              INNER JOIN personnelrecords pr ON p.personnel_id = pr.personnel_id
+              WHERE p.mykad LIKE :find
+              AND pr.p_record_id = (
+                  SELECT MAX(p_record_id)
+                  FROM personnelrecords
+                  WHERE personnel_id = p.personnel_id
+              )";
 			$arr['find'] = $find;
 
 			$data = $personnel->query($query,$arr);
+
+      if($data) {
+        $findRow = $data[0];
+      }
 
 		}
 
@@ -774,7 +782,18 @@ class Transactions extends Controller
 				    if (in_array("", $array)) {
 				 		       $errors['empty'] = "Sila isi semua maklumat.";
 			  	  } else {
-				 	        $_POST['file_no'] = "JPA(T)" . $_POST['file_no'];
+
+                  $personnelData['name'] = $_POST['name'];
+                  $personnelData['mykad'] = $_POST['mykad'];
+                  $personnelData['personnel_id'] = sha1($_POST['mykad']);
+
+
+                  $p_recordData['personnel_id'] = $personnelData['personnel_id'];
+
+                  $short_hash = substr($personnelData['personnel_id'], 0, 6);
+                  $p_record_id = "PR-" . $short_hash . "-0001";
+
+                  $p_recordData['file_no'] = "JPA(T)" . $_POST['file_no'];
 
                   if (!empty($_POST['grade_desc'])) {
                       // Combine values with space between
@@ -783,14 +802,24 @@ class Transactions extends Controller
                       $desc = ''; // Or set default if nothing is checked
                   }
 
-                  $_POST['grade_desc'] = $desc;
+                  $p_recordData['p_record_id']   = $p_record_id;
+                  $p_recordData['grade_desc']    = $desc;
+                  $p_recordData['department_id'] = $_POST['department_id'];
+                  $p_recordData['penempatan']    = $_POST['penempatan'];
+                  $p_recordData['grade_id']      = $_POST['grade_id'];
 
-					        $personnel->insert($_POST);
+					        $personnel->insert($personnelData);
 
-					        $row = $personnel->first('mykad', $_POST['mykad']);
+                  $p_record = new Personnelrecord();
+
+                  $p_record->insert($p_recordData);
+
+					        $p_row = $personnel->first('mykad', $_POST['mykad']);
+                  $pr_row = $p_record->first('personnel_id', $p_row->personnel_id);
 
 					        $transaction            = new Transaction();
-					        $data['personnel_id']   = $row->personnel_id;
+					        $data['personnel_id']   = $p_row->personnel_id;
+                  $data['p_record_id']    = $pr_row->p_record_id;
 					        $data['module_id']      = $module->id;
 					        $data['transaction_id'] = "TR" . rand();
 					        $data['status']         = 'Belum Sediakan';
@@ -808,27 +837,29 @@ class Transactions extends Controller
 
 		}
 
-		if(isset($_POST['next'])) {
+    if(isset($_POST['next'])) {
 
-			$transaction            = new Transaction();
-			$data['personnel_id']   = $_POST['personnel_id'];
-			$data['module_id']      = $module->id;
-			$data['transaction_id'] = "TR" . rand();
-			$data['status']         = 'Belum Sediakan';
+            $active_p_record_id = $findRow->p_record_id;
 
-			$transaction->insert($data);
+            // --- PROSES TRANSACTION (Sentiasa Dijalankan) ---
+            $transaction = new Transaction();
+            $t_data['personnel_id']   = $_POST['personnel_id'];
+            $t_data['p_record_id']    = $active_p_record_id; // Guna ID baru atau ID asal
+            $t_data['module_id']      = $module->id;
+            $t_data['transaction_id'] = "TR" . rand();
+            $t_data['status']         = 'Belum Sediakan';
 
-			$transaction  = $transaction->first('transaction_id', $data['transaction_id']);
+            $transaction->insert($t_data);
 
-			$id = $transaction->id;
+            // Ambil ID auto-increment untuk redirect
+            $transaction = $transaction->first('transaction_id', $t_data['transaction_id']);
 
-			$this->redirect('transactions/edit/' . $link . '/' . $id);
-		}
-
+            $this->redirect('transactions/edit/' . $link . '/' . $transaction->id);
+        }
 
  		$this->view('transaction/personnel', [
  			'module'=>$module,
- 			'rows'=>$data,
+ 			'findRow'=>$findRow,
  			'errors'=>$errors,
  			'grades'=>$grades,
  			'departments'=>$departments,
@@ -1307,52 +1338,49 @@ class Transactions extends Controller
   }
 
   public function record($id = null)
-	{   //HRMIS || BPK
-		  $transaction = new Transaction();
-      $query       = "
-                     SELECT
-                        t.*,
-                        m.link AS link
-                    FROM transactions t
-                    LEFT JOIN modules m
-                    ON t.module_id = m.id
-                    WHERE t.id = $id;
-                    ";
-      $result = $transaction->describe($query);
+  {
+      $transaction = new Transaction();
+      $query = "SELECT t.*, m.link AS link FROM transactions t
+                LEFT JOIN modules m ON t.module_id = m.id
+                WHERE t.id = :id";
+      $result = $transaction->query($query, ['id' => $id]);
 
-      $user_id        = $result[0]->user_id;
-      $transaction_id = $result[0]->transaction_id;
-      $hrmis          = $result[0]->hrmis;
-      $tarikh_hrmis   = $result[0]->tarikh_hrmis;
-      $tarikh_bpk     = $result[0]->tarikh_bpk;
-      $link           = $result[0]->link;
+      if (!$result) return;
 
-      $file     = new File();
-      $currFileData = $file->query("select * from files where transaction_id = :transaction_id order by tarikh_disediakan desc limit 1",['transaction_id'=>$transaction_id]);
-      $currFileData = isset($currFileData[0]) ? $currFileData[0] : [];
+      $row = $result[0];
+      $link = $row->link;
 
-      $kategori = $currFileData->kategori;
+      // Fetch related file data for KPI calculation
+      $file = new File();
+      $currFileData = $file->query("SELECT * FROM files WHERE transaction_id = :t_id ORDER BY tarikh_disediakan DESC LIMIT 1",
+                                  ['t_id' => $row->transaction_id]);
+      $currFileData = isset($currFileData[0]) ? $currFileData[0] : null;
 
-      if($kategori === "Tindakan Sektor W")
-      {
-          if (isset($currFileData->tarikh_selesai_proses) && $currFileData->tarikh_selesai_proses !== "0000-00-00")
-          {
-              $tarikh_selesai_proses = $currFileData->tarikh_selesai_proses;
+      $tarikh_selesai_proses = null;
+      if ($currFileData) {
+          if ($currFileData->kategori === "Tindakan Sektor W") {
+              $tarikh_selesai_proses = ($currFileData->tarikh_selesai_proses !== "0000-00-00") ? $currFileData->tarikh_selesai_proses : null;
+          } else {
+              $tarikh_selesai_proses = $currFileData->tarikh_disahkan;
           }
       }
-      else {
-         $tarikh_selesai_proses = $currFileData->tarikh_disahkan;
-      }
-
 
       if($_SERVER['REQUEST_METHOD'] === 'POST')
- 		  {
-          $this->to_record($id, $tarikh_selesai_proses, $tarikh_bpk, $tarikh_hrmis, $hrmis);
+      {
+          // Capture new values from form
+          $t_bpk   = !empty($_POST['tarikh_bpk']) ? $_POST['tarikh_bpk'] : "0000-00-00";
+          $t_hrmis = !empty($_POST['tarikh_hrmis']) ? $_POST['tarikh_hrmis'] : "0000-00-00";
+          $h_baru  = isset($_POST['hrmis']) ? 1 : 0;
+
+          // Force HRMIS date to empty if "Tidak Berkaitan" is ticked
+          if($h_baru == 1) {
+              $t_hrmis = "0000-00-00";
+          }
+
+          $this->to_record($id, $tarikh_selesai_proses, $t_bpk, $t_hrmis, $h_baru);
 
           header("Location:" . ROOT . "/transactions/display/{$id}/{$link}");
           exit;
- 		  }
-
-	}
-
+      }
+  }
 }

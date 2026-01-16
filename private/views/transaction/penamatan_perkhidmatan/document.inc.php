@@ -18,36 +18,80 @@
 			    <td colspan="3"><input readonly type="text" class="form-control" value="<?= ucwords($data['row']->submodule)?>">
 			    </td>
 			</tr>
+			<tr>
+					<th id="label1">
+						<?php
+						        $sub = $data['row']->submodule;
+						        if (in_array($sub, ["Persaraan Paksa", "Persaraan Terbitan", "Persaraan Pilihan"])) {
+						            echo "Tarikh Dokumen Diterima";
+						        } else {
+						            echo "Tarikh Dokumen Lengkap";
+						        }
+						    ?>				  </th>
+					<td>
+						<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>"
+						<?php if ($data['row']->submodule === "Peletakan Jawatan"): ?>
+										 disabled
+										 style="background-color: #c0c6cf  !important; cursor: not-allowed;"
+						<?php endif; ?>
+						>
+					</td>
+					<td></td>
+					<td></td>
+				</tr>
+
   			<tr>
     			<th rowspan="2">Dokumen</th>
     			<td class="fw-semibold text-secondary">Tarikh Persaraan</td>
     			<td class="fw-semibold text-secondary">Tarikh Surat ke KWAP</td>
-    			<td class="fw-semibold text-secondary">Tarikh Kelulusan Persaraan</td>
+    			<td class="fw-semibold text-secondary">
+												<?php
+												        $sub = $data['row']->submodule;
+												        if (in_array($sub, ["Peletakan Jawatan"])) {
+												            echo "Tarikh Surat Pemakluman";
+												        } else {
+												            echo "Tarikh Kelulusan Persaraan";
+												        }
+												    ?>
+
+					</td>
   			</tr>
   			<tr>
     			<td>
-				  	<input readonly class="form-control" type="text" value="<?= $data['row']->col_1!="0000-00-00"?get_date($data['row']->col_1):'';?>">
+				  		<input readonly class="form-control" type="text" value="<?= $data['row']->col_1!="0000-00-00"?get_date($data['row']->col_1):'';?>">
     			</td>
     			<td>
-					<input readonly class="form-control" type="text" value="<?= $data['row']->col_2!="0000-00-00"?get_date($data['row']->col_2):'';?>">
+							<input readonly class="form-control" type="text" value="<?= $data['row']->col_2!="0000-00-00"?get_date($data['row']->col_2):'';?>"
+							 <?php if ($data['row']->submodule === "Peletakan Jawatan"): ?>
+            						disabled
+            						style="background-color: #c0c6cf  !important; cursor: not-allowed;"
+				       <?php endif; ?>>
     			</td>
     			<td>
-					<input readonly class="form-control" type="text" value="<?= $data['row']->col_3!="0000-00-00"?get_date($data['row']->col_3):'';?>">
+							<input readonly class="form-control" type="text" value="<?= $data['row']->col_3!="0000-00-00"?get_date($data['row']->col_3):'';?>"
+							<?php if ($data['row']->submodule === "Persaraan Paksa"): ?>
+											 disabled
+											 style="background-color: #c0c6cf  !important; cursor: not-allowed;"
+							<?php endif; ?>
+
+							>
     			</td>
   			</tr>
 
-  			<tr>
-  			    <th>Tarikh Dokumen Lengkap</th>
-  			    <td>
-  			    	<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
-
-  			    </td>
-  			    <td></td>
-  			    <td></td>
-  		    </tr>
 					<tr>
     	        <th rowspan="2" class="">Tempoh (Hari)</th>
-    	        <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Surat ke KWAP</td>
+    	        <td class="fw-semibold text-secondary">
+								<?php
+												$sub = $data['row']->submodule;
+												if (in_array($sub, ["Persaraan Paksa", "Persaraan Terbitan", "Persaraan Pilihan"])) {
+														echo "Tarikh Dokumen Diterima";
+												} else {
+														echo "Tarikh Dokumen Lengkap";
+												}
+										?> 
+
+								ke Tarikh Surat ke KWAP
+							</td>
     	        <td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_1?>"></td>
 							<td></td>
 					 </tr>

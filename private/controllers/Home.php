@@ -193,12 +193,13 @@ class Home extends Controller
 					$countUserBSquery = "
 																SELECT
 
-                        							users.name,
+                        							users.name, users.id AS u_id,
                         							transactions.user_id,
                         							COUNT(transactions.id) as total_unfinished
                      						FROM transactions
                      						INNER JOIN users ON transactions.user_id = users.user_id
                      						WHERE transactions.status NOT IN ('Selesai')
+																AND transactions.user_id IN ($userIDs)
                      						AND YEAR(transactions.datetime) = {$year}
                      						GROUP BY transactions.user_id
 																ORDER BY total_unfinished DESC
@@ -218,6 +219,7 @@ class Home extends Controller
 					$data5 = array();
 					$data6 = array();
 					$appendix = array();
+					$countuserBSData = array();
 
 					$user    = new User();
 					$userIDs = $this->getUsersIDs($user);

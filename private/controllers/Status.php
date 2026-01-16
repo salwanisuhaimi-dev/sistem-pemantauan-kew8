@@ -42,7 +42,7 @@ class Status extends Controller
     {
         $query = "
                   SELECT
-                      t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+                      t.id AS t_id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id, t.status AS status,
                       t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
                       t.tarikh_hrmis AS tarikh_hrmis, t.tarikh_bpk AS tarikh_bpk,
                       f.tarikh_kuiri AS tarikh_kuiri,
@@ -83,6 +83,7 @@ class Status extends Controller
                    t.user_id AS user_id,
                    t.transaction_id AS transaction_id,
                    t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+                   t.status AS status,
                    p.name AS name,
                    p.mykad AS mykad,
                    p.file_no AS file_no,
@@ -124,6 +125,68 @@ class Status extends Controller
                       'data' => $data,
                       'total' => $total
                   ];
+
+    }
+
+    public function stats_trans($id = null)
+    {
+        if (!Auth::logged_in())
+        {
+            $this->redirect('/login');
+        }
+
+        $year = isset($_GET['year']) ? $_GET['year'] : date("Y");
+
+
+        $user    = new User();
+        $userData = $user->first('id', $id);
+
+        $userID = $userData->user_id;
+
+
+        $transaction = new Transaction();
+        $limit       = 10;
+        $pager       = new Pager($limit);
+        $offset      = $pager->offset;
+
+        $query = "
+                  SELECT
+                      t.id AS t_id, t.status, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+                      t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
+                      p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
+                      m.link
+                  FROM transactions t
+                  LEFT JOIN personnels p ON t.personnel_id = p.personnel_id
+                  LEFT JOIN modules m ON t.module_id = m.id
+                  LEFT JOIN files f on t.transaction_id = f.transaction_id
+                  WHERE t.user_id = '$userID'
+                  AND t.status NOT IN ('Selesai')
+                  AND YEAR(t.datetime) = {$year}
+                  ORDER BY t.id DESC
+                  LIMIT $limit OFFSET $offset
+        ";
+
+
+        $data  = $transaction->describe($query);
+
+        $rows = $data;
+
+        $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
+        $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
+        $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
+        $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+
+        $count_result = $transaction->describe($count_query);
+        $total = $count_result[0]->total ?? 0;
+
+        $pager->total_rows = $total;
+
+        $this->view('status/stats_trans', [
+            'rows'=>$rows,
+            'userData'=>$userData,
+            'pager'=>$pager
+        ]);
+
 
     }
 

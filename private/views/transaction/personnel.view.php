@@ -49,7 +49,7 @@
 			</div>
 			<div class="row">
 			<?php if (isset($_GET['find'])): ?>
-				  <?php if ($rows): ?>
+				  <?php if ($findRow): ?>
 						<table class="table table-striped mt-4 col-6 col-md-4">
 							<tr>
 								<th>Tindakan</th>
@@ -60,21 +60,18 @@
 								<th>Bahagian</th>
 								<th>Penempatan</th>
 							</tr>
-
-							<?php foreach ($rows as $row):?>
 							<form method="post">
-								<input type="text" hidden name="personnel_id" value="<?= $row->personnel_id?>">
+								<input type="text" hidden name="personnel_id" value="<?= $findRow->personnel_id?>">
 								<tr>
 									<td><input type="submit" class="btn btn-warning text-light" name="next" value="Pilih"></td>
-									<td><?=$row->file_no?></td>
-									<td><?=$row->mykad?></td>
-									<td><?=strtoupper($row->name)?></td>
-				          <td><?=strtoupper($row->grade->name)?></td>
-				          <td><?=ucwords($row->department->name)?></td>
-				          <td><?=$row->penempatan?></td>
+									<td><?=$findRow->file_no?></td>
+									<td><?=$findRow->mykad?></td>
+									<td><?=strtoupper($findRow->name)?></td>
+				          <td><?=strtoupper($findRow->grade->name)?></td>
+				          <td><?=ucwords($findRow->department->name)?></td>
+				          <td><?=$findRow->penempatan?></td>
 								</tr>
 							</form>
-							<?php endforeach;?>
 						</table>
 			  <?php else: ?>
 					<div class="alert alert-danger alert-dismissible fade show p-1 mt-4" role="alert">

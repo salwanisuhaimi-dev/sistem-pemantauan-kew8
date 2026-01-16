@@ -1,6 +1,9 @@
 <?php $this->view('includes/header')?>
 <?php $this->view('includes/nav')?>
 
+<link rel="stylesheet" type="text/css" href="<?=ASSETS?>/style.css">
+
+
 <title>Status - Belum Sediakan</title>
 <div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px;">
     <ul class="nav nav-underline">
@@ -50,51 +53,9 @@
                     </div>
             </div>
         </div>
-        <div class="card-group justify-content-center">
-          <table class="table table-bordered">
-                <tr class="table-light">
-                    <th style="width: 8%">
-                      <input class="form-check-input" type="checkbox" id="checkAll">
-                      Tindakan
-                    </th>
-                    <th>Tarikh</th>
-                    <th>Transaksi</th>
-                    <th>No Fail</th>
-                    <th>Nama</th>
-                    <th>Kad Pengenalan</th>
-                </tr>
-                <?php if($rows):?>
-                    <?php foreach ($rows as $row):?>
-                     <tr>
-                         <td class="text-start">
-                           <input type="checkbox" class="rowCheckbox" name="checkbox[]" value="<?= $row->transaction_id ?>"
-                               <?php if ($row->tarikh_dokumen_lengkap == '0000-00-00' || $row->user_id !== Auth::getUser_id()) echo 'disabled'; ?>>
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
-                                <i class="fa fa-display"></i>
-                             </a>
-                         </td>
-                         <td>
-                             <?php $datetime = new DateTime($row->datetime);$formatDate = $datetime->format('d/m/y');?>
-                                 <?= $formatDate?>
-
-                         </td>
-                         <td><?=strtoupper($row->submodule)?></td>
-                         <td><?=$row->file_no?></td>
-                         <td><?=strtoupper($row->name)?>
-                         </td>
-                         <td><?=$row->mykad?></td>
-                     </tr>
-                    <?php endforeach;?>
-            </form>
-                <?php else:?>
-                    <tr>
-                        <td class="text-center" colspan="6">
-                            <i>Tiada transaksi</i>
-                        </td>
-                    </tr>
-                <?php endif;?>
-            </table>
-            <div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
+        <div class="card-body p-0">
+          <?php include(views_path('status/inc/table')); ?>
+            <div class="col-md-6 offset-md-3 my-3"><?php $pager->display() ?></div>
         </div>
     </div>
 </section>

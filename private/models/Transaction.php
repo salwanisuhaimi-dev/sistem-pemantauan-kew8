@@ -9,6 +9,7 @@ class Transaction extends Model
 		'id',
     'transaction_id',
 		'personnel_id',
+		'p_record_id',
 		'col_1',
 		'col_2',
 		'col_3',
