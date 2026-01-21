@@ -462,6 +462,8 @@ class Status extends Controller
             $this->redirect('/login');
         }
 
+        $year = isset($_GET['year']) ? $_GET['year'] : date("Y");
+
         $user    = new User();
         $userIDs = $this->getUsersIDs($user);
 
@@ -496,7 +498,7 @@ class Status extends Controller
 
         $query = "
                   SELECT
-                        t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id,
+                        t.id AS id, t.submodule AS submodule, t.datetime AS datetime, t.user_id AS user_id, t.status AS status,
                         t.transaction_id AS transaction_id, t.tarikh_dokumen_lengkap AS tarikh_dokumen_lengkap,
                         p.name AS name, p.mykad AS mykad, p.file_no AS file_no,
                         m.link

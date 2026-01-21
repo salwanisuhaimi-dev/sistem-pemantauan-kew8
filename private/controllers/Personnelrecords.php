@@ -45,7 +45,7 @@ class Personnelrecords extends Controller
 
 			 if ($lastRecord) {
 					 // Ambil 4 angka terakhir, tukar ke integer, dan tambah 1
-					 $lastNumber = (int)substr($lastRecord[0]->p_record_id, -4);
+					 $lastNumber = (int)substr($lastRecord[0]->p_record_id, -3);
 					 $newNumber = $lastNumber + 1;
 			 } else {
 					 // Jika rekod pertama, bermula dengan 0001
@@ -53,7 +53,7 @@ class Personnelrecords extends Controller
 			 }
 
 			 // 3. Gabungkan: PR- + 6 aksara asal + 4 angka increment
-			 return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+			 return $prefix . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
 	 }
 
 		public function edit($transaction_id = null, $p_record_id = null)
