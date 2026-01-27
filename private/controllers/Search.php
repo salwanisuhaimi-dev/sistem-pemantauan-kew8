@@ -7,42 +7,47 @@ class Search extends Controller
 {
 	public function index()
 	{
-		$find = trim(filter_input(INPUT_POST, 'find', FILTER_SANITIZE_STRING));
+			if(!Auth::logged_in())
+			{
+					$this->redirect('/login');
+			}
 
-		if (!$find)
-		{
-        $this->view('search', ['error' => 'Sila masukkan nombor MyKad atau nama untuk carian.']);
-				return;
-		}
+			$find = trim(filter_input(INPUT_POST, 'find', FILTER_SANITIZE_STRING));
 
-		$personnel = new Personnel();
+			if (!$find)
+			{
+        	$this->view('search', ['error' => 'Sila masukkan nombor MyKad atau nama untuk carian.']);
+					return;
+			}
 
-		if (preg_match('/^\d{12}$/', $find)) {
-        // Search by MyKad (exact match)
-        $personnelData = $personnel->first('mykad', $find);
-        if (!$personnelData) {
-            $this->view('search', ['error' => 'Kad Pengenalan tidak wujud.']);
-            return;
-        }
-    } else {
-        // Search by name (partial match)
-				$personnelData = $personnel->like('name', $find);
+			$personnel = new Personnel();
 
-        if (!$personnelData) {
-            $this->view('search', ['error' => 'Tiada pegawai dengan nama tersebut.']);
-            return;
-        }
-     }
+			if (preg_match('/^\d{12}$/', $find)) {
+        	// Search by MyKad (exact match)
+        	$personnelData = $personnel->first('mykad', $find);
+        	if (!$personnelData) {
+            	$this->view('search', ['error' => 'Kad Pengenalan tidak wujud.']);
+            	return;
+        	}
+    	} else {
+        	// Search by name (partial match)
+					$personnelData = $personnel->like('name', $find);
 
-		$personnel_id = $personnelData->personnel_id;
+        	if (!$personnelData) {
+            	$this->view('search', ['error' => 'Tiada pegawai dengan nama tersebut.']);
+            	return;
+        	}
+     	}
 
-		$transaction = new Transaction();
-		$limit  = 10;
-		$pager  = new Pager($limit);
-		$offset = $pager->offset;
+			$personnel_id = $personnelData->personnel_id;
 
-		$query = "
-						 SELECT
+			$transaction = new Transaction();
+			$limit  = 10;
+			$pager  = new Pager($limit);
+			$offset = $pager->offset;
+
+			$query = "
+						 		SELECT
 						 				t.id AS id,
 						 				t.submodule,
 						 				t.datetime,
@@ -50,25 +55,25 @@ class Search extends Controller
 						 				m.name AS module_name,
 						 				m.link AS link,
 						 				u.name AS user_name
-						 FROM transactions t
-						 LEFT JOIN users u
-						 		ON t.user_id = u.user_id
-						 LEFT JOIN modules m
-						 		ON t.module_id = m.id
-						 WHERE personnel_id in ('$personnel_id')
-						 ORDER BY t.id DESC
-						 LIMIT $limit OFFSET $offset
-						 ";
+						 	  FROM transactions t
+						 		LEFT JOIN users u
+						 			ON t.user_id = u.user_id
+						 		LEFT JOIN modules m
+						 			ON t.module_id = m.id
+						 		WHERE personnel_id in ('$personnel_id')
+						 		ORDER BY t.id DESC
+						 		LIMIT $limit OFFSET $offset
+						 		";
 
-		$transactionData = $transaction->describe($query);
+			$transactionData = $transaction->describe($query);
 
-		$data['personnel'] = $personnelData;
-		$data['transaction'] = $transactionData;
+			$data['personnel'] = $personnelData;
+			$data['transaction'] = $transactionData;
 
-		$this->view('search', [
-				'data'=>$data,
-				'pager'=>$pager
-		]);
+			$this->view('search', [
+					'data'=>$data,
+					'pager'=>$pager
+			]);
 
-	}
+	 }
 }

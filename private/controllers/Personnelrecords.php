@@ -44,7 +44,7 @@ class Personnelrecords extends Controller
 			 $lastRecord = $personnel->describe($query, ['prefix' => $prefix . '%']);
 
 			 if ($lastRecord) {
-					 // Ambil 4 angka terakhir, tukar ke integer, dan tambah 1
+					 // Ambil 3 angka terakhir, tukar ke integer, dan tambah 1
 					 $lastNumber = (int)substr($lastRecord[0]->p_record_id, -3);
 					 $newNumber = $lastNumber + 1;
 			 } else {
@@ -52,7 +52,7 @@ class Personnelrecords extends Controller
 					 $newNumber = 1;
 			 }
 
-			 // 3. Gabungkan: PR- + 6 aksara asal + 4 angka increment
+			 // 3. Gabungkan: PR- + 6 aksara asal + 3 angka increment
 			 return $prefix . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
 	 }
 

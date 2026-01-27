@@ -80,16 +80,16 @@ class Transactions extends Controller
       $lastRecord = $personnel->query($query, ['prefix' => $prefix . '%']);
 
       if ($lastRecord) {
-          // Ambil 4 angka terakhir, tukar ke integer, dan tambah 1
-          $lastNumber = (int)substr($lastRecord[0]->p_record_id, -4);
+          // Ambil 3 angka terakhir, tukar ke integer, dan tambah 1
+          $lastNumber = (int)substr($lastRecord[0]->p_record_id, -3);
           $newNumber = $lastNumber + 1;
       } else {
           // Jika rekod pertama, bermula dengan 0001
           $newNumber = 1;
       }
 
-      // 3. Gabungkan: PR- + 6 aksara asal + 4 angka increment
-      return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+      // 3. Gabungkan: PR- + 6 aksara asal + 3 angka increment
+      return $prefix . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
   }
 
   public function to_record($id, $tarikh_selesai_proses, $tarikh_bpk, $tarikh_hrmis, $hrmis)
@@ -791,7 +791,7 @@ class Transactions extends Controller
                   $p_recordData['personnel_id'] = $personnelData['personnel_id'];
 
                   $short_hash = substr($personnelData['personnel_id'], 0, 6);
-                  $p_record_id = "PR-" . $short_hash . "-0001";
+                  $p_record_id = "PR-" . $short_hash . "-001";
 
                   $p_recordData['file_no'] = "JPA(T)" . $_POST['file_no'];
 
