@@ -67,12 +67,13 @@ class Transactions extends Controller
     return [$resultA, $resultB];
   }
 
-  function generate_p_record_id($personnel, $p_id) {
-      // 1. Ambil 6 digit pertama daripada personnel_id (kekal seadanya)
+  function generate_p_record_id($personnel, $p_id)
+  {
+      // 6 digit pertama daripada personnel_id
       $middle_code = substr($p_id, 0, 6);
       $prefix = "PR-" . $middle_code . "-";
 
-      // 2. Cari p_record_id terakhir yang bermula dengan prefix ini
+      // Cari p_record_id terakhir
       $query = "SELECT p_record_id FROM personnelrecords
                 WHERE p_record_id LIKE :prefix
                 ORDER BY p_record_id DESC LIMIT 1";
@@ -80,15 +81,15 @@ class Transactions extends Controller
       $lastRecord = $personnel->query($query, ['prefix' => $prefix . '%']);
 
       if ($lastRecord) {
-          // Ambil 3 angka terakhir, tukar ke integer, dan tambah 1
+          // Ambil 3 nombor terakhir, tukar ke integer, dan tambah 1
           $lastNumber = (int)substr($lastRecord[0]->p_record_id, -3);
           $newNumber = $lastNumber + 1;
       } else {
-          // Jika rekod pertama, bermula dengan 0001
+          // Jika rekod pertama, bermula dengan 001
           $newNumber = 1;
       }
 
-      // 3. Gabungkan: PR- + 6 aksara asal + 3 angka increment
+      //PR- + 6 p_id + 3 nombor increment
       return $prefix . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
   }
 
@@ -96,50 +97,48 @@ class Transactions extends Controller
   {
       $transaction = new Transaction();
       $days = null;
-      $status = "Belum Rekod"; // Updated status
+      $status = "Belum Rekod";
       $endDate = null;
 
-      // Determine if we can calculate the KPI
       if ($hrmis == 1) {
-          // Scenario 3: Only needs BPK
+          // Hanya perlu isi BPK
           if ($tarikh_bpk !== "0000-00-00") {
               $endDate = $tarikh_bpk;
           }
       } else {
-          // Scenario 1 & 2: Needs both BPK and HRMIS
+          // Isi BPK dan Tarikh HRMIS
           if ($tarikh_bpk !== "0000-00-00" && $tarikh_hrmis !== "0000-00-00") {
               $endDate = (strtotime($tarikh_bpk) > strtotime($tarikh_hrmis)) ? $tarikh_bpk : $tarikh_hrmis;
           }
       }
 
-      // Only perform the math if we have a valid end date and a start date
       if ($endDate && $tarikh_selesai_proses && $tarikh_selesai_proses !== "0000-00-00") {
-          $start = new DateTime($tarikh_selesai_proses);
-          $end   = new DateTime($endDate);
+          $date1 = new DateTime($tarikh_selesai_proses);
+          $date2 = new DateTime($endDate);
+
+          $start = ($date1 <= $date2) ? $date1 : $date2;
+          $end   = ($date1 <= $date2) ? $date2 : $date1;
+
           $end->modify('+1 day');
 
-          if ($start <= $end) {
-              $interval = $end->diff($start);
-              $workingDays = $interval->days;
-              $period = new DatePeriod($start, new DateInterval('P1D'), $end);
+          $period = new DatePeriod($start, new DateInterval('P1D'), $end);
 
-              // Holiday Logic
-              $holiday = new Holiday();
-              $holidays = $holiday->findAll();
-              $holidayDates = [];
-              if ($holidays) {
-                  foreach ($holidays as $h) { $holidayDates[] = $h->date; }
-              }
-
-              foreach ($period as $dt) {
-                  $curr = $dt->format('D');
-                  if ($curr == 'Sat' || $curr == 'Sun' || in_array($dt->format('Y-m-d'), $holidayDates)) {
-                      $workingDays--;
-                  }
-              }
-              $days = max(0, $workingDays);
-              $status = "Selesai";
+          $holidayDates = [];
+          $holidays = (new Holiday())->findAll();
+          if ($holidays) {
+              foreach ($holidays as $h) { $holidayDates[] = $h->date; }
           }
+
+          $workingDays = 0;
+          foreach ($period as $dt) {
+              $curr = $dt->format('D');
+              if ($curr != 'Sat' && $curr != 'Sun' && !in_array($dt->format('Y-m-d'), $holidayDates)) {
+                  $workingDays++;
+              }
+          }
+
+          $days = $workingDays;
+          $status = "Selesai";
       }
 
       $updateData = [
@@ -317,21 +316,10 @@ class Transactions extends Controller
 
 	public function laporan($id = null, $penempatan = null)
 	{
-
-      if(!Auth::logged_in())
+      if (!Auth::logged_in() || Auth::sector_w())
       {
           $this->redirect('/login');
       }
-
-		  if(Auth::sector_w())
-		  {
-			     $this->redirect('login');
-		  }
-
-      if(!Auth::logged_in())
-		  {
-			    $this->redirect('login');
-		  }
 
       $currentURL = $_SERVER['REQUEST_URI'];
 
@@ -358,20 +346,13 @@ class Transactions extends Controller
 
       if ($penempatan === null || $penempatan === "")
       {
-          // No penempatan provided in URL
           $penempatanFilter = "";
           $pQuery = "";
           $pCountFilter = "";
       } else {
-          // Penempatan provided, so filter by it
-          $penempatanFilter = "
-                                AND p.penempatan = '$penempatan'";
-
-          $pCountFilter     = "
-                                AND personnels.penempatan = '$penempatan'";
-
-          $pQuery           = "
-                                LEFT JOIN personnels ON transactions.personnel_id = personnels.personnel_id";
+          $penempatanFilter = "AND p.penempatan = '$penempatan'";
+          $pCountFilter     = "AND personnels.penempatan = '$penempatan'";
+          $pQuery           = "LEFT JOIN personnels ON transactions.personnel_id = personnels.personnel_id";
 
       }
 
@@ -382,7 +363,6 @@ class Transactions extends Controller
       else {
           $pageFilter = "DESC LIMIT $limit OFFSET $offset";
       }
-
 
       if(isset($_GET['date_start']) && isset($_GET['date_end']))
       {
@@ -841,7 +821,6 @@ class Transactions extends Controller
 
             $active_p_record_id = $findRow->p_record_id;
 
-            // --- PROSES TRANSACTION (Sentiasa Dijalankan) ---
             $transaction = new Transaction();
             $t_data['personnel_id']   = $_POST['personnel_id'];
             $t_data['p_record_id']    = $active_p_record_id; // Guna ID baru atau ID asal
@@ -887,10 +866,12 @@ class Transactions extends Controller
     $transaction = new Transaction();
     $query = "
               SELECT t.*,
-              p.penempatan, p.name AS personnel_name
+              pr.penempatan, p.name AS personnel_name
               FROM transactions t
               LEFT JOIN personnels p
               ON t.personnel_id = p.personnel_id
+              LEFT JOIN personnelrecords pr
+              ON t.p_record_id = pr.p_record_id
               WHERE t.id = $id
               ";
     $data = $transaction->query($query);

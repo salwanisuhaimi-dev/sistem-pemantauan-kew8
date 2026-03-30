@@ -3,136 +3,164 @@
 $color = Auth::getColor();
 $current_path = $_SERVER['REQUEST_URI'];
 
- ?>
+$admin_models = ['Transaksi', 'Personel', 'Mel'];
+$settings_models = ['Bahagian', 'Gred', 'Cuti', 'Jawatan', 'Peranan', 'Sektor', 'Unit', 'Modul', 'Submodul'];
 
-<script src="https://unpkg.com/@popperjs/core@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+?>
 
 <style>
-
-    .header, .l-navbar {
-      background-color: <?= $color ?>;
+    :root {
+        --sidebar-width: 260px;
+        --top-nav-height: 60px; /* Adjust ikut ketinggian top nav anda */
     }
 
-    /* The "Invisible" Scrollbar Fix */
-    .sidenav {
-        height: calc(100% - 60px); /* Leave room for header */
-        overflow-y: auto;
-        padding-top: 1rem;
-        scrollbar-width: none; /* Firefox */
-        -ms-overflow-style: none; /* IE/Edge */
+    /* Sidebar Base */
+    .l-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-width);
+        height: 100vh;
+        background-color: <?= $color ?>;
+        transition: .5s;
+        z-index: 1000; /* Sidebar kena paling atas */
     }
 
-    .sidenav::-webkit-scrollbar {
-        width: 5px; /* Very thin */
-    }
-
-    .sidenav::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.2); /* Subtle pill shape */
-        border-radius: 10px;
-    }
-
-    .sidenav:hover::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.4);
-    }
-
-    /* Navigation Links */
-    .nav_link {
-        display: grid;
-        grid-template-columns: 20px 1fr;
+    /* Pastikan Top Nav tak kena tutup */
+    .header {
+        position: fixed;
+        top: 0;
+        left: var(--sidebar-width); /* Mula selepas sidebar */
+        width: calc(100% - var(--sidebar-width));
+        height: var(--top-nav-height);
+        background-color: <?= $color ?>; /* Atau warna top nav anda */
+        z-index: 900;
+        transition: .5s;
+        display: flex;
         align-items: center;
-        column-gap: 1.2rem;
-        padding: .8rem 1.5rem;
+        padding: 0 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Content Area (Body) */
+    #body-pd {
+        padding: calc(var(--top-nav-height) + 2rem) 2rem 2rem calc(var(--sidebar-width) + 2rem);
+        transition: .5s;
+    }
+
+    /* Sidebar List & Links */
+    .sidenav {
+        height: 100%;
+        overflow-y: auto;
+        padding: 1rem 0;
+        scrollbar-width: none;
+    }
+    .sidenav::-webkit-scrollbar { width: 0; }
+
+    .nav_link {
+        display: flex;
+        align-items: center;
+        padding: 12px 25px;
         color: rgba(255, 255, 255, 0.7);
         text-decoration: none;
-        transition: all .3s ease;
-        margin: 0.2rem 1rem;
-        border-radius: 8px;
+        transition: .3s;
     }
 
     .nav_link:hover {
-        background-color: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.1);
         color: #fff;
     }
 
     .nav_link.active {
-        background-color: #fff;
-        color: <?= $color ?> !important; /* Text color matches theme background */
+        background: #fff;
+        color: <?= $color ?> !important;
         font-weight: 600;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        margin-left: 10px;
     }
 
-    /* Subtitle labels for grouping */
     .nav_section_title {
-        padding: 1.5rem 1.5rem .5rem;
-        font-size: 0.7rem;
+        padding: 1.5rem 1.5rem 0.5rem;
+        font-size: 0.65rem;
         text-transform: uppercase;
         letter-spacing: 1.5px;
         color: rgba(255, 255, 255, 0.4);
         font-weight: 700;
     }
 
-    /* Menetapkan had ketinggian dan membolehkan skrol */
-.dropdown-menu-scrollable {
-    max-height: 300px; /* Anda boleh ubah ketinggian ini ikut kesesuaian */
-    overflow-y: auto;  /* Skrol akan muncul secara automatik jika perlu */
-    overflow-x: hidden; /* Elakkan skrol mendatar */
-}
+    /* Dropdown Settings */
+    .settings-collapse {
+        background: rgba(0, 0, 0, 0.1);
+    }
+    .settings-collapse .nav_link {
+        padding-left: 60px;
+        font-size: 0.9rem;
+    }
 
-/* Custom scrollbar supaya nampak lebih cantik (Optional) */
-.dropdown-menu-scrollable::-webkit-scrollbar {
-    width: 6px;
-}
-.dropdown-menu-scrollable::-webkit-scrollbar-thumb {
-    background-color: #444;
-    border-radius: 10px;
-}
+    /* Responsive Logic */
+    @media screen and (max-width: 768px) {
+        .l-navbar { left: -100%; }
+        .header { left: 0; width: 100%; }
+        #body-pd { padding-left: 2rem; }
+        .show-sidebar { left: 0; }
+        .body-pd { padding-left: var(--sidebar-width) !important; }
+    }
 </style>
+
+<script src="https://unpkg.com/@popperjs/core@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <body id="body-pd" class="body-pd">
 <?php $this->view('includes/top_nav')?>
-<?php
-$models = ['Department', 'File', 'Grade', 'Holiday', 'Mail', 'Module',
-           'Personnel', 'Position', 'Role', 'Sector', 'Submodule',
-           'Transaction', 'Unit', 'User'];
-
-?>
 
 <div class="l-navbar show-sidebar" id="nav-bar">
-    <nav class="sidenav" id="sidenav">
-        <div>
-             <div class="header_toggle" style="left: 23px">
-                  <i class='bx bx-x' id="header-toggle"></i>
-             </div>
-             <div class="nav_list">
-                  <?php if (!Auth::is_superadmin()): ?>
-                        <a href="<?= ROOT?>/home" class="nav_link">
-                            <i class='bx bx-toggle-right nav_icon'></i>
-                            <span class="nav_name mx-4 text-white">Tukar ke Dashboard </span>
+    <nav class="sidenav">
+        <div class="nav_list">
+
+            <a href="<?= ROOT ?>/admin/home" class="nav_link <?= str_contains($current_path, '/home') ? 'active' : '' ?>">
+                <i class='bx bx-home-circle nav_icon'></i>
+                <span class="nav_name">Halaman Utama</span>
+            </a>
+
+            <div class="nav_section_title">Pengurusan Utama</div>
+            <?php foreach ($admin_models as $model):
+                $table = strtolower($model);
+                $active = str_contains($current_path, '/' . $table);
+            ?>
+                <a href="<?= ROOT?>/admin/<?= $table ?>" class="nav_link <?= $active ? 'active' : '' ?>">
+                    <i class='bx bx-folder nav_icon'></i>
+                    <span class="nav_name"><?= $model ?></span>
+                </a>
+            <?php endforeach; ?>
+
+            <div class="nav_section_title">Sistem</div>
+
+            <?php
+                // Check jika mana-mana sub-menu setting sedang aktif
+                $is_settings_active = false;
+                foreach($settings_models as $m) {
+                    if(str_contains($current_path, '/' . strtolower($m))) $is_settings_active = true;
+                }
+            ?>
+
+            <a class="nav_link" data-bs-toggle="collapse" href="#settingsDrop" role="button" aria-expanded="<?= $is_settings_active ? 'true' : 'false' ?>">
+                <i class='bx bx-cog nav_icon'></i>
+                <span class="nav_name">Tetapan Metadata</span>
+                <i class='bx bx-chevron-right chevron'></i>
+            </a>
+
+            <div class="collapse <?= $is_settings_active ? 'show' : '' ?>" id="settingsDrop">
+                <div class="settings-collapse">
+                    <?php foreach ($settings_models as $model):
+                        $table = strtolower($model);
+                    ?>
+                        <a href="<?= ROOT?>/admin/<?= $table ?>" class="nav_link <?= str_contains($current_path, '/' . $table) ? 'active' : '' ?>">
+                            <span><?= $model ?></span>
                         </a>
-                 <?php endif; ?>
-
-                <a href="<?= ROOT ?>/admin/home" class="nav_link <?= str_contains($current_path, '/home') ? 'active' : '' ?>">
-                     <i class='bx bx-home nav_icon'></i>
-                     <span class="nav_name mx-4">Halaman Utama</span>
-                </a>
-
-                <a class="nav-link dropdown-toggle text-white mx-2 <?= str_contains($current_path, '/home') ? '' : 'active' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class='bx bx-grid-alt nav_icon'></i>
-                    <span class="nav_name text-white" style="margin-left: 40px">Modul</span>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-dark mx-5 dropdown-menu-scrollable">
-                      <?php foreach ($models as $modelName):
-                                require_once PRIVATE_PATH . 'models/' . $modelName . '.php';
-                                $model = new $modelName();
-                                $label = property_exists($model, 'displayName') ? $model->displayName : $modelName;
-                                $table = strtolower($modelName);
-                      ?>
-                          <li><a class="dropdown-item m-2 <?= str_contains($current_path, '/' . urlencode($table)) ? 'active' : '' ?>" href="<?= ROOT?>/admin/<?= urlencode($table)?>"><?= htmlspecialchars($label) ?></a></li>
-                      <?php endforeach; ?>
-                </ul>
+                    <?php endforeach; ?>
+                </div>
             </div>
-      </div>
+
+        </div>
     </nav>
 </div>
 <script type="text/javascript">

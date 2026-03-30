@@ -3,29 +3,82 @@
 <title>Super Admin Dashboard</title>
 <link rel="stylesheet" type="text/css" href="<?=ASSETS?>/home.css">
 <style>
-    a {
-        text-decoration: none;
-        color: #000000;
-    }
 
-    .card {
-        position: relative;
+.rounded-4 { border-radius: 1.25rem !important; }
+.shadow-sm { box-shadow: 0 .125rem .25rem rgba(0,0,0,.040) !important; }
+.content {
+    border: 1px solid rgba(0,0,0,0.05) !important; /* Border nipis supaya tak nampak kosong sangat */
+}
+    /* Improved Chart Card Container */
+    .chart-container {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
         display: flex;
         flex-direction: column;
-        min-width: 0;
-        word-wrap: break-word;
-        background-color: #f3eded;
-        background-clip: border-box;
-        border: 0;
-        height: 180px;
-        padding-top: 50px;
-        margin: 20px;
+        height: 100%;
+        transition: box-shadow 0.3s ease;
     }
 
-    h5 {
-        color: #5896d3;
+    .chart-container:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06) !important;
     }
 
+    /* Professional Chart Titles */
+    .chart-header-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #344767;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #f0f2f5;
+        padding-bottom: 12px;
+    }
+
+    /* Centering the Pie Chart */
+    .pie-chart__pie {
+        margin: 0 auto !important;
+        float: none !important; /* Prevents unwanted shifts */
+    }
+
+    /* Organized Legend Grid */
+    .pie-chart__legend {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pie-chart__legend li {
+        border-left: 1.25em solid black;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+    }
+
+    .pie-chart__legend li em a {
+        font-style: normal;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #495057;
+        text-decoration: none;
+    }
+
+    .pie-chart__legend li span {
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #dee2e6;
+        padding: 2px 8px;
+        border-radius: 12px;
+        color: #212529;
+    }
+
+    /* Hide the original H2 inside the wrapper as it's often too bulky */
+    .pie-chart--wrapper h2 {
+        display: none;
+    }
 </style>
 
 <section style="margin-top: 80px; height: 100%">

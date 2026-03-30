@@ -96,10 +96,11 @@ class Personnelrecords extends Controller
 
 				$data['p_record'] = $p_recordData[0];
 
-				$personnel_id = $data['p_record']->personnel_id;
+				$personnel_id = $data['p_record']->p_id;
 
         if (count($_POST) > 0)
         {
+
 						$submitted_data = [
 																'name'          => $_POST['name'],
 																'mykad'         => $_POST['mykad'],
@@ -121,7 +122,6 @@ class Personnelrecords extends Controller
 																'personnel_id'  => $data['p_record']->personnel_id
 														 ];
 
-
 						if ($submitted_data !== $existing_data)
 						{
 								$p_recordData = [
@@ -142,14 +142,18 @@ class Personnelrecords extends Controller
 									// Generate ID baru (PR-xxxxxx-000x)
 
 									$p_record->insert($p_recordData);
+
 									$personnel->update($personnel_id, $p_Data);
 									$transaction->update($transaction_id, ['p_record_id' => $p_recordData['p_record_id']]);
+
+									var_dump("yes uh");
+
 
 									$data['status'] = 'saved';
 
 						} else {
-
 									$data['status'] = 'no_change';
+									var_dump("No uh");
 						}
 				}
 
