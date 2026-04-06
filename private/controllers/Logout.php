@@ -1,7 +1,7 @@
 <?php
 
 /**
- * logout controller
+ * logout controller // no updates
  */
 class Logout extends Controller
 {

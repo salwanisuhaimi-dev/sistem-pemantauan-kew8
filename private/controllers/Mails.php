@@ -11,13 +11,8 @@ class Mails extends Controller
 
 		private function formatDate($datetime)
 		{
-				// Convert the datetime to a timestamp
-				$timestamp = strtotime($datetime);
-
-				// Get the current timestamp
+				$timestamp        = strtotime($datetime);
 				$currentTimestamp = time();
-
-				// Calculate the difference between the current time and the mail timestamp
 				$diff = $currentTimestamp - $timestamp;
 
 				// Check if the difference is within the same day (less than 24 hours)
@@ -77,32 +72,31 @@ class Mails extends Controller
 				}
 
 				$query = "
-				SELECT
-				    users.name AS user_name,
-						mails.id AS mail_id,
-						mails.post,
-						mails.datetime,
-						mails.is_read,
-						modules.name as module_name,
-						personnels.file_no as file_no,
-						personnels.name as personnel_name,
-						transactions.status as status
-				FROM mails
-				LEFT JOIN users
-						ON mails.user_id=users.user_id
-				LEFT JOIN transactions
-						ON transactions.transaction_id=mails.transaction_id
-				LEFT JOIN modules
-						ON modules.id=transactions.module_id
-				LEFT JOIN personnels
-						ON personnels.personnel_id=transactions.personnel_id
-				WHERE mails.recipient_id = :user_id
-				$statusFilter
-				AND YEAR(mails.datetime) = $year
-				$groupby
-				ORDER BY mails.id DESC
-				LIMIT $limit OFFSET $offset
-				";
+										SELECT
+				    						users.name AS user_name,
+												mails.id AS mail_id,
+												mails.post,
+												mails.datetime,
+												mails.is_read,
+												modules.name as module_name,
+												personnels.file_no as file_no,
+												personnels.name as personnel_name,
+												transactions.status as status
+									  FROM mails
+										LEFT JOIN users
+												ON mails.user_id=users.user_id
+										LEFT JOIN transactions
+											  ON transactions.transaction_id=mails.transaction_id
+										LEFT JOIN modules
+												ON modules.id=transactions.module_id
+										LEFT JOIN personnels
+												ON personnels.personnel_id=transactions.personnel_id
+										WHERE mails.recipient_id = :user_id
+										$statusFilter
+										$groupby
+										ORDER BY mails.id DESC
+										LIMIT $limit OFFSET $offset";
+
 				$array['user_id'] = Auth::getUser_id();
 
 				$count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
@@ -195,69 +189,68 @@ class Mails extends Controller
 				]);
 		}
 
-	public function content($id = null)
-	{
-		if(!Auth::logged_in())
+		public function content($id = null)
 		{
-			$this->redirect('login');
-		}
+			if(!Auth::logged_in())
+			{
+				$this->redirect('login');
+			}
 
-		$mail = new Mail();
+			$mail = new Mail();
 
-		$query = "
-		SELECT
-		    sender.name AS sender_name,
-				sender.email AS sender_email,
-				recipient.name AS recipient_name,
-				personnels.file_no AS file_no,
-				personnels.name AS personnel_name,
-				mails.id AS mail_id,
-				mails.post,
-				mails.datetime,
-				modules.name as module_name,
-				modules.link AS module_link,
-				personnels.file_no as file_no,
-				personnels.name as personnel_name,
-				transactions.submodule AS submodule,
-				transactions.id AS transaction_id
-		FROM mails
-		LEFT JOIN users AS sender
-				ON mails.user_id=sender.user_id
-		LEFT JOIN users AS recipient
-				ON mails.recipient_id=recipient.user_id
-		LEFT JOIN transactions
-				ON transactions.transaction_id=mails.transaction_id
-		LEFT JOIN modules
-				ON modules.id=transactions.module_id
-		LEFT JOIN personnels
-				ON personnels.personnel_id=transactions.personnel_id
-		WHERE mails.id = $id
-		";
-		$data = $this->mail->describe($query);
-		$data = $data[0];
+			$query = "
+									SELECT
+		    							sender.name AS sender_name,
+											sender.email AS sender_email,
+											recipient.name AS recipient_name,
+											personnels.file_no AS file_no,
+											personnels.name AS personnel_name,
+											mails.id AS mail_id,
+											mails.post,
+											mails.datetime,
+											modules.name as module_name,
+											modules.link AS module_link,
+											personnels.file_no as file_no,
+											personnels.name as personnel_name,
+											transactions.submodule AS submodule,
+											transactions.id AS transaction_id
+								 FROM mails
+								 LEFT JOIN users AS sender
+								 		ON mails.user_id=sender.user_id
+								LEFT JOIN users AS recipient
+										ON mails.recipient_id=recipient.user_id
+								LEFT JOIN transactions
+										ON transactions.transaction_id=mails.transaction_id
+								LEFT JOIN modules
+										ON modules.id=transactions.module_id
+								LEFT JOIN personnels
+										ON personnels.personnel_id=transactions.personnel_id
+								WHERE mails.id = $id
+								";
+			$data = $this->mail->describe($query);
+			$data = $data[0];
 
-		$mail = new Mail();
-		$mail->query("update mails set is_read = 1 where id = :id", ['id'=>$id]);
+			$mail = new Mail();
+			$mail->query("update mails set is_read = 1 where id = :id", ['id'=>$id]);
 
-		$this->view('mails/content', ['row'=>$data]);
-	}
+			$this->view('mails/content', ['row'=>$data]);
+	  }
 
-	public function delete($id = null)
-	{
-		$mail = new Mail();
-
-		$row = $mail->first('id', $id);
-
-		if (count($_POST) > 0)
+		public function delete($id = null)
 		{
-			$mail->delete($id);
-			$this->redirect('mails/index');
+			$mail = new Mail();
+
+			$row = $mail->first('id', $id);
+
+			if (count($_POST) > 0)
+			{
+				$mail->delete($id);
+				$this->redirect('mails/index');
+			}
+
+			$this->view('mails/delete', [
+				'row'=>$row,
+			]);
 		}
-
-		$this->view('mails/delete', [
-			'row'=>$row,
-		]);
-	}
-
-
+		
 }

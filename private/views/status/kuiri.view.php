@@ -2,26 +2,8 @@
 <?php $this->view('includes/nav')?>
 
 <title>Status - Kuiri</title>
-<div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px;">
-    <ul class="nav nav-underline">
-        <li class="nav-item">
-            <a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link active" aria-current="page" class="nav-link" href="<?= ROOT?>/status/kuiri">Status</a>
-        </li>
-    </ul>
 
-    <div class="row row-cols-auto mt-3">
-        <div class="col text-secondary pe-0">tagged:</div>
-        <div class="col">
-            <div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-               Kuiri
-            </div>
-        </div>
-    </div>
-</div>
-<div class="clearfix"></div>
+<?php include(views_path('status/inc/header')); ?>
 
 <form method="post">
 <section class="charts p-4">
@@ -30,7 +12,7 @@
             <div class="col col-lg-3">
                 <h3 class="fs-6 text-primary">Indeks</h3>
             </div>
-            <div class="col col-lg-3 <?= Auth::pengesah() || Auth::sector_w()?'d-none':''; ?>">
+            <!--<div class="col col-lg-3 <?= Auth::pengesah() || Auth::sector_w()?'d-none':''; ?>">
               <input type="radio" name="kategori" value="Rekod">&nbsp;Rekod
                            &nbsp;&nbsp;&nbsp;&nbsp;
               <input type="radio" name="kategori" value="Tindakan Sektor W">&nbsp;Tindakan Sektor W
@@ -48,11 +30,15 @@
                         <input value="<?php echo date('Y-m-d'); ?>" class="form-control" type="date" name="tarikh_disediakan">
                         <input type="submit" class="btn btn-primary" value="Simpan">
                     </div>
-            </div>
+            </div>-->
         </div>
         <div class="card-body p-0">
-          <?php include(views_path('status/inc/table')); ?>
-            <div class="col-md-6 offset-md-3 my-3"><?php $pager->display() ?></div>
+          <?php if (Auth::sector_w()): ?>
+              <?php include(views_path('status/inc/w_table')); ?>
+          <?php else: ?>
+              <?php include(views_path('status/inc/table')); ?>
+          <?php endif; ?>
+          <div class="col-md-6 offset-md-3 my-3"><?php $pager->display() ?></div>
         </div>
     </div>
 </section>

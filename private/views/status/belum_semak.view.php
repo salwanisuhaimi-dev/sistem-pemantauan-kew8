@@ -2,26 +2,8 @@
 <?php $this->view('includes/nav')?>
 
 <title>Status - Belum Semak</title>
-<div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px;">
-    <ul class="nav nav-underline">
-        <li class="nav-item">
-            <a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link active" aria-current="page" class="nav-link" href="<?= ROOT?>/status/belum_semak">Status</a>
-        </li>
-    </ul>
 
-    <div class="row row-cols-auto mt-3">
-        <div class="col text-secondary pe-0">tagged:</div>
-        <div class="col">
-            <div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-                Belum Semak
-            </div>
-        </div>
-    </div>
-</div>
-<div class="clearfix"></div>
+<?php include(views_path('status/inc/header')); ?>
 
 <form method="post">
 <section class="charts p-4">
@@ -32,7 +14,7 @@
             </div>
             <div class="col col-lg-3">
             </div>
-            <div class="col col-lg-3">
+            <!--<div class="col col-lg-3">
               <select class="form-select" name="pengesah_id" style="text-transform: capitalize;" required>
                   <option value="">Pilih Pengesah...</option>
                       <?php foreach ($pengesah as $pengesah):?>
@@ -45,7 +27,7 @@
                         <input class="form-control" type="date" name="tarikh_disemak" id="tarikh_disemak" required>
                         <input type="submit" class="btn btn-primary" value="Simpan">
                     </div>
-            </div>
+            </div>-->
         </div>
         <div class="card-body p-0">
           <?php include(views_path('status/inc/table')); ?>

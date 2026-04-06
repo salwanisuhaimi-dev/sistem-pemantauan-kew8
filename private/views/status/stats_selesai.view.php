@@ -5,7 +5,7 @@
 <div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px;">
     <ul class="nav nav-underline">
         <li class="nav-item">
-            <a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
+            <a class="nav-link" href="<?= ROOT?>/home?year=<?= $year ?>">Dashboard</a>
         </li>
         <li class="nav-item">
             <a class="nav-link active" aria-current="page" class="nav-link" href="<?= ROOT?>/status/1">Status</a>
@@ -22,53 +22,5 @@
     </div>
 </div>
 <div class="clearfix"></div>
-
-<section class="charts p-4">
-    <div class="chart-container rounded-2 col-lg-12">
-        <div class="row mx-2 mb-1">
-            <div class="col col-lg-3">
-                <h3 class="fs-6 text-primary">Indeks</h3>
-            </div>
-        </div>
-        <div class="card-group justify-content-center">
-          <table class="table table-bordered">
-                <tr class="table-light">
-                    <th style="width: 5%">
-                      Tindakan
-                    </th>
-                    <th>Modul</th>
-                    <th>Transaksi</th>
-                    <th>No Fail</th>
-                    <th>Nama</th>
-                    <th>Kad Pengenalan</th>
-                </tr>
-                <?php if($rows):?>
-                    <?php foreach ($rows as $row):?>
-                     <tr>
-                         <td class="text-start">
-                             <a href="<?=ROOT?>/transactions/display/<?=$row->t_id?>/<?= $row->link?>" class="btn-sm btn btn-info text-white mx-4">
-                                  <i class="fa fa-display"></i>
-                             </a>
-                         </td>
-                         <td><?= $row->m_name?></td>
-                         <td><?=strtoupper($row->submodule)?></td>
-                         <td><?=$row->p_file_no?></td>
-                         <td><?=strtoupper($row->p_name)?>
-                         </td>
-                         <td><?=$row->p_mykad?></td>
-                     </tr>
-                    <?php endforeach;?>
-                <?php else:?>
-                    <tr>
-                        <td class="text-center" colspan="6">
-                            <i>Tiada transaksi</i>
-                        </td>
-                    </tr>
-                <?php endif;?>
-            </table>
-            <div class="col-md-6 offset-md-3"><?php $pager->display() ?></div>
-        </div>
-    </div>
-</section>
-
+<?php include(views_path('status/inc/section')); ?>
 <?php $this->view('includes/footer')?>

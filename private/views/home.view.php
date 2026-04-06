@@ -197,7 +197,7 @@
     </div>
 
     <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
-        <a href="<?= ROOT ?>/status/display/0" class="text-decoration-none h-100">
+        <a href="<?= ROOT ?>/status/display/selesai?year=<?= $selectedYear ?>" class="text-decoration-none h-100">
             <div class="stat-card shadow-sm h-100 p-3">
                 <div class="stat-icon bg-success-light text-success">
                     <i class="fa fa-check"></i>
@@ -212,7 +212,7 @@
     </div>
 
     <div class="col-12 col-md-6 col-lg-3 <?= !Auth::sector_w() ? '' : 'd-none' ?>">
-        <a href="<?= ROOT ?>/status/display/1" class="text-decoration-none h-100">
+        <a href="<?= ROOT ?>/status/display/selesai_dengan_pindaan?year=<?= $selectedYear ?>" class="text-decoration-none h-100">
             <div class="stat-card shadow-sm h-100 p-3">
                 <div class="stat-icon bg-info-light text-info">
                     <i class="fa-solid fa-file-circle-check"></i>
@@ -244,30 +244,32 @@
                         <div class="pie-chart">
                             <div class="pie-chart__pie"></div>
                             <ul class="pie-chart__legend mt-4">
+                              <?php if (!(Auth::sector_w() && Auth::penyedia())): ?>
                                 <li>
-                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'dihantar' : 'belum_sediakan' ?>"><?= Auth::sector_w() ? 'Dihantar' : 'Belum Sediakan' ?></a></em>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'dihantar' : 'belum_sediakan' ?>?year=<?= $selectedYear ?>"><?= Auth::sector_w() ? 'Dihantar' : 'Belum Sediakan' ?></a></em>
                                     <span><?= Auth::sector_w() ? $value[0]->Dihantar : $value[0]->B_Sediakan ?></span>
                                 </li>
                                 <li>
-                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'diterima' : 'belum_semak' ?>"><?= Auth::sector_w() ? 'Diterima' : 'Belum Semak' ?></a></em>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'diterima' : 'belum_semak' ?>?year=<?= $selectedYear ?>"><?= Auth::sector_w() ? 'Diterima' : 'Belum Semak' ?></a></em>
                                     <span><?= Auth::sector_w() ? $value[0]->Diterima : $value[0]->B_Semak ?></span>
                                 </li>
+                              <?php endif; ?>
                                 <li>
-                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'diagihkan' : 'belum_hantar' ?>"><?= Auth::sector_w() ? 'Diagihkan' : 'Belum Hantar' ?></a></em>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'diagihkan' : 'belum_hantar' ?>?year=<?= $selectedYear ?>"><?= Auth::sector_w() ? 'Diagihkan' : 'Belum Hantar' ?></a></em>
                                     <span><?= Auth::sector_w() ? $value[0]->Diagihkan : $value[0]->B_Hantar ?></span>
                                 </li>
                                 <li>
-                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'kuiri' : 'dalam_tindakan' ?>"><?= Auth::sector_w() ? 'Kuiri' : 'Dalam Tindakan' ?></a></em>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'kuiri' : 'dalam_tindakan' ?>?year=<?= $selectedYear ?>"><?= Auth::sector_w() ? 'Kuiri' : 'Dalam Tindakan' ?></a></em>
                                     <span><?= Auth::sector_w() ? $value[0]->Kuiri : $value[0]->D_Tindakan ?></span>
                                 </li>
                                 <?php if (!Auth::sector_w()): ?>
                                     <li>
-                                        <em><a href="<?= ROOT ?>/status/belum_rekod/hrmis">Belum Rekod</a></em>
+                                        <em><a href="<?= ROOT ?>/status/belum_rekod/hrmis?year=<?= $selectedYear ?>">Belum Rekod</a></em>
                                         <span><?= $value[0]->B_Rekod ?></span>
                                     </li>
                                 <?php endif; ?>
                                 <li>
-                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'selesai' : 'kuiri' ?>"><?= Auth::sector_w() ? 'Selesai' : 'Kuiri' ?></a></em>
+                                    <em><a href="<?= ROOT ?>/status/<?= Auth::sector_w() ? 'selesai' : 'kuiri' ?>?year=<?= $selectedYear ?>"><?= Auth::sector_w() ? 'Selesai' : 'Kuiri' ?></a></em>
                                     <span><?= Auth::sector_w() ? $value[0]->B_Rekod : $value[0]->Kuiri ?></span>
                                 </li>
                             </ul>

@@ -94,7 +94,7 @@
 										</tr>
 										<tr>
 											<td>
-												<input type="date" class="form-control" name="tarikh_terima_kewangan" value="<?= $data['file']->tarikh_terima_kewangan?>" min="<?= $data['file']->tarikh_hantar_dari_s?>" id="tarikh_terima_kewangan">
+												<input type="date" class="form-control" name="tarikh_terima_kewangan" value="<?= $data['file']->tarikh_terima_kewangan?>" min="<?= $data['file']->tarikh_hantar_dari_s?>" id="tarikh_terima_kewangan" required>
 											</td>
 											<td>
 													<select class="form-select" name="pic_sektor_w_id" id="pic_sektor_w_id" style="text-transform: capitalize;">

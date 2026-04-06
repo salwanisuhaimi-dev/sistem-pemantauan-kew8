@@ -2,26 +2,8 @@
 <?php $this->view('includes/nav')?>
 
 <title>Status - Dalam Tindakan</title>
-<div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px;">
-    <ul class="nav nav-underline">
-        <li class="nav-item">
-            <a class="nav-link" href="<?= ROOT?>/home">Dashboard</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link active" aria-current="page" class="nav-link" href="<?= ROOT?>/status/dalam_tindakan">Status</a>
-        </li>
-    </ul>
 
-    <div class="row row-cols-auto mt-3">
-        <div class="col text-secondary pe-0">tagged:</div>
-        <div class="col">
-            <div class="p-1 text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-3">
-                Dalam Tindakan
-            </div>
-        </div>
-    </div>
-</div>
-<div class="clearfix"></div>
+<?php include(views_path('status/inc/header')); ?>
 
 <section class="charts p-4">
     <div class="chart-container rounded-2 col-lg-12">
@@ -37,10 +19,8 @@
                       <input value="<?=isset($_GET['date_end'])?$_GET['date_end']:'';?>" class="form-control" type="date" name="date_end">
                       <input type="submit" class="btn btn-secondary" value="Cari">
                   </div>
-              </form>
             </div>
             <div class="col col-lg-4 text-end">
-              <form>
                 <input type="submit" class="btn btn-success" value="Download As Excel" name="export">
               </form>
             </div>
