@@ -220,12 +220,14 @@ class Transactions extends Controller
        $query = "
                  SELECT
                     t.id, t.datetime, t.submodule, t.status, t.user_id,
-                    p.file_no as file_no, p.name as name, p.mykad as mykad,
+                    pr.file_no as file_no, p.name as name, p.mykad as mykad,
                     m.link,
                     u.name as pic_sektor_w_name
                  FROM transactions t
                  LEFT JOIN personnels p
                  ON p.personnel_id = t.personnel_id
+                 LEFT JOIN personnelrecords pr
+                 ON t.p_record_id = pr.p_record_id
                  LEFT JOIN modules m
                  ON t.module_id = m.id
                  LEFT JOIN files f
@@ -251,9 +253,7 @@ class Transactions extends Controller
         $userIDs = $this->getUsersIDs($user);
         $year = date("Y");
 
-        $condition = "
-                      AND YEAR(datetime) = $year
-                     ";
+        $condition = "";
 
 		    if(isset($_POST['find']))
 	      {
@@ -278,11 +278,13 @@ class Transactions extends Controller
         $query   = "
                      SELECT
                         t.id, t.datetime, t.submodule, t.status, t.user_id,
-                        p.file_no as file_no, p.name as name, p.mykad as mykad,
+                        pr.file_no as file_no, p.name as name, p.mykad as mykad,
                         m.link
                      FROM transactions t
                      LEFT JOIN personnels p
                      ON t.personnel_id = p.personnel_id
+                     LEFT JOIN personnelrecords pr
+                     ON t.p_record_id = pr.p_record_id
                      LEFT JOIN modules m
                      ON t.module_id = m.id
                      WHERE t.module_id = :module_id
@@ -384,12 +386,14 @@ class Transactions extends Controller
 
       $query   = "
                  SELECT
-                    t.datetime, p.file_no, p.name as p_name, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.transaction_id,
+                    t.datetime, pr.file_no, p.name as p_name, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.transaction_id,
                     t.id as t_id,
                     m.link, m.name as m_name, m.id as m_id
                  FROM transactions t
                  LEFT JOIN personnels p
                  ON t.personnel_id = p.personnel_id
+                 LEFT JOIN personnelrecords pr
+                 ON t.p_record_id = pr.p_record_id
                  LEFT JOIN modules m
                  ON t.module_id = m.id
                  WHERE t.user_id in ($userIDs)

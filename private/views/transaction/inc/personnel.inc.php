@@ -1,6 +1,6 @@
 <div class="card gap mt-4 col-md-11 mx-auto" style="max-width: 1500px">
 	 <div class="card-header">
-		 <span>Pegawai</span>
+		 <span>MAKLUMAT PEGAWAI</span>
 		 <?php if($data['row']->user_id == Auth::getUser_id()): ?>
 			 <a class="float-end" href="<?= ROOT?>/personnelrecords/edit/<?= $data['row']->id?>/<?= $data['row']->pr_id?>" style="">
 				 <i class="fa fa-edit"></i>

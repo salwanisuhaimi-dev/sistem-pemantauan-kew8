@@ -142,7 +142,7 @@
 
 			    <div class="col-md-4">
 			        <form method="get" class="d-flex justify-content-end">
-			            <div class="input-group input-group-sm shadow-sm" style="max-width: 350px;">
+			            <div class="input-group" style="max-width: 450px;">
 			                <input value="<?=isset($_GET['date_start'])?$_GET['date_start']:'';?>" class="form-control" type="date" name="date_start">
 			                <span class="input-group-text bg-white">-</span>
 			                <input value="<?=isset($_GET['date_end'])?$_GET['date_end']:'';?>" class="form-control" type="date" name="date_end">
@@ -205,6 +205,13 @@
                                 <i class="fa fa-folder-open me-2 opacity-50"></i>
                                 <?= $row->file_no ?>
                             </div>
+                            <?php if (Auth::sector_w() && !Auth::penyedia() && !empty($row->pic_sektor_w_name)): ?>
+                                <span class="mx-2 text-silver">|</span>
+                                <span class="small">
+                                    <i class="fa fa-user-check me-1"></i>
+                                    <?= strtoupper($row->pic_sektor_w_name) ?>
+                                </span>
+                            <?php endif; ?>
                         </td>
 
                         <td class="col-name">
@@ -215,10 +222,6 @@
                                 <i class="fa fa-id-card me-2 opacity-50"></i>
                                 <span class="font-monospace fw-medium"><?= $row->mykad ?></span>
 
-                                <?php if (Auth::sector_w() && !Auth::penyedia()): ?>
-                                    <span class="mx-2 text-silver">|</span>
-                                    <span class="small"><i class="fa fa-user-check me-1"></i><?= $row->pic_sektor_w_name ?></span>
-                                <?php endif; ?>
                             </div>
                         </td>
                      </tr>

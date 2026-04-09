@@ -30,7 +30,7 @@
 							</td>
 	        </tr>
 	        <tr>
-    					<th rowspan="2" class="">Dokumen</th>
+    					<th rowspan="2" class="">DOKUMEN</th>
     					<td class="fw-semibold text-secondary">Tarikh Terima Dokumen</td>
     					<td class="fw-semibold text-secondary">Tarikh Kelulusan</td>
   	     	</tr>

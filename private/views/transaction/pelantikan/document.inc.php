@@ -2,7 +2,7 @@
 <br>
 <div class="card gap mt-4 col-md-11 mx-auto" style="max-width: 1500px">
 	<div class="card-header">
-		<span>Dokumen</span>
+		<span>DOKUMEN</span>
 		<?php if($data['row']->user_id == Auth::getUser_id()): ?>
 			<a class="float-end" style="font-size: 20px" href="<?=ROOT?>/transactions/edit/pelantikan/<?=$data['row']->id?>">
 				<i class="fa fa-edit"></i>

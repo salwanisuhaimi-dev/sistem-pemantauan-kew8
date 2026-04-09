@@ -83,6 +83,40 @@
     .pie-chart--wrapper h2 {
         display: none;
     }
+
+    .stat-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transition supaya tak terkejut */
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px); /* Card naik 8px ke atas */
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important; /* Tambah bayang sikit bagi nampak real */
+    }
+
+    .chart-container {
+       transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+       background-color: #ffffff; /* Pastikan ada background supaya bayang nampak */
+    }
+
+    .chart-container:hover {
+      transform: translateY(-5px) scale(1.01); /* Naik sikit & besar sikit (1%) */
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+      z-index: 10; /* Supaya dia duduk di atas elemen lain kalau ada overlap */
+    }
+
+    .pie-chart__legend li {
+      transition: transform 0.2s ease, padding-left 0.2s ease;
+    }
+
+    .pie-chart__legend li:hover {
+      transform: translateX(5px); /* Gerak sikit ke kanan bila hover */
+      background-color: rgba(0, 0, 0, 0.02); /* Highlight halus */
+    }
+
+    .pie-chart__legend li a {
+      text-decoration: none;
+      color: inherit;
+    }
 </style>
 
 <div class="welcome px-4" style="margin-top: 90px">
