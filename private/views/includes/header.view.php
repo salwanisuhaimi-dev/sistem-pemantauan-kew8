@@ -7,6 +7,7 @@
 	<link rel="stylesheet" type="text/css" href="<?=ASSETS?>/sidebars.css">
 	<link rel="stylesheet" type="text/css" href="<?=ASSETS?>/all.min.css">
 	<link rel="stylesheet" type="text/css" href="<?=ASSETS?>/style.css">
+	<link rel="icon" type="image/png" href="<?=ASSETS?>/favicon.png">
 
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 	<link href="https://fonts.googleapis.com/css?family=DM+Sans:400,500,700&display=swap" rel="stylesheet">

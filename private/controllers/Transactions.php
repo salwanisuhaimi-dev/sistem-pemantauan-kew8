@@ -769,7 +769,7 @@ class Transactions extends Controller
 
                   $personnelData['name'] = $_POST['name'];
                   $personnelData['mykad'] = $_POST['mykad'];
-                  $personnelData['personnel_id'] = sha1($_POST['mykad']);
+                  $personnelData['personnel_id'] = hash('sha256', $_POST['mykad']);
 
 
                   $p_recordData['personnel_id'] = $personnelData['personnel_id'];
