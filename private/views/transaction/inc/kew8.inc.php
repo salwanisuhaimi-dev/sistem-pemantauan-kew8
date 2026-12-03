@@ -52,22 +52,34 @@
                 ?>
 
                 <div class="card shadow-sm border-0 mb-4 overflow-hidden">
-                    <div class="card-header bg-white d-flex justify-content-between align-items-center border-bottom-0 py-3">
-                        <div class="d-flex align-items-center">
-                            <!-- Butang Minimize Card Kecil -->
-                            <!--<a class="btn btn-sm btn-outline-secondary border-0 me-2" data-bs-toggle="collapse" href="#<?= $collapseId ?>">
-                                <i class="fa fa-chevron-down small"></i>
-                            </a>-->
-                            <span class="fw-bold text-secondary">KEW. 8 (<?= $index + 1 ?>)</span>
-                            <span class="badge rounded-pill bg-danger ms-2 <?= $file->batal > 0 ? '' : 'd-none'; ?>">Batal</span>
-                        </div>
+									<div class="card-header bg-white d-flex justify-content-between align-items-center border-bottom-0 py-3">
+									    <div class="d-flex align-items-center">
+									        <span class="fw-bold text-secondary">KEW. 8 (<?= $index + 1 ?>)</span>
+									        <span class="badge rounded-pill bg-danger ms-2 <?= $file->batal > 0 ? '' : 'd-none'; ?>">Batal</span>
+									    </div>
 
-                        <a class="btn btn-sm btn-outline-primary border-0" href="<?= $link?>">
-                            <i class="fa fa-edit"></i> Kemaskini
-                        </a>
-                    </div>
+									    <div class="d-flex align-items-center gap-2">
+									        <?php if (Auth::is_Admin()): ?>
+									            <div class="dropdown">
+									                <button class="btn btn-sm btn-outline-secondary border-0 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+									                    <i class="fa fa-user-cog"></i> Kemaskini Pentadbir
+									                </button>
+									                <ul class="dropdown-menu dropdown-menu-end">
+									                    <li><a class="dropdown-item" href="<?= $link['penyedia'] ?>">Bahagian Penyedia</a></li>
+									                    <li><a class="dropdown-item" href="<?= $link['penyemak'] ?>">Bahagian Penyemak</a></li>
+									                    <li><a class="dropdown-item" href="<?= $link['pengesah'] ?>">Bahagian Pengesah</a></li>
+									                    <li><a class="dropdown-item" href="<?= $link['kewangan_1'] ?>">Bahagian Kewangan (1)</a></li>
+																			<li><a class="dropdown-item" href="<?= $link['kewangan_2'] ?>">Bahagian Kewangan (2)</a></li>
+									                </ul>
+									            </div>
+									        <?php endif; ?>
 
-                    <!-- Wrapper untuk Collapse Card Kecil -->
+									        <a class="btn btn-sm btn-outline-primary border-0" href="<?= $link['default'] ?>">
+									            <i class="fa fa-edit"></i> Kemaskini
+									        </a>
+									    </div>
+									</div>
+																		                    <!-- Wrapper untuk Collapse Card Kecil -->
                     <div class="collapse show" id="<?= $collapseId ?>">
                         <div class="card-body p-0">
                             <table class="table table-borderless mb-0">

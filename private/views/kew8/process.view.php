@@ -218,7 +218,7 @@
                           <!-- All fields editable when kuiri and batal are both 0 -->
                           <td><input type="date" class="form-control" value="<?= $data['file']->tarikh_selesai_proses ?>" name="tarikh_selesai_proses" min="<?= $data['file']->tarikh_disahkan ?>" id="tarikh_selesai_proses"></td>
                           <td><input type="month" class="form-control" value="<?= $data['file']->bulan_larian_gaji ?>" name="bulan_larian_gaji"></td>
-                          <td><input type="date" class="form-control" value="<?= $data['file']->tarikh_kembali_fail ?>" name="tarikh_kembali_fail" id="tarikh_kembali_fail"></td>
+                          <td><input type="date" class="form-control" value="<?= $data['file']->tarikh_kembali_fail ?>" min="<?= $data['file']->tarikh_selesai_proses ?>" name="tarikh_kembali_fail" id="tarikh_kembali_fail"></td>
                       <?php endif; ?>
 
 										</tr>

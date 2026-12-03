@@ -1,6 +1,7 @@
 <?php $this->view('includes/header')?>
 <title>Pelaporan</title>
 
+
 <div class="row mx-2 p-4" style="margin-top: 100px">
     <div class="col">
         <h3 class="fs-6 text-primary"></h3>
@@ -20,6 +21,7 @@
         </form>
     </div>
 </div>
+
 
 <div class="p-4">
     <section class="charts mt-1">

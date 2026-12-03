@@ -55,6 +55,8 @@
 
     		    	</td>
   	     	</tr>
+					<?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
+
   	     	<tr>
   						<th rowspan="2" class="">Tarikh Dokumen Lengkap</th>
 							<td class="fw-semibold text-secondary">Tarikh</td>
@@ -67,13 +69,17 @@
 							<td></td>
 					</tr>
   	    	<tr>
-    	        <th rowspan="3" class="">Tempoh (Hari)</th>
+    	        <th rowspan="4" class="">Tempoh (Hari)</th>
     	        <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Kelulusan</td>
     	        <td><input readonly class="form-control" type="text" value="<?=$data['row']->kpi_1?>"></td>
     	     </tr>
 					 <tr>
      	        <td class="fw-semibold text-secondary">Tarikh Terima Dokumen ke Tarikh Kemuka SPECK</td>
      	        <td><input readonly class="form-control" type="text" value="<?=$data['row']->kpi_2?>"></td>
+     	     </tr>
+					 <tr>
+     	        <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew. 8</td>
+     	        <td><input readonly class="form-control" type="text" value="<?=$data['row']->kpi_5?>"></td>
      	     </tr>
 					 <tr>
     	        <td class="fw-semibold text-secondary">Tarikh Kelulusan ke Tarikh Sah Kew.8</td>

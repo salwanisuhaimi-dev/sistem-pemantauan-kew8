@@ -166,6 +166,7 @@
   			         		<td></td>
   			         		<td></td>
   			         	</tr>
+
   			         	<tr>
     			          	<th>Surat Arahan Pertukaran</th>
     			          	<td><b>Tarikh Surat</b><br><input class="form-control" type="date" name="tarikh_surat_sap" id="tarikh_surat_sap" value="<?= $row->col_2 ?>"></td>
@@ -178,7 +179,7 @@
 			      	<?php else: ?>
   			         	<tr style="display: none" id="lpc">
   			        <?php endif; ?>
-    			          	<th>LPC</th>
+    			          	<th>LPC/BPK</th>
     			          	<td>
     			          	  	<b>Tarikh Terima</b>
     			          	  	<br>
@@ -217,21 +218,6 @@
   			         	<tr></tr>
 
 
-  			        	<?php if ($row->submodule == "Pertukaran Masuk"): ?>
-			      			<tr>
-			      			<?php else: ?>
-  			         	<tr style="display: none" id="fail_peribadi">
-  			       		<?php endif; ?>
-  			         			<th>Fail Peribadi</th>
-  			         			<td>
-												 <b>Tarikh Terima</b>
-												 <br>
-												 <input class="form-control" name="tarikh_terima_fail" type="date" value="<?= $row->col_8 ?>">
-    			         		</td>
-    			         		<td>
-    			         		</td>
-    			         		<td></td>
-  			         	</tr>
 
   			         	<?php if ($row->submodule == "Pertukaran Keluar"): ?>
 			      			<tr>
@@ -264,11 +250,15 @@
   			         			<td></td>
   			         	</tr>
 
+									<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
+
 		         	</table>
 					</div>
 					<br>
 					<input type="submit" class="btn btn-primary float-end" value="Simpan">
 					<a href="<?=ROOT?>/transactions/display/<?= $row->id?>/pertukaran" class="btn btn-danger float-start">Kembali</a>
+					<br>
 			</form>
 			<br>
 	<?php else:?>
@@ -303,14 +293,12 @@ function myFunction(e) {
   	if (submodule == 'Pertukaran Masuk') {
       	document.getElementById("memo").style.display = "contents";
       	document.getElementById("lpc").style.display = "contents";
-      	document.getElementById("fail_peribadi").style.display = "contents";
       	document.getElementById("sandangan").style.display = "contents";
       	document.getElementById("penangguhan").style.display = "none";
 
     } else if (submodule == 'Pertukaran Keluar') {
     	  document.getElementById("memo").style.display = "none";
     	  document.getElementById("lpc").style.display = "none";
-      	document.getElementById("fail_peribadi").style.display = "none";
       	document.getElementById("sandangan").style.display = "none";
 		    document.getElementById("penangguhan").style.display = "contents";
 
@@ -319,7 +307,6 @@ function myFunction(e) {
 
    		  document.getElementById("memo").style.display = "none";
     	  document.getElementById("lpc").style.display = "none";
-      	document.getElementById("fail_peribadi").style.display = "none";
       	document.getElementById("sandangan").style.display = "none";
       	document.getElementById("penangguhan").style.display = "none";
 

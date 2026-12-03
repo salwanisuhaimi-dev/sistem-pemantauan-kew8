@@ -3,6 +3,7 @@
 /**
  * home controller
  */
+
 class Home extends Controller
 {
 	private function getUsersIDs($user)

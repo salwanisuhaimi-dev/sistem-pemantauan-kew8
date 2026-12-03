@@ -24,9 +24,9 @@
 			</tr>
 			<tr>
     			<th rowspan="2">Surat Kelulusan</th>
-    			<td>Tarikh Surat</td>
-    			<td>Tarikh Terima Surat</td>
-    			<td>Tarikh Kuatkuasa</td>
+    			<td class="fw-semibold text-secondary">Tarikh Surat</td>
+    			<td class="fw-semibold text-secondary">Tarikh Terima Surat</td>
+    			<td class="fw-semibold text-secondary">Tarikh Kuatkuasa</td>
   			</tr>
   			<tr>
     			<td>
@@ -43,7 +43,7 @@
 
   			<tr>
     			<th rowspan="2">Tarikh Sandangan Selesai</th>
-    			<td>Tarikh</td>
+    			<td class="fw-semibold text-secondary">Tarikh</td>
     			<td></td>
     			<td></td>
   			</tr>
@@ -58,9 +58,9 @@
 
   			<tr>
     			<th rowspan="2">Memo Penempatan</th>
-    			<td>Tarikh Memo</td>
-    			<td>Tarikh Terima Memo</td>
-    			<td>Tarikh Kuatkuasa</td>
+    			<td class="fw-semibold text-secondary">Tarikh Memo</td>
+    			<td class="fw-semibold text-secondary">Tarikh Terima Memo</td>
+    			<td class="fw-semibold text-secondary">Tarikh Kuatkuasa</td>
   			</tr>
   			<tr>
     			<td>
@@ -76,15 +76,20 @@
 
   		<?php endif; ?>
 
-  			<tr>
-  			    <th>Tarikh Dokumen Lengkap</th>
-  			    <td>
-  			    	<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
+			<?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
 
-  			    </td>
-  			    <td></td>
-  			    <td></td>
-  			</tr>
+
+			<tr>
+					<th rowspan="2" class="">Tarikh Dokumen Lengkap</th>
+					<td class="fw-semibold text-secondary">Tarikh</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>
+							<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
+					</td>
+					<td></td>
+			</tr>
 		</table>
 	</div>
 

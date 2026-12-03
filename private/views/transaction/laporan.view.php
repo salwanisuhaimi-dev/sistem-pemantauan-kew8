@@ -78,6 +78,11 @@
 .kpi-stat-box:hover h3 {
     color: #856404 !important; /* Tukar warna teks kpi bila hover */
 }
+
+.kpi-stat-box {
+  height: 120px; /* Adjust to your desired height */
+  overflow: hidden; /* Prevents text from spilling out if it gets too long */
+}
 </style>
 <div class="container-fluid p-5 shadow bg-white" style="margin-top: 50px;">
 	<div class="row">
@@ -103,7 +108,7 @@
 				<form>
 						<div class="input-group">
 								<input value="<?=isset($_GET['date_start'])?$_GET['date_start']:'';?>" class="form-control" type="date" name="date_start">
-								<span>&nbsp;-&nbsp;</span>
+								<span> - </span>
 								<input value="<?=isset($_GET['date_end'])?$_GET['date_end']:'';?>" class="form-control" type="date" name="date_end">
 								<input type="submit" class="btn btn-secondary" value="Cari">
 								<?php if (Auth::pengesah()): ?>
@@ -126,124 +131,157 @@
 
 <div class="clearfix"></div>
 <?php if($rows):?>
-<section class="statistics m-4">
-		<h3 class="fs-6 mb-3 text-primary">Statistik</h3>
-				<div class="row">
-					<?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
-						<div class="col-lg-3">
-								<div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3 bg-warning-subtle kpi-stat-box">
-										<div class="ms-3">
-												<div class="d-flex align-items-center">
-														<h3 class="mb-0" id="kpi_1"></h3>
-														<script>
-														let value1 = <?php echo $count['result1a'][0]->count; ?>;
-														let value2 = <?php echo $count['result1b'][0]->count; ?>;
-														let result1 = (value1 / value2) * 100;
-														let fresult1 = result1.toFixed(2);
+  <section class="statistics m-4">
+      <h3 class="fs-6 mb-3 text-primary">Statistik</h3>
+      <div class="row g-4">
+          <div class="col-lg-3">
+              <div class="box d-flex rounded-2 align-items-center p-3 bg-success-subtle kpi-stat-box h-100">
+                  <div class="ms-3">
+                      <div class="d-flex align-items-center">
+                          <h3 class="mb-0" id="kpi_5"></h3>
+                          <script>
+                          let value9 = <?php echo $count['result5a'][0]->count; ?>;
+                          let value10 = <?php echo $count['result5b'][0]->count; ?>;
+                          let result5 = (value9 / value10) * 100;
+                          let fresult5 = result5.toFixed(2);
 
-														if (fresult1 > 0) {
-    														document.getElementById('kpi_1').textContent = fresult1 + "%";
-														} else {
-    														document.getElementById('kpi_1').innerHTML = "0";
-														}
-														</script>
+                          if (fresult5 > 0) {
+                              document.getElementById('kpi_5').textContent = fresult5 + "%";
+                          } else {
+                              document.getElementById('kpi_5').innerHTML = "0";
+                          }
+                          </script>
 
-														<span class="d-block ms-2">
-														<span class="text-success"><?=$count['result1a'][0]->count;?></span>/<?=$count['result1b'][0]->count;?></span>
-												</div>
-												<small class="text-body-secondary mb-0">
-													<?= $item['kpi_1']?>
-												</small>
-										</div>
-								</div>
-						</div>
-					<?php endif; ?>
-						<?php if($rows[0]->link == "cuti"): ?>
-						<div class="col-lg-3">
-								<div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3 bg-info-subtle kpi-stat-box">
-										<div class="ms-3">
-												<div class="d-flex align-items-center">
-														<h3 class="mb-0" id="kpi_2"></h3>
-														<script>
-														let value3   = <?php echo $count['result2a'][0]->count; ?>;
-														let value4   = <?php echo $count['result2b'][0]->count; ?>;
-														let result2  = (value3 / value4) * 100;
-														let fresult2 = result2.toFixed(2);
+                          <span class="d-block ms-2">
+                              <span class="text-success"><?=$count['result5a'][0]->count;?></span>/<?=$count['result5b'][0]->count;?>
+                          </span>
+                      </div>
+                      <small class="text-body-secondary mb-0">
+                          Tarikh Dokumen Lengkap ke Tarikh Sedia Kew. 8
+                      </small>
+                  </div>
+              </div>
+          </div>
 
-														if (fresult2 > 0) {
-																document.getElementById('kpi_2').textContent = fresult2 + "%";
-														} else {
-																document.getElementById('kpi_2').innerHTML = "0";
-														}
+          <?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
+          <div class="col-lg-3">
+              <div class="box d-flex rounded-2 align-items-center p-3 bg-warning-subtle kpi-stat-box h-100">
+                  <div class="ms-3">
+                      <div class="d-flex align-items-center">
+                          <h3 class="mb-0" id="kpi_1"></h3>
+                          <script>
+                          let value1 = <?php echo $count['result1a'][0]->count; ?>;
+                          let value2 = <?php echo $count['result1b'][0]->count; ?>;
+                          let result1 = (value1 / value2) * 100;
+                          let fresult1 = result1.toFixed(2);
 
-														</script>
+                          if (fresult1 > 0) {
+                              document.getElementById('kpi_1').textContent = fresult1 + "%";
+                          } else {
+                              document.getElementById('kpi_1').innerHTML = "0";
+                          }
+                          </script>
 
-														<span class="d-block ms-2">
-														<span class="text-success"><?=$count['result2a'][0]->count;?></span>/<?=$count['result2b'][0]->count;?></span>
-												</div>
-												<small class="text-body-secondary mb-0">
-													<?= $item['kpi_2'];?>
-												</small>
-										</div>
-								</div>
-						</div>
-					<?php endif; ?>
-						<div class="col-lg-3">
-								<div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3 bg-dark-subtle kpi-stat-box">
-										<div class="ms-3">
-												<div class="d-flex align-items-center">
-														<h3 class="mb-0" id="kpi_3"></h3>
-														<script>
-														let value5   = <?php echo $count['result3a'][0]->count; ?>;
-														let value6   = <?php echo $count['result3b'][0]->count; ?>;
-														let result3  = (value5 / value6) * 100;
-														let fresult3 = result3.toFixed(2);
+                          <span class="d-block ms-2">
+                              <span class="text-success"><?=$count['result1a'][0]->count;?></span>/<?=$count['result1b'][0]->count;?>
+                          </span>
+                      </div>
+                      <small class="text-body-secondary mb-0">
+                          <?= $item['kpi_1']?>
+                      </small>
+                  </div>
+              </div>
+          </div>
+          <?php endif; ?>
 
-														if (fresult3 > 0) {
-    														document.getElementById('kpi_3').textContent = fresult3 + "%";
-														} else {
-    														document.getElementById('kpi_3').innerHTML = "0";
-														}
+          <?php if($rows[0]->link == "cuti"): ?>
+          <div class="col-lg-3">
+              <div class="box d-flex rounded-2 align-items-center p-3 bg-info-subtle kpi-stat-box h-100">
+                  <div class="ms-3">
+                      <div class="d-flex align-items-center">
+                          <h3 class="mb-0" id="kpi_2"></h3>
+                          <script>
+                          let value3   = <?php echo $count['result2a'][0]->count; ?>;
+                          let value4   = <?php echo $count['result2b'][0]->count; ?>;
+                          let result2  = (value3 / value4) * 100;
+                          let fresult2 = result2.toFixed(2);
 
-														</script>
-														<span class="d-block ms-2">
-														<span class="text-success"><?=$count['result3a'][0]->count;?></span>/<?=$count['result3b'][0]->count;?></span>
-												</div>
-												<small class="text-body-secondary mb-0">
-													<?= $item['kpi_3'];?>
-												</small>
-										</div>
-								</div>
-						</div>
-						<div class="col-lg-3">
-								<div class="box d-flex rounded-2 align-items-center mb-4 mb-lg-0 p-3 bg-danger-subtle kpi-stat-box">
-										<div class="ms-3">
-												<div class="d-flex align-items-center">
-													<h3 class="mb-0" id="kpi_4"></h3>
-														<script>
-														let value7   = <?php echo $count['result4a'][0]->count; ?>;
-														let value8   = <?php echo $count['result4b'][0]->count; ?>;
-														let result4  = (value7 / value8) * 100;
-														let fresult4 = result4.toFixed(2);
+                          if (fresult2 > 0) {
+                              document.getElementById('kpi_2').textContent = fresult2 + "%";
+                          } else {
+                              document.getElementById('kpi_2').innerHTML = "0";
+                          }
+                          </script>
 
-														if (fresult4 > 0) {
-																document.getElementById('kpi_4').textContent = fresult4 + "%";
-														} else {
-																document.getElementById('kpi_4').innerHTML = "0";
-														}
+                          <span class="d-block ms-2">
+                              <span class="text-success"><?=$count['result2a'][0]->count;?></span>/<?=$count['result2b'][0]->count;?>
+                          </span>
+                      </div>
+                      <small class="text-body-secondary mb-0">
+                          <?= $item['kpi_2'];?>
+                      </small>
+                  </div>
+              </div>
+          </div>
+          <?php endif; ?>
 
-														</script>
+          <div class="col-lg-3">
+              <div class="box d-flex rounded-2 align-items-center p-3 bg-dark-subtle kpi-stat-box h-100">
+                  <div class="ms-3">
+                      <div class="d-flex align-items-center">
+                          <h3 class="mb-0" id="kpi_3"></h3>
+                          <script>
+                          let value5   = <?php echo $count['result3a'][0]->count; ?>;
+                          let value6   = <?php echo $count['result3b'][0]->count; ?>;
+                          let result3  = (value5 / value6) * 100;
+                          let fresult3 = result3.toFixed(2);
 
-														<span class="d-block ms-2">
-														<span class="text-success"><?=$count['result4a'][0]->count;?></span>/<?=$count['result4b'][0]->count;?></span>
-												</div>
-												<small class="text-body-secondary mb-0">HRMIS/ BPK <br>(14 Hari)</small>
-										</div>
-								</div>
-						</div>
-				</div>
-</section>
-<div class="d-flex justify-content-end px-4">
+                          if (fresult3 > 0) {
+                              document.getElementById('kpi_3').textContent = fresult3 + "%";
+                          } else {
+                              document.getElementById('kpi_3').innerHTML = "0";
+                          }
+                          </script>
+                          <span class="d-block ms-2">
+                              <span class="text-success"><?=$count['result3a'][0]->count;?></span>/<?=$count['result3b'][0]->count;?>
+                          </span>
+                      </div>
+                      <small class="text-body-secondary mb-0">
+                          <?= $item['kpi_3'];?>
+                      </small>
+                  </div>
+              </div>
+          </div>
+
+          <div class="col-lg-3">
+              <div class="box d-flex rounded-2 align-items-center p-3 bg-danger-subtle kpi-stat-box h-100">
+                  <div class="ms-3">
+                      <div class="d-flex align-items-center">
+                          <h3 class="mb-0" id="kpi_4"></h3>
+                          <script>
+                          let value7   = <?php echo $count['result4a'][0]->count; ?>;
+                          let value8   = <?php echo $count['result4b'][0]->count; ?>;
+                          let result4  = (value7 / value8) * 100;
+                          let fresult4 = result4.toFixed(2);
+
+                          if (fresult4 > 0) {
+                              document.getElementById('kpi_4').textContent = fresult4 + "%";
+                          } else {
+                              document.getElementById('kpi_4').innerHTML = "0";
+                          }
+                          </script>
+
+                          <span class="d-block ms-2">
+                              <span class="text-success"><?=$count['result4a'][0]->count;?></span>/<?=$count['result4b'][0]->count;?>
+                          </span>
+                      </div>
+                      <small class="text-body-secondary mb-0">HRMIS/ BPK <br>(14 Hari)</small>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </section>
+  <div class="d-flex justify-content-end px-4">
 	<div class="col-md-auto"><?php $pager->display() ?></div>
 </div>
 
@@ -277,6 +315,7 @@
 						                <?php endif; ?>
 
 						                <th class="text-center" <?= $item['kpi_2']=="" ? 'style="display:none"' : '' ?>><?= $item['kpi_2']; ?></th>
+                            <th class="text-center">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew. 8</th>
 						                <th class="text-center"><?= $item['kpi_3']; ?></th>
 						                <th class="text-center">HRMIS/BPK</th>
 						            </tr>
@@ -293,7 +332,6 @@
 						                    <td class="text-muted" style="font-size: 0.85rem;">
 						                        <?php $datetime = new DateTime($row->datetime); echo $datetime->format('d/m/Y'); ?>
 						                    </td>
-
 						                    <td>
 						                        <div class="d-flex flex-column">
 						                            <span class="fw-bold text-dark text-uppercase" style="font-size: 0.9rem; line-height: 1.2;">
@@ -304,7 +342,6 @@
 						                            </small>
 						                        </div>
 						                    </td>
-
 						                    <td>
 						                        <span class="badge rounded-pill bg-light text-secondary border px-3">
 						                            <?= ucwords($row->submodule) ?>
@@ -312,21 +349,77 @@
 						                    </td>
 
 						                    <?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
-						                        <td class="text-center fw-bold <?= ($row->kpi_1 > $item['kpi_1_count'] || $row->kpi_1 == 0) ? 'text-danger' : 'text-success' ?>">
-						                            <?= $row->kpi_1 ?>
+						                        <?php
+						                            $isZero1 = ((int)$row->kpi_1 === 0);
+						                            $class1  = $isZero1 ? 'text-muted' : (($row->kpi_1 > $item['kpi_1_count']) ? 'text-danger' : 'text-success');
+						                        ?>
+						                        <td class="text-center fw-bold <?= $class1 ?>">
+						                            <?= $isZero1 ? 'N/A' : $row->kpi_1 ?>
 						                        </td>
 						                    <?php endif; ?>
 
-						                    <td class="text-center" <?= $item['kpi_2']=="" ? 'style="display:none"' : '' ?>>
-						                        <?= $row->kpi_2 ?>
+						                    <?php
+						                    $kpi_class = '';
+						                    $has_kpi = in_array($rows[0]->m_id, array(4));
+						                    $isZero2 = ((int)$row->kpi_2 === 0);
+
+						                    if ($has_kpi) {
+						                        if ($isZero2) {
+						                            $kpi_class = 'text-muted fw-bold';
+						                        } else {
+						                            $kpi = (int)$row->kpi_2;
+						                            if ($row->m_id == 1) {
+						                                $kpi_class = ($kpi <= 5) ? 'text-success fw-bold' : 'text-danger fw-bold';
+						                            } elseif ($row->m_id == 3) {
+						                                $kpi_class = ($kpi <= 7) ? 'text-success fw-bold' : 'text-danger fw-bold';
+						                            } elseif ($row->m_id == 4) {
+						                                $kpi_class = ($kpi <= 14) ? 'text-success fw-bold' : 'text-danger fw-bold';
+						                            }
+						                        }
+						                    }
+						                    ?>
+
+						                    <?php if ($has_kpi): ?>
+						                        <td class="text-center <?= $kpi_class ?>">
+						                            <?= $isZero2 ? 'N/A' : $row->kpi_2 ?>
+						                        </td>
+						                    <?php else: ?>
+						                    <?php endif; ?>
+
+                                <?php
+                                $isZero5 = ((int)$row->kpi_5 === 0);
+
+                                if ($isZero5) {
+                                    $class5 = 'text-muted';
+                                } elseif ((int) $row->m_id === 1) {
+                                    $class5 = ($row->kpi_5 <= 5) ? 'text-success' : 'text-danger';
+                                } elseif ((int) $row->m_id === 3) {
+                                    $class5 = ($row->kpi_5 <= 10) ? 'text-success' : 'text-danger';
+                                }
+                                else {
+                                  $class5 = ($row->kpi_5 <= 14) ? 'text-success' : 'text-danger';
+                                }
+
+                                ?>
+
+                                <td class="<?= $class5 ?> fw-bold">
+                                    <?= $isZero5 ? 'N/A' : $row->kpi_5 ?>
+                                </td>
+
+                                <?php
+						                        $isZero3 = ((int)$row->kpi_3 === 0);
+						                        $class3  = $isZero3 ? 'text-muted' : (($row->kpi_3 > 7) ? 'text-danger' : 'text-success');
+						                    ?>
+						                    <td class="text-center fw-bold <?= $class3 ?>">
+						                        <?= $isZero3 ? 'N/A' : $row->kpi_3 ?>
 						                    </td>
 
-						                    <td class="text-center fw-bold <?= ($row->kpi_3 > 7 || $row->kpi_3 == 0) ? 'text-danger' : 'text-success' ?>">
-						                        <?= $row->kpi_3 ?>
-						                    </td>
-
-						                    <td class="text-center fw-bold <?= ($row->kpi_4 > 14 || $row->kpi_4 == 0) ? 'text-danger' : 'text-success' ?>">
-						                        <?= $row->kpi_4 ?>
+						                    <?php
+						                        $isZero4 = ((int)$row->kpi_4 === 0);
+						                        $class4  = $isZero4 ? 'text-muted' : (($row->kpi_4 > 14) ? 'text-danger' : 'text-success');
+						                    ?>
+						                    <td class="text-center fw-bold <?= $class4 ?>">
+						                        <?= $isZero4 ? 'N/A' : $row->kpi_4 ?>
 						                    </td>
 						                </tr>
 						            <?php endforeach; ?>

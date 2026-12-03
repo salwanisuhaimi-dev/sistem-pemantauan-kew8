@@ -158,6 +158,8 @@
   			        		<td></td>
   			        		<td></td>
   			        </tr>
+								<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
   			        <tr>
     			        <th rowspan="2">Surat</th>
     			        <th>Tarikh Surat</th>
@@ -204,7 +206,7 @@
 				<input type="submit" class="btn btn-primary float-end" value="Simpan">
 				<a href="<?=ROOT?>/transactions/display/<?= $row->id?>/prestasi" class="btn btn-danger float-start">Kembali</a>
 		    </form>
-		    <br>
+		    <br><br>
 	<?php else:?>
 	 	<h4>something went wrong</h4>
 	 <?php endif;?>

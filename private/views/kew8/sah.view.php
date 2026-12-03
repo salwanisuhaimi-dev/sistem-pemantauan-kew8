@@ -89,7 +89,7 @@
         font-size: 0.8rem;
     }
 
-		/* 1. Paksa border atas muncul balik dengan warna tema */
+	/* 1. Paksa border atas muncul balik dengan warna tema */
     .card {
         border: none !important; /* Kekalkan tiada border tepi/bawah */
         border-top: 4px solid #0d6efd !important; /* Tambah border tebal kat ATAS sahaja */
@@ -108,8 +108,6 @@
     }
 
     /* 3. Kalau nak warna border berbeza ikut jenis card (Optional) */
-    /* Contoh: Card Personnel warna Biru, Card Dokumen warna Hijau */
-
     .card-personnel { border-top-color: #0d6efd !important; }
     .card-document  { border-top-color: #198754 !important; }
     .card-record    { border-top-color: #ffc107 !important; }
@@ -119,112 +117,130 @@
 
 <?php if($data):?>
     <?php if(count($_POST) > 0): ?>
-	         <?php if(isset($_POST['hantar'])):?>
-		        <div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;"tabindex="-1" id="staticBackdrop" role="dialog">
-		            <div class="modal-dialog">
-    		             <div class="modal-content">
-     		                 <div class="modal-body">
-     			                    Dihantar
-      		                  </div>
-      		                  <div class="modal-footer">
-				                   <a href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link?>" class="btn btn-secondary">Tutup</a>
-      		                  </div>
-    		             </div>
-  		            </div>
+        <?php if(isset($_POST['hantar'])):?>
+            <div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;" tabindex="-1" id="staticBackdrop" role="dialog">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            Dihantar
+                        </div>
+                        <div class="modal-footer">
+                            <a href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link?>" class="btn btn-secondary">Tutup</a>
+                        </div>
+                    </div>
                 </div>
-	            <?php else: ?>
-	                   <div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;"tabindex="-1" id="staticBackdrop" role="dialog">
-		                  <div class="modal-dialog">
-    		                  <div class="modal-content">
-     		                     <div class="modal-body">
-     			                    Disimpan
-      		                     </div>
-      		                     <div class="modal-footer">
-				                    <a href="<?= ROOT?>/kew8/sah/<?= $data['transaction']->link?>/<?= $data['file']->id ?>" class="btn btn-secondary">Tutup</a>
-      		                     </div>
-    		                  </div>
-  		                  </div>
-                       </div>
-		          <?php endif;?>
+            </div>
+        <?php else: ?>
+            <div class="offcanvas modal d-block p-1" style="background-color: #000000ab; visibility: visible;" tabindex="-1" id="staticBackdrop" role="dialog">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            Disimpan
+                        </div>
+                        <div class="modal-footer">
+                            <a href="<?= ROOT?>/kew8/sah/<?= $data['transaction']->link?>/<?= $data['file']->id ?><?= !empty($isAdminMode) ? '?admin=1' : '' ?>" class="btn btn-secondary">Tutup</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endif;?>
     <?php endif;?>
 
-<div class="container-fluid p-4 shadow mx-auto mt-2" style="max-width: 1500px;">
+    <div class="container-fluid p-4 shadow mx-auto mt-2" style="max-width: 1500px;">
 
-	<form method="post">
-		<div class="card">
-			<div class="card-header">
-				Kew. 8
-			</div>
-            <?php if (!empty($data['transaction']->submodule)):?>
-                <div class="card-header" style="background-color: #ffffff">
-                    <span><?= $data['transaction']->submodule?></span>
-                </div>
+        <form method="post">
+            <?php if (!empty($isAdminMode)): ?>
+                <!--<input type="hidden" name="is_admin_mode" value="1">
+                <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
+                    <i class="fa fa-user-cog me-2"></i>
+                    <div>
+                        <strong>Mod Kemaskini Pentadbir:</strong> Perubahan dan pengiraan KPI akan disimpan secara terus tanpa menghantar notifikasi emel baharu.
+                    </div>
+                </div>-->
             <?php endif; ?>
-            <div class="class-body">
-                <table class="table table-borderless">
-                    <tr>
-                        <th>Penyedia</th>
-                        <th>Penyemak</th>
-                        <th>Pengesah</th>
-                    </tr>
-                    <tr>
-                        <td>
-                            <input disabled type="text" class="form-control" value="<?=ucwords($data['file']->penyedia_name)?>">
-                        </td>
-                        <td>
-                            <input disabled type="text" class="form-control" value="<?=ucwords($data['file']->penyemak_name)?>">
-                        </td>
-                        <td>
-                            <input disabled type="text" class="form-control" value="<?=ucwords($data['file']->pengesah_name)?>">
-                        </td>
-                    </tr>
-                    <tr>
-                        <th>Tarikh Disediakan</th>
-                        <th>Tarikh Disemak</th>
-                        <th>Tarikh Disahkan</th>
-                    </tr>
-                    <tr>
-                        <td>
-                            <input class="form-control" type="date" disabled value="<?= $data['file']->tarikh_disediakan?>">
-                        </td>
-                        <td>
-                            <input type="date" class="form-control" value="<?= $data['file']->tarikh_disemak?>" disabled >
-                            <input hidden type="date" id="tarikh_disemak" class="form-control" id="tarikh_disemak" value="<?= $data['file']->tarikh_disemak?>">
-                        </td>
-                        <td>
-                            <input class="form-control" type="date" name="tarikh_disahkan" id="tarikh_disahkan" value="<?= $data['file']->tarikh_disahkan ?>" min="<?= date('Y-m-d'); ?>">
-                        </td>
-                    </tr>
-                    <tr>
-                        <td colspan="3">
-                           <?= $data['file']->kategori ?>
-                        </td>
-                    </tr>
-                </table>
-            </div>
 
-		</div><br>
-				<a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link ?>">Kembali</a>
-
-                <?php if ($data['file']->tarikh_disahkan == "0000-00-00"): ?>
-
-                        <input name="sah" type="submit" class="btn btn-primary float-end"  value="Simpan">
-
-                <?php elseif ($data['file']->kategori == "Tindakan Sektor W" && $data['file']->tarikh_disahkan != "0000-00-00" && $data['file']->tarikh_hantar_dari_s == "0000-00-00"):?>
-
-                        <input name="hantar" type="submit" class="btn btn-primary float-end mx-2" value="Hantar">
-                		    <input name="sah" type="submit" class="btn btn-primary float-end" value="Simpan">
-
+            <div class="card">
+                <div class="card-header">
+                    Kew. 8
+                </div>
+                <?php if (!empty($data['transaction']->submodule)):?>
+                    <div class="card-header" style="background-color: #ffffff">
+                        <span><?= $data['transaction']->submodule?></span>
+                    </div>
                 <?php endif; ?>
-		</form>
+                <div class="class-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>Penyedia</th>
+                            <th>Penyemak</th>
+                            <th>Pengesah</th>
+                        </tr>
+                        <tr>
+                            <td>
+                                <input disabled type="text" class="form-control" value="<?=ucwords($data['file']->penyedia_name)?>">
+                            </td>
+                            <td>
+                                <input disabled type="text" class="form-control" value="<?=ucwords($data['file']->penyemak_name)?>">
+                            </td>
+                            <td>
+                                <input disabled type="text" class="form-control" value="<?=ucwords($data['file']->pengesah_name)?>">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Tarikh Disediakan</th>
+                            <th>Tarikh Disemak</th>
+                            <th>Tarikh Disahkan</th>
+                        </tr>
+                        <tr>
+                            <td>
+                                <input class="form-control" type="date" disabled value="<?= $data['file']->tarikh_disediakan?>">
+                            </td>
+                            <td>
+                                <input type="date" class="form-control" value="<?= $data['file']->tarikh_disemak?>" disabled>
+                                <input hidden type="date" id="tarikh_disemak" class="form-control" value="<?= $data['file']->tarikh_disemak?>">
+                            </td>
+                            <td>
+                                <input class="form-control" type="date" name="tarikh_disahkan" id="tarikh_disahkan" value="<?= $data['file']->tarikh_disahkan ?>" <?= empty($isAdminMode) ? 'min="' . date('Y-m-d') . '"' : '' ?>>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                <?= $data['file']->kategori ?>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div><br>
 
-		<?php endif;?>
-	</div>
+            <a class="btn btn-danger" href="<?= ROOT?>/transactions/display/<?= $data['transaction']->id?>/<?= $data['transaction']->link ?>">Kembali</a>
+
+            <?php if (!empty($isAdminMode)): ?>
+
+                <input name="hantar" type="submit" class="btn btn-primary float-end mx-2" value="Hantar">
+                <input name="sah" type="submit" class="btn btn-primary float-end" value="Simpan">
+
+            <?php elseif ($data['file']->tarikh_disahkan == "0000-00-00"): ?>
+
+                <input name="sah" type="submit" class="btn btn-primary float-end" value="Simpan">
+
+            <?php elseif ($data['file']->kategori == "Tindakan Sektor W" && $data['file']->tarikh_disahkan != "0000-00-00" && $data['file']->tarikh_hantar_dari_s == "0000-00-00"):?>
+
+                <input name="hantar" type="submit" class="btn btn-primary float-end mx-2" value="Hantar">
+                <input name="sah" type="submit" class="btn btn-primary float-end" value="Simpan">
+
+            <?php endif; ?>
+        </form>
+
+    </div>
+<?php endif;?>
+
 <script type="text/javascript">
+    const isAdminMode = <?= !empty($isAdminMode) ? 'true' : 'false' ?>;
+    let dtFrom = document.querySelector('#tarikh_disemak')?.value;
+    let tarikhDisahkan = document.querySelector('#tarikh_disahkan');
 
-       let dtFrom = document.querySelector('#tarikh_disemak').value;
-
-       tarikh_disahkan.min = new Date(dtFrom).toISOString().split("T")[0];
-
+    if (!isAdminMode && dtFrom && dtFrom !== "0000-00-00" && tarikhDisahkan) {
+        tarikhDisahkan.min = new Date(dtFrom).toISOString().split("T")[0];
+    }
 </script>
 <?php $this->view('includes/footer')?>

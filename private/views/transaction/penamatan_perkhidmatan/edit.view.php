@@ -155,6 +155,8 @@
 
   			        		</td>
   			        </tr>
+								<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
 								<tr>
   			    	    <th id="label1">Tarikh Dokumen Diterima</th>
   			    	    <td><input id="tarikh_dokumen_lengkap" type="date" class="form-control" name="tarikh_dokumen_lengkap" value="<?= $row->tarikh_dokumen_lengkap ?>" 							<?php if ($data['row']->submodule === "Peletakan Jawatan"): ?>

@@ -19,6 +19,7 @@ class Transaction extends Model
 		'col_7',
 		'col_8',
 		'col_9',
+		'tarikh_terima_fail',
 		'tarikh_dokumen_lengkap',
 		'hrmis',
 		'tarikh_hrmis',
@@ -30,7 +31,8 @@ class Transaction extends Model
 		'kpi_1',
 		'kpi_2',
 		'kpi_3',
-		'kpi_4'
+		'kpi_4',
+		'kpi_5'
 	];
 
 	public $displayName = 'Transaksi';

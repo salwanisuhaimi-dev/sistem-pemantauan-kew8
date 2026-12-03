@@ -78,6 +78,9 @@
     			</td>
   			</tr>
 
+				<?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
+
+
 					<tr>
     	        <th rowspan="2" class="">Tempoh (Hari)</th>
     	        <td class="fw-semibold text-secondary">

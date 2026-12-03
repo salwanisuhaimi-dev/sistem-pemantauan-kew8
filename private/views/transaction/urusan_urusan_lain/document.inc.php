@@ -59,6 +59,8 @@
 					<td></td>
 					<td></td>
 				</tr>
+				<?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
+
   			<tr>
   			    <th>Tarikh Dokumen Lengkap</th>
   			    <td>

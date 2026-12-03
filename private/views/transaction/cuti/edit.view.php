@@ -160,6 +160,8 @@
   			        	  <th>Nyatakan</th>
   			        	  <td colspan="2"><input type="text" style="text-transform: uppercase;" class="form-control" name="others" value=""></td>
   			        </tr>
+								<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
   			        <tr>
     			        <th rowspan="2">Dokumen</th>
     			        <th>Tarikh Terima Dokumen</th>

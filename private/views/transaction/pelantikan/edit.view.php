@@ -155,6 +155,8 @@
 
   			        		</td>
   			        </tr>
+								<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
   			        <tr style="display: none" id="row_sandangan">
   			        	<th>Tarikh Sandangan Selesai</th>
     			        <td>Tarikh<br><input  class="form-control" type="date" name="col_7" value="<?= $row->col_7 ?>"></td>

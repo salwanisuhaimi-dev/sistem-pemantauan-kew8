@@ -25,9 +25,9 @@
 			</tr>
 			<tr>
     			<th rowspan="2">Surat</th>
-    			<td>Tarikh Terima Surat</td>
-    			<td>Tarikh Surat</td>
-    			<td>Tarikh Kuatkuasa Surat</td>
+    			<td class="fw-semibold text-secondary">Tarikh Terima Surat</td>
+    			<td class="fw-semibold text-secondary">Tarikh Surat</td>
+    			<td class="fw-semibold text-secondary">Tarikh Kuatkuasa Surat</td>
   			</tr>
   			<tr>
     			<td>
@@ -40,6 +40,8 @@
 					<input readonly class="form-control" type="text" value="<?= $data['row']->col_3!="0000-00-00"?get_date($data['row']->col_3):'';?>">
     			</td>
   			</tr>
+				<?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
+
 			<tr>
   			    <th>Tarikh Dokumen Lengkap</th>
   			    <td>

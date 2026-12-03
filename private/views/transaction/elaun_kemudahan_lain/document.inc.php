@@ -12,6 +12,11 @@
 <div class="card gap mt-4 col-md-11 mx-auto mb-4" style="max-width: 1500px">
      <div class="card-header">
 	<span>DOKUMEN</span>
+	<?php if (Auth::is_Admin()): ?>
+			<a class="btn btn-sm btn-outline-secondary border-0" href="<?= ROOT ?>/transactions/edit/elaun_kemudahan_lain/<?= $data['row']->id ?>?admin=1">
+					<i class="fa fa-user-cog"></i> Kemaskini Pentadbir
+			</a>
+	<?php endif; ?>
 	     <?php if($data['row']->user_id == Auth::getUser_id()): ?>
 	     	    <a class="float-end" style="font-size: 20px" href="<?=ROOT?>/transactions/edit/elaun_kemudahan_lain/<?=$data['row']->id?>">
 			<i class="fa fa-edit"></i>
@@ -62,23 +67,36 @@
     	        </td>
 
   	     </tr>
-  	     <tr>
-  		   <th>Tarikh Dokumen Lengkap</th>
-  	        <td>
-  	           <input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
-  	        </td>
-  	        <td></td>
+				 <?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
 
-  	     </tr>
-  	     <tr>
-    	        <th rowspan="2">Tempoh (Hari)</th>
+				 <tr>
+						 <th rowspan="2" class="">Tarikh Dokumen Lengkap</th>
+						 <td class="fw-semibold text-secondary">Tarikh</td>
+						 <td></td>
+				 </tr>
+				 <tr>
+						 <td>
+								 <input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
+						 </td>
+						 <td></td>
+				 </tr>
+				 <tr>
+    	        <th rowspan="4">Tempoh (Hari)</th>
     	        <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Kelulusan</td>
     	        <td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_1 ?>"></td>
     	     </tr>
+					 <tr>
+							<td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8</td>
+							<td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_5 ?>"></td>
+				 </tr>
     	     <tr>
     	        <td class="fw-semibold text-secondary">Tarikh Kelulusan ke Tarikh Sah Kew.8</td>
     	        <td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_3 ?>"></td>
   	     </tr>
+				 <tr>
+						<td class="fw-semibold text-secondary">HRMIS/ BPK</td>
+						<td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_4 ?>"></td>
+			 </tr>
 	</table>
      </div>
 

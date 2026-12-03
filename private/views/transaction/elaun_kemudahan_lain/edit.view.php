@@ -144,11 +144,14 @@
   			        		<td colspan="2">
   			        			<textarea name="submodule" id="elaun_input" required class="form-control" placeholder="Nyatakan Elaun dan Kemudahan Lain" style="text-transform: uppercase; height: 100px" onkeyup="toggleDateField()"><?= $row->submodule?></textarea>
   			        		</td>
+										<td></td>
   			        </tr>
+								<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
   			        <tr>
     			        <th rowspan="2">Dokumen</th>
-    			        <td>Tarikh Terima Dokumen</td>
-    			        <td id="label_tarikh_kelulusan">
+    			        <td><b>Tarikh Terima Dokumen</b></td>
+    			        <td id="label_tarikh_kelulusan"><b>
 										<?php
 										    // Tukar data dari database ke huruf kecil
 										    $sub = strtolower($data['row']->submodule);
@@ -159,8 +162,9 @@
 										    } else {
 										        echo "Tarikh Kelulusan";
 										    }
-										?>
+										?></b>
 									</td>
+									<td></td>
   			        </tr>
   			        <tr>
     			        <td>
@@ -169,6 +173,7 @@
     			        <td>
     				       <input  class="form-control" type="date" name="col_2" value="<?= $row->col_2 ?>">
     			        </td>
+									<td></td>
   			        </tr>
 
 		        </table>
@@ -177,7 +182,7 @@
 				<input type="submit" class="btn btn-primary float-end" value="Simpan">
 				<a href="<?=ROOT?>/transactions/display/<?= $row->id?>/elaun_kemudahan_lain" class="btn btn-danger float-start">Kembali</a>
 		    </form>
-		    <br>
+		    <br><br>
 
 	<?php else:?>
 	 	<h4>something went wrong</h4>

@@ -93,8 +93,21 @@ class Transactions extends Controller
       return $prefix . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
   }
 
-  public function to_record($id, $tarikh_selesai_proses, $tarikh_bpk, $tarikh_hrmis, $hrmis)
+  public function to_record($id, $tarikh_kembali_fail, $tarikh_bpk, $tarikh_hrmis, $hrmis)
   {
+      // Validate minimum date against $tarikh_kembali_fail
+      if ($tarikh_kembali_fail && $tarikh_kembali_fail !== "0000-00-00") {
+          $minTime = strtotime($tarikh_kembali_fail);
+
+          if ($tarikh_bpk !== "0000-00-00" && strtotime($tarikh_bpk) < $minTime) {
+              return ['status' => false, 'message' => 'Tarikh BPK tidak boleh kurang daripada ' . date('d/m/Y', $minTime) . '.'];
+          }
+
+          if ($hrmis != 1 && $tarikh_hrmis !== "0000-00-00" && strtotime($tarikh_hrmis) < $minTime) {
+              return ['status' => false, 'message' => 'Tarikh HRMIS tidak boleh kurang daripada ' . date('d/m/Y', $minTime) . '.'];
+          }
+      }
+
       $transaction = new Transaction();
       $days = null;
       $status = "Belum Rekod";
@@ -108,16 +121,13 @@ class Transactions extends Controller
       } else {
           // Isi BPK dan Tarikh HRMIS
           if ($tarikh_bpk !== "0000-00-00" && $tarikh_hrmis !== "0000-00-00") {
-              $endDate = (strtotime($tarikh_bpk) > strtotime($tarikh_hrmis)) ? $tarikh_bpk : $tarikh_hrmis;
+              $endDate = (strtotime($tarikh_bpk) < strtotime($tarikh_hrmis)) ? $tarikh_bpk : $tarikh_hrmis;
           }
       }
 
-      if ($endDate && $tarikh_selesai_proses && $tarikh_selesai_proses !== "0000-00-00") {
-          $date1 = new DateTime($tarikh_selesai_proses);
-          $date2 = new DateTime($endDate);
-
-          $start = ($date1 <= $date2) ? $date1 : $date2;
-          $end   = ($date1 <= $date2) ? $date2 : $date1;
+      if ($endDate && $tarikh_kembali_fail && $tarikh_kembali_fail !== "0000-00-00") {
+          $start = new DateTime($tarikh_kembali_fail);
+          $end   = new DateTime($endDate);
 
           $end->modify('+1 day');
 
@@ -150,6 +160,8 @@ class Transactions extends Controller
       ];
 
       $transaction->update($id, $updateData);
+
+      return ['status' => true, 'message' => 'Rekod berjaya disimpan.'];
   }
 
   function index($link = null)
@@ -384,9 +396,14 @@ class Transactions extends Controller
                          ";
       }
 
+      if (Auth::pengesah())
+      {
+
+      }
+
       $query   = "
                  SELECT
-                    t.datetime, pr.file_no, p.name as p_name, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.transaction_id,
+                    t.datetime, pr.file_no, p.name as p_name, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.kpi_5, t.transaction_id,
                     t.id as t_id,
                     m.link, m.name as m_name, m.id as m_id
                  FROM transactions t
@@ -427,7 +444,6 @@ class Transactions extends Controller
                       SELECT COUNT(*) AS count
                       FROM transactions $pQuery
                       WHERE transaction_id IN ($transactionIDs)
-                      AND $kpiField NOT IN ('0')
                       $dateFilter $pCountFilter";
 
           return [
@@ -444,8 +460,22 @@ class Transactions extends Controller
 
       switch ($id) {
 
+          case "1":
+          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5);
+          $result5a = $result5['a'];
+          $result5b = $result5['b'];
+          $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+          $result3 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_3", 7);
+          $result3a = $result3['a'];
+          $result3b = $result3['b'];
+          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5);
+
+          break;
+
           case "3":
           $kpi_3 = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
+          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 10);
+
           break;
 
           case "4":   // CUTI
@@ -454,6 +484,8 @@ class Transactions extends Controller
           $result2b = $result2['b'];
           $kpi_2 = "Tarikh Terima Dokumen ke Tarikh Kemuka SPECK (14 Hari)";
           $kpi_3 = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
+          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14);
+
           break;
 
           case "6":   // PENAMATAN PERKHIDMATAN
@@ -470,8 +502,10 @@ class Transactions extends Controller
 
           default:
           $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14);
+
           break;
-    }
+      }
 
     // KPI 1 query
     $result1 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_1", $kpi_1_count);
@@ -488,6 +522,9 @@ class Transactions extends Controller
     $result4a = $result4['a'];
     $result4b = $result4['b'];
 
+    $result5a = $result5['a'];
+    $result5b = $result5['b'];
+
     $count = [
         'result1a' => $result1a,
         'result1b' => $result1b,
@@ -496,14 +533,16 @@ class Transactions extends Controller
         'result3a' => $result3a,
         'result3b' => $result3b,
         'result4a' => $result4a,
-        'result4b' => $result4b
+        'result4b' => $result4b,
+        'result5a' => $result5a,
+        'result5b' => $result5b
     ];
 
     $item = [
         'kpi_1' => $kpi_1,
         'kpi_1_count' => $kpi_1_count,
         'kpi_2' => $kpi_2,
-        'kpi_3' => $kpi_3
+        'kpi_3' => $kpi_3,
     ];
 
          if (isset($_GET['export']))
@@ -594,6 +633,18 @@ class Transactions extends Controller
     {
       $this->redirect('/login');
     }
+
+    if (!empty($_SERVER['HTTP_REFERER'])) {
+        $referer = $_SERVER['HTTP_REFERER'];
+        $currentPage = ROOT . "/transactions/display/{$id}";
+
+        // Only update the back URL if they came from a DIFFERENT page (not refreshing or submitting a form on B)
+        if (strpos($referer, $currentPage) === false) {
+            $_SESSION['back_url'] = $referer;
+        }
+    }
+
+    $data['back_url'] = $_SESSION['back_url'] ?? (ROOT . "/transactions/{$link}");
 
 		$module   = new Module();
 		$module   = $module->first('link', $link);
@@ -857,6 +908,8 @@ class Transactions extends Controller
       $this->redirect('/login');
     }
 
+    $isAdminMode = (isset($_GET['admin']) && $_GET['admin'] == '1' && Auth::is_Admin());
+
 		$module   = new Module();
 		$module   = $module->first('link', $link);
 
@@ -882,110 +935,233 @@ class Transactions extends Controller
 
     $penempatan = $data[0]->penempatan;
 
-		if($link == "pertukaran")
-		{
+    if ($link == "pertukaran") {
+            if (count($_POST) > 0) {
+                if (empty($_POST['submodule'])) {
+                    $errors[] = "Pilih Pertukaran";
+                }
 
-			if(count($_POST) > 0)
- 			{
- 				if(empty($_POST['submodule']))
- 				{
- 					$errors[] = "Pilih Pertukaran";
- 				}
+                if ($_POST['submodule'] == "Pertukaran Masuk") {
+                    $transaction = new Transaction();
 
- 				if($_POST['submodule'] == "Pertukaran Masuk")
-				{
- 			  		$transaction = new Transaction();
+                    $input['submodule'] = $_POST['submodule'];
+                    $input['col_1']     = $_POST['tarikh_sandangan_selesai'];
+                    $input['col_2']     = $_POST['tarikh_surat_sap'];
+                    $input['col_3']     = $_POST['tarikh_terima_sap'];
+                    $input['col_4']     = $_POST['tarikh_kuatkuasa_sap'];
+                    $input['col_5']     = $_POST['tarikh_terima_lpc'];
+                    $input['col_6']     = $_POST['tarikh_memo'];
+                    $input['col_7']     = $_POST['tarikh_terima_memo'];
+                    $input['tarikh_terima_fail']     = $_POST['tarikh_terima_fail'];
 
-			  		$input['submodule'] = $_POST['submodule'];
-			  		$input['col_1'] 	= $_POST['tarikh_sandangan_selesai'];
-			  		$input['col_2'] 	= $_POST['tarikh_surat_sap'];
-			  		$input['col_3'] 	= $_POST['tarikh_terima_sap'];
-			  		$input['col_4'] 	= $_POST['tarikh_kuatkuasa_sap'];
-			  		$input['col_5'] 	= $_POST['tarikh_terima_lpc'];
-			  		$input['col_6'] 	= $_POST['tarikh_memo'];
-			  		$input['col_7'] 	= $_POST['tarikh_terima_memo'];
-			  		$input['col_8'] 	= $_POST['tarikh_terima_fail'];
+                    if ($penempatan == "Hakiki") {
+                        $array = array($input['col_1'], $input['col_3'], $input['col_5'], $input['col_7'], $input['tarikh_terima_fail']);
+                    } else {
+                        $array = array($input['col_1'], $input['col_3'], $input['col_5'], $input['tarikh_terima_fail']);
+                    }
 
-			  		if($penempatan == "Hakiki")
-			  		{
-			  			$array = array($input['col_1'], $input['col_3'], $input['col_5'], $input['col_7'], $input['col_8']);
-			  		}
-			  		else
-			  		{
-			  			$array = array($input['col_1'], $input['col_3'], $input['col_5'], $input['col_8']);
-			  		}
+                    if (in_array("", $array) || in_array("0000-00-00", $array)) {
+                        $input['tarikh_dokumen_lengkap'] = "0000-00-00";
+                    } else {
+                        $input['tarikh_dokumen_lengkap'] = max($array);
+                    }
 
+                    $transaction->update($id, $input);
+                }
 
-			  		if (in_array("", $array)) {
-				 		$input['tarikh_dokumen_lengkap'] = "0000-00-00";
-			  		} else {
-				 		$input['tarikh_dokumen_lengkap'] = max($array);
-			  		}
+                if ($_POST['submodule'] == "Pertukaran Keluar") {
+                    $transaction = new Transaction();
 
- 			  		$transaction->update($id, $input);
+                    $input['submodule'] = $_POST['submodule'];
+                    $input['col_2']     = $_POST['tarikh_surat_sap'];
+                    $input['col_3']     = $_POST['tarikh_terima_sap'];
+                    $input['col_4']     = $_POST['tarikh_kuatkuasa_sap'];
+                    $input['col_5']     = $_POST['tarikh_surat_kelulusan_penangguhan'];
+                    $input['col_6']     = $_POST['tarikh_terima_surat_kelulusan_penangguhan'];
+                    $input['tarikh_terima_fail'] = $_POST['tarikh_terima_fail'];
+                    $input['col_9']     = $_POST['option'];
 
- 				}
+                    $array = array($input['col_3'], $input['col_6'], $input['tarikh_terima_fail']);
 
- 				if($_POST['submodule'] == "Pertukaran Keluar")
-				{
- 			  		$transaction = new Transaction();
+                    if (in_array("0000-00-00", $array)) {
+                        $input['tarikh_dokumen_lengkap'] = "0000-00-00";
+                    } else {
+                        $input['tarikh_dokumen_lengkap'] = max($array);
+                    }
 
-			  		$input['submodule'] = $_POST['submodule'];
-			  		$input['col_2'] 	  = $_POST['tarikh_surat_sap'];
-			  		$input['col_3'] 	  = $_POST['tarikh_terima_sap'];
-			  		$input['col_4'] 	  = $_POST['tarikh_kuatkuasa_sap'];
-			  		$input['col_5'] 	  = $_POST['tarikh_surat_kelulusan_penangguhan'];
-			  		$input['col_6'] 	  = $_POST['tarikh_terima_surat_kelulusan_penangguhan'];
-			  		$input['col_9']     = $_POST['option'];
+                    $transaction->update($id, $input);
+                }
 
+                if ($_POST['submodule'] == "Pertukaran Dalaman") {
+                    $transaction = new Transaction();
 
-			  		$array = array($input['col_3'], $input['col_6']);
+                    $input['submodule'] = $_POST['submodule'];
+                    $input['col_2']     = $_POST['tarikh_surat_sap'];
+                    $input['col_3']     = $_POST['tarikh_terima_sap'];
+                    $input['col_4']     = $_POST['tarikh_kuatkuasa_sap'];
+                    $input['tarikh_terima_fail'] = $_POST['tarikh_terima_fail'];
 
-			  		if (in_array("0000-00-00", $array)) {
-				 		$input['tarikh_dokumen_lengkap'] = "0000-00-00";
-			  		} else {
-				 		$input['tarikh_dokumen_lengkap'] = max($array);
-			  		}
+                    $array = array($input['col_3'], $input['tarikh_terima_fail']);
 
- 			  		$transaction->update($id, $input);
+                    if (in_array("", $array) || in_array("0000-00-00", $array)) {
+                        $input['tarikh_dokumen_lengkap'] = "0000-00-00";
+                    } else {
+                        $input['tarikh_dokumen_lengkap'] = max($array);
+                    }
 
- 				}
+                    $transaction->update($id, $input);
+                }
 
- 				if($_POST['submodule'] == "Pertukaran Dalaman")
-				{
- 			  		$transaction = new Transaction();
+                // Semak jika wujud rekod KEW. 8 dan kemaskini kpi_2 & kpi_3 dalam jadual transactions
+                $transaction_id = $data[0]->transaction_id;
 
-			  		$input['submodule'] = $_POST['submodule'];
-			  		$input['col_2'] 	   = $_POST['tarikh_surat_sap'];
-			  		$input['col_3'] 	   = $_POST['tarikh_terima_sap'];
-			  		$input['col_4'] 	   = $_POST['tarikh_kuatkuasa_sap'];
+                $file = new File();
+                $prevFileData = $file->query(
+                    "select * from files where transaction_id = :transaction_id order by tarikh_disediakan asc limit 1",
+                    ['transaction_id' => $transaction_id]
+                );
+                $prevFileData = isset($prevFileData[0]) ? $prevFileData[0] : [];
 
-				 	$input['tarikh_dokumen_lengkap'] = $_POST['tarikh_terima_sap'];
+                if (isset($prevFileData) && $prevFileData && isset($input['tarikh_dokumen_lengkap']) && $input['tarikh_dokumen_lengkap'] != "0000-00-00") {
+                    $tarikh_dokumen_lengkap = $input['tarikh_dokumen_lengkap'];
+                    $tarikh_disediakan      = $prevFileData->tarikh_disediakan;
 
- 			  		$transaction->update($id, $input);
+                    $holiday  = new Holiday();
+                    $holidays = $holiday->findAll();
 
- 				}
-			}
-		}
+                    $dates = [];
+                    if ($holidays) {
+                        foreach ($holidays as $holiday) {
+                            $dates[] = $holiday->date;
+                        }
+                    }
 
-		if($link == "prestasi")
-		{
-			if(count($_POST) > 0)
- 			{
- 			    $transaction = new Transaction();
+                    // 1. Kira KPI 2 (tarikh_dokumen_lengkap -> tarikh_disediakan)
+                    $start = new DateTime($tarikh_dokumen_lengkap);
+                    $end   = new DateTime($tarikh_disediakan);
+                    $end->modify('+1 day');
 
- 			     if($_POST['submodule'] == "Pemangkuan")
- 			     {
- 			  	     $_POST['tarikh_dokumen_lengkap'] = $_POST['col_5'];
- 			     } else {
- 			  	     $tarikh_terima_surat = $_POST['col_2'];
- 			  	     $_POST['tarikh_dokumen_lengkap'] = $tarikh_terima_surat;
- 			     }
+                    $interval = $end->diff($start);
+                    $days     = $interval->days;
+                    $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
 
- 			     $transaction->update($id, $_POST);
+                    foreach ($period as $dt) {
+                        $curr = $dt->format('D');
+                        if ($curr == 'Sat' || $curr == 'Sun') {
+                            $days--;
+                        } elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                            $days--;
+                        }
+                    }
 
- 			}
-		}
+                    $to_add['kpi_2'] = $days;
+
+                    // 2. Kira KPI 3 jika tarikh_disahkan sudah wujud (tarikh_dokumen_lengkap -> tarikh_disahkan)
+                    if (!empty($prevFileData->tarikh_disahkan) && $prevFileData->tarikh_disahkan != "0000-00-00") {
+                        $start3 = new DateTime($tarikh_dokumen_lengkap);
+                        $end3   = new DateTime($prevFileData->tarikh_disahkan);
+                        $end3->modify('+1 day');
+
+                        $interval3 = $end3->diff($start3);
+                        $days3     = $interval3->days;
+                        $period3   = new DatePeriod($start3, new DateInterval('P1D'), $end3);
+
+                        foreach ($period3 as $dt) {
+                            $curr = $dt->format('D');
+                            if ($curr == 'Sat' || $curr == 'Sun') {
+                                $days3--;
+                            } elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                                $days3--;
+                            }
+                        }
+
+                        $to_add['kpi_3'] = $days3;
+                    }
+
+                    $transaction->update($id, $to_add);
+                }
+
+                // Muat semula data terkini untuk paparan
+                $data = $transaction->query($query);
+            }
+    }
+
+    if ($link == "prestasi") {
+            if (count($_POST) > 0) {
+                $transaction = new Transaction();
+
+                // 1. Dapatkan tarikh asas mengikut submodule
+                if ($_POST['submodule'] == "Pemangkuan") {
+                    $tarikh_asas = $_POST['col_5'] ?? '';
+                } else {
+                    $tarikh_terima_surat = $_POST['col_2'] ?? '';
+                    $tarikh_asas = $tarikh_terima_surat;
+                }
+
+                $tarikh_terima_fail = $_POST['tarikh_terima_fail'] ?? '';
+
+                // 2. Pastikan kedua-dua tarikh wujud DAN bukan tarikh sifar (0000-00-00)
+                $is_asas_valid = !empty($tarikh_asas) && $tarikh_asas !== '0000-00-00' && $tarikh_asas !== '00/00/0000';
+                $is_fail_valid = !empty($tarikh_terima_fail) && $tarikh_terima_fail !== '0000-00-00' && $tarikh_terima_fail !== '00/00/0000';
+
+                if ($is_asas_valid && $is_fail_valid) {
+                    $ts_asas = strtotime(str_replace('/', '-', $tarikh_asas));
+                    $ts_fail = strtotime(str_replace('/', '-', $tarikh_terima_fail));
+
+                    $_POST['tarikh_dokumen_lengkap'] = ($ts_fail > $ts_asas) ? $tarikh_terima_fail : $tarikh_asas;
+                } else {
+                    // Jika salah satu kosong atau 0000-00-00, set kepada 0000-00-00
+                    $_POST['tarikh_dokumen_lengkap'] = '0000-00-00';
+                }
+
+                // Semak jika wujud rekod KEW. 8 yang telah disahkan dan kira semula kpi_3 (kecuali PGT yang bergantung pada tarikh_disediakan)
+                if ($isAdminMode && $_POST['submodule'] != "PGT" && !empty($_POST['tarikh_dokumen_lengkap']) && $_POST['tarikh_dokumen_lengkap'] != "0000-00-00") {
+                    $transaction_id = $data[0]->transaction_id;
+
+                    $file = new File();
+                    $prevFileData = $file->query(
+                        "select * from files where transaction_id = :transaction_id order by tarikh_disediakan asc limit 1",
+                        ['transaction_id' => $transaction_id]
+                    );
+                    $prevFileData = isset($prevFileData[0]) ? $prevFileData[0] : [];
+
+                    if (!empty($prevFileData) && !empty($prevFileData->tarikh_disahkan) && $prevFileData->tarikh_disahkan != "0000-00-00") {
+                        $start = new DateTime($_POST['tarikh_dokumen_lengkap']);
+                        $end   = new DateTime($prevFileData->tarikh_disahkan);
+                        $end->modify('+1 day');
+
+                        $interval = $end->diff($start);
+                        $days     = $interval->days;
+                        $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
+                        $holiday  = new Holiday();
+                        $holidays = $holiday->findAll();
+
+                        $dates = [];
+                        if ($holidays) {
+                            foreach ($holidays as $h) {
+                                $dates[] = $h->date;
+                            }
+                        }
+
+                        foreach ($period as $dt) {
+                            $curr = $dt->format('D');
+                            if ($curr == 'Sat' || $curr == 'Sun') {
+                                $days--;
+                            } elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                                $days--;
+                            }
+                        }
+
+                        $_POST['kpi_3'] = $days;
+                    }
+                }
+
+                $transaction->update($id, $_POST);
+
+                // Muat semula data terkini untuk paparan
+                $data = $transaction->query($query);
+            }
+    }
 
     if($link == "cuti")
 		{
@@ -1004,10 +1180,23 @@ class Transactions extends Controller
 				}
 
 
- 				$tarikh_terima_dokumen           = $_POST['col_1'];
-        $tarikh_kelulusan_dokumen        = $_POST['col_2'];
-        $tarikh_SPECK                    = $_POST['col_3'];
- 				$_POST['tarikh_dokumen_lengkap'] = $tarikh_terima_dokumen;
+        $tarikh_kelulusan_dokumen   = $_POST['col_2'];
+        $tarikh_SPECK               = $_POST['col_3'];
+
+        $tarikh_terima_dokumen      = $_POST['col_1'] ?? '';
+        $tarikh_terima_fail         = $_POST['tarikh_terima_fail'] ?? '';
+
+        $is_dokumen_valid = !empty($tarikh_terima_dokumen) && $tarikh_terima_dokumen !== '0000-00-00' && $tarikh_terima_dokumen !== '00/00/0000';
+        $is_fail_valid    = !empty($tarikh_terima_fail) && $tarikh_terima_fail !== '0000-00-00' && $tarikh_terima_fail !== '00/00/0000';
+
+        if ($is_dokumen_valid && $is_fail_valid) {
+            $ts_dokumen = strtotime(str_replace('/', '-', $tarikh_terima_dokumen));
+            $ts_fail    = strtotime(str_replace('/', '-', $tarikh_terima_fail));
+
+            $_POST['tarikh_dokumen_lengkap'] = ($ts_fail > $ts_dokumen) ? $tarikh_terima_fail : $tarikh_terima_dokumen;
+        } else {
+            $_POST['tarikh_dokumen_lengkap'] = '0000-00-00';
+        }
 
         if(!empty($_POST['col_1']) && !empty($_POST['col_3']))
  				{
@@ -1045,96 +1234,183 @@ class Transactions extends Controller
 
  				}
 
- 				if(!empty($_POST['col_1']) && !empty($_POST['col_2']))
- 				{
- 					$start = new DateTime($_POST['col_1']);
- 					$end   = new DateTime($_POST['col_2']);
- 					$end->modify('+1 day');
+        if (
+            !empty($_POST['col_1']) && $_POST['col_1'] !== '0000-00-00' &&
+            !empty($_POST['col_2']) && $_POST['col_2'] !== '0000-00-00'
+        ) {
+            $start = new DateTime($_POST['col_1']);
+            $end   = new DateTime($_POST['col_2']);
 
-		   		$interval = $end->diff($start);
-      		$days     = $interval->days;
-      		$period   = new DatePeriod($start, new DateInterval('P1D'), $end);
-      		$holiday  = new Holiday();
-      		$holidays     = $holiday->findAll();
+            // Jika tarikh last (col_2) backdated (lebih awal daripada col_1), tukar kedudukan supaya DatePeriod boleh mengira hari bekerja
+            if ($start > $end) {
+                $temp  = $start;
+                $start = $end;
+                $end   = $temp;
+            }
 
-      				foreach($holidays as $value)
-      				{
-      					$dates[] = $value->date;
-      				}
+            $end->modify('+1 day');
 
-      				foreach($period as $dt)
-      				{
-            			$curr = $dt->format('D');
+            $interval = $end->diff($start);
+            $days     = $interval->days;
+            $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
+            $holiday  = new Holiday();
+            $holidays = $holiday->findAll();
 
-            			// substract if Saturday or Sunday
-            			if ($curr == 'Sat' || $curr == 'Sun') {
-               				$days--;
-            			}
+            $dates = [];
+            if (!empty($holidays)) {
+                foreach ($holidays as $value) {
+                    $dates[] = $value->date;
+                }
+            }
 
-            			// (optional) for the updated holiday
-            			elseif (in_array($dt->format('Y-m-d'), $dates)) {
-               				$days--;
-            			}
-         			}
+            foreach ($period as $dt) {
+                $curr = $dt->format('D');
 
-         			$_POST['kpi_1'] = $days;
+                // Tolak Sabtu dan Ahad
+                if ($curr == 'Sat' || $curr == 'Sun') {
+                    $days--;
+                }
+                // Tolak cuti umum
+                elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                    $days--;
+                }
+            }
 
- 				}
-
- 				$transaction->update($id, $_POST);
- 			}
-
-		}
-
-    if($link == "elaun_kemudahan_lain")
-		{
-			if(count($_POST) > 0)
- 			{
- 				$transaction = new Transaction();
-
- 				$tarikh_terima_surat             = $_POST['col_1'];
- 				$_POST['tarikh_dokumen_lengkap'] = $tarikh_terima_surat;
-
- 				if(!empty($_POST['col_2']) && !empty($_POST['col_1']))
- 				{
- 					$start = new DateTime($_POST['col_1']);
- 					$end   = new DateTime($_POST['col_2']);
- 					$end->modify('+1 day');
-
-		   		$interval = $end->diff($start);
-      		$days     = $interval->days;
-      		$period   = new DatePeriod($start, new DateInterval('P1D'), $end);
-      		$holiday  = new Holiday();
-      		$holidays     = $holiday->findAll();
-
-      				foreach($holidays as $value)
-      				{
-      					$dates[] = $value->date;
-      				}
-
-      				foreach($period as $dt)
-      				{
-            			$curr = $dt->format('D');
-
-            			// substract if Saturday or Sunday
-            			if ($curr == 'Sat' || $curr == 'Sun') {
-               				$days--;
-            			}
-
-            			// (optional) for the updated holiday
-            			elseif (in_array($dt->format('Y-m-d'), $dates)) {
-               				$days--;
-            			}
-         			}
-
-         			$_POST['kpi_1'] = $days;
-
- 				}
+            $_POST['kpi_1'] = $days;
+        }
 
  				$transaction->update($id, $_POST);
  			}
 
 		}
+
+    if ($link == "elaun_kemudahan_lain") {
+            if (count($_POST) > 0) {
+                $transaction = new Transaction();
+
+                $tarikh_terima_surat = $_POST['col_1'] ?? '';
+                $tarikh_terima_fail  = $_POST['tarikh_terima_fail'] ?? '';
+
+                $is_surat_valid = !empty($tarikh_terima_surat) && $tarikh_terima_surat !== '0000-00-00' && $tarikh_terima_surat !== '00/00/0000';
+                $is_fail_valid  = !empty($tarikh_terima_fail) && $tarikh_terima_fail !== '0000-00-00' && $tarikh_terima_fail !== '00/00/0000';
+
+                if ($is_surat_valid && $is_fail_valid) {
+                    $ts_surat = strtotime(str_replace('/', '-', $tarikh_terima_surat));
+                    $ts_fail  = strtotime(str_replace('/', '-', $tarikh_terima_fail));
+
+                    $_POST['tarikh_dokumen_lengkap'] = ($ts_fail > $ts_surat) ? $tarikh_terima_fail : $tarikh_terima_surat;
+                } else {
+                    $_POST['tarikh_dokumen_lengkap'] = '0000-00-00';
+                }
+
+                $holiday  = new Holiday();
+                $holidays = $holiday->findAll();
+
+                $dates = [];
+                if ($holidays) {
+                    foreach ($holidays as $value) {
+                        $dates[] = $value->date;
+                    }
+                }
+
+                // 1. Kira semula KPI 1 (col_1 -> col_2)
+                if (!empty($_POST['col_2']) && !empty($_POST['col_1'])) {
+                    $start = new DateTime($_POST['col_1']);
+                    $end   = new DateTime($_POST['col_2']);
+                    $end->modify('+1 day');
+
+                    $interval = $end->diff($start);
+                    $days     = $interval->days;
+                    $period   = new DatePeriod($start, new DateInterval('P1D'), $end);
+
+                    foreach ($period as $dt) {
+                        $curr = $dt->format('D');
+                        if ($curr == 'Sat' || $curr == 'Sun') {
+                            $days--;
+                        } elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                            $days--;
+                        }
+                    }
+
+                    $_POST['kpi_1'] = $days;
+                }
+
+                // 2. Semak jika wujud rekod KEW. 8 dan kemaskini KPI 2 & KPI 3
+                $transaction_id = $data[0]->transaction_id;
+
+                $file = new File();
+                $prevFileData = $file->query(
+                    "select * from files where transaction_id = :transaction_id order by tarikh_disediakan asc limit 1",
+                    ['transaction_id' => $transaction_id]
+                );
+                $prevFileData = isset($prevFileData[0]) ? $prevFileData[0] : [];
+
+                if (isset($prevFileData) && $prevFileData) {
+                    $tarikh_dokumen_lengkap = $_POST['tarikh_dokumen_lengkap'];
+                    $tarikh_disediakan      = $prevFileData->tarikh_disediakan;
+
+                    // Kira semula KPI 2 (tarikh_dokumen_lengkap -> tarikh_disediakan)
+                    if (!empty($tarikh_dokumen_lengkap) && $tarikh_dokumen_lengkap != "0000-00-00" && !empty($tarikh_disediakan) && $tarikh_disediakan != "0000-00-00") {
+                        $start2 = new DateTime($tarikh_dokumen_lengkap);
+                        $end2   = new DateTime($tarikh_disediakan);
+                        $end2->modify('+1 day');
+
+                        $interval2 = $end2->diff($start2);
+                        $days2     = $interval2->days;
+                        $period2   = new DatePeriod($start2, new DateInterval('P1D'), $end2);
+
+                        foreach ($period2 as $dt) {
+                            $curr = $dt->format('D');
+                            if ($curr == 'Sat' || $curr == 'Sun') {
+                                $days2--;
+                            } elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                                $days2--;
+                            }
+                        }
+
+                        $_POST['kpi_2'] = $days2;
+                    }
+
+                    // Kira semula KPI 3 jika tarikh_disahkan sudah wujud
+                    if (!empty($prevFileData->tarikh_disahkan) && $prevFileData->tarikh_disahkan != "0000-00-00") {
+                        $tarikh_kelulusan_cuti = $_POST['col_2'];
+                        $currentSubmodule      = isset($_POST['submodule']) ? $_POST['submodule'] : $data[0]->submodule;
+
+                        if ($currentSubmodule === "Cuti Belajar") {
+                            $startDate3 = $tarikh_dokumen_lengkap;
+                        } else {
+                            $startDate3 = $tarikh_kelulusan_cuti;
+                        }
+
+                        if (!empty($startDate3) && $startDate3 != "0000-00-00") {
+                            $start3 = new DateTime($startDate3);
+                            $end3   = new DateTime($prevFileData->tarikh_disahkan);
+                            $end3->modify('+1 day');
+
+                            $interval3 = $end3->diff($start3);
+                            $days3     = $interval3->days;
+                            $period3   = new DatePeriod($start3, new DateInterval('P1D'), $end3);
+
+                            foreach ($period3 as $dt) {
+                                $curr = $dt->format('D');
+                                if ($curr == 'Sat' || $curr == 'Sun') {
+                                    $days3--;
+                                } elseif (in_array($dt->format('Y-m-d'), $dates)) {
+                                    $days3--;
+                                }
+                            }
+
+                            $_POST['kpi_3'] = $days3;
+                        }
+                    }
+                }
+
+                $transaction->update($id, $_POST);
+
+                // Muat semula data terkini untuk paparan
+                $data = $transaction->query($query);
+            }
+    }
 
 		if($link == "tatatertib")
 		{
@@ -1144,6 +1420,7 @@ class Transactions extends Controller
  			  $input['col_1'] = $_POST['col_1'];
  			  $input['col_2'] = $_POST['col_2'];
  			  $input['col_3'] = $_POST['col_3'];
+        $input['tarikh_terima_fail'] = $_POST['tarikh_terima_fail'];
  			  $input['tarikh_dokumen_lengkap'] = $_POST['col_2'];
 
  			  $transaction->update($id, $input);
@@ -1160,6 +1437,8 @@ class Transactions extends Controller
  			  	$input['col_1']     = $_POST['col_1'];
  			  	$input['col_2']     = $_POST['col_2'];
  			  	$input['col_3']     = $_POST['col_3'];
+          $input['tarikh_terima_fail'] = $_POST['tarikh_terima_fail'];
+
           $input['tarikh_dokumen_lengkap'] = $_POST['tarikh_dokumen_lengkap'];
 
           if(!empty($_POST['tarikh_dokumen_lengkap']) && !empty($_POST['col_2']))
@@ -1341,31 +1620,36 @@ class Transactions extends Controller
                                   ['t_id' => $row->transaction_id]);
       $currFileData = isset($currFileData[0]) ? $currFileData[0] : null;
 
-      $tarikh_selesai_proses = null;
+      $tarikh_kembali_fail = null;
       if ($currFileData) {
           if ($currFileData->kategori === "Tindakan Sektor W") {
-              $tarikh_selesai_proses = ($currFileData->tarikh_selesai_proses !== "0000-00-00") ? $currFileData->tarikh_selesai_proses : null;
+              $tarikh_kembali_fail = ($currFileData->tarikh_kembali_fail !== "0000-00-00") ? $currFileData->tarikh_kembali_fail : null;
           } else {
-              $tarikh_selesai_proses = $currFileData->tarikh_disahkan;
+              $tarikh_kembali_fail = $currFileData->tarikh_disahkan;
           }
       }
 
-      if($_SERVER['REQUEST_METHOD'] === 'POST')
-      {
+      if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           // Capture new values from form
           $t_bpk   = !empty($_POST['tarikh_bpk']) ? $_POST['tarikh_bpk'] : "0000-00-00";
           $t_hrmis = !empty($_POST['tarikh_hrmis']) ? $_POST['tarikh_hrmis'] : "0000-00-00";
           $h_baru  = isset($_POST['hrmis']) ? 1 : 0;
 
           // Force HRMIS date to empty if "Tidak Berkaitan" is ticked
-          if($h_baru == 1) {
+          if ($h_baru == 1) {
               $t_hrmis = "0000-00-00";
           }
 
-          $this->to_record($id, $tarikh_selesai_proses, $t_bpk, $t_hrmis, $h_baru);
+          $res = $this->to_record($id, $tarikh_kembali_fail, $t_bpk, $t_hrmis, $h_baru);
+
+          if (!$res['status']) {
+              $_SESSION['error_msg'] = $res['message'];
+          } else {
+              $_SESSION['success_msg'] = $res['message'];
+          }
 
           header("Location:" . ROOT . "/transactions/display/{$id}/{$link}");
           exit;
       }
-  }
+    }
 }

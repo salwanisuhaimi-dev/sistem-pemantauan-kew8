@@ -156,6 +156,8 @@
 
   			        		</td>
   			        </tr>
+								<?php include(views_path('transaction/inc/tarikh_terima_fail_edit'))?>
+
   			        <tr>
     			        <th rowspan="2">Surat</th>
     			        <td>Tarikh Surat</td>
