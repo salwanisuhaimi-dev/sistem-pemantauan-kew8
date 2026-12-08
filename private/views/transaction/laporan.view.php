@@ -157,7 +157,7 @@
                           </span>
                       </div>
                       <small class="text-body-secondary mb-0">
-                          Tarikh Dokumen Lengkap ke Tarikh Sedia Kew. 8
+                          <?= $item['kpi_5']?>
                       </small>
                   </div>
               </div>
@@ -194,7 +194,7 @@
           </div>
           <?php endif; ?>
 
-          <?php if($rows[0]->link == "cuti"): ?>
+          <?php if($rows[0]->link == "cuti" || $rows[0]->link == "penamatan_perkhidmatan"): ?>
           <div class="col-lg-3">
               <div class="box d-flex rounded-2 align-items-center p-3 bg-info-subtle kpi-stat-box h-100">
                   <div class="ms-3">
@@ -315,7 +315,7 @@
 						                <?php endif; ?>
 
 						                <th class="text-center" <?= $item['kpi_2']=="" ? 'style="display:none"' : '' ?>><?= $item['kpi_2']; ?></th>
-                            <th class="text-center">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew. 8</th>
+                            <th class="text-center"><?= $item['kpi_5']; ?></th>
 						                <th class="text-center"><?= $item['kpi_3']; ?></th>
 						                <th class="text-center">HRMIS/BPK</th>
 						            </tr>
@@ -360,7 +360,7 @@
 
 						                    <?php
 						                    $kpi_class = '';
-						                    $has_kpi = in_array($rows[0]->m_id, array(4));
+						                    $has_kpi = in_array($rows[0]->m_id, array(4,6));
 						                    $isZero2 = ((int)$row->kpi_2 === 0);
 
 						                    if ($has_kpi) {
@@ -375,6 +375,13 @@
 						                            } elseif ($row->m_id == 4) {
 						                                $kpi_class = ($kpi <= 14) ? 'text-success fw-bold' : 'text-danger fw-bold';
 						                            }
+                                        elseif ($row->m_id == 6) {
+                                          if ($kpi === null || $kpi === '' || (int)$kpi === 0) {
+                                              $kpi_class = '';
+                                          } else {
+                                              $kpi_class = ($kpi <= -90) ? 'text-success fw-bold' : 'text-danger fw-bold';
+                                          }
+                                       }                                       
 						                        }
 						                    }
 						                    ?>

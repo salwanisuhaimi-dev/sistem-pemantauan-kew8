@@ -90,6 +90,8 @@
 					</td>
 					<td></td>
 			</tr>
+			<?php include(views_path('transaction/inc/display'))?>
+
 		</table>
 	</div>
 
