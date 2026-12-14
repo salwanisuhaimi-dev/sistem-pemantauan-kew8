@@ -507,7 +507,7 @@ class Transactions extends Controller
               $result3 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_3", 7, false, $kpiSubmoduleFilter);
               $result3a = $result3['a'];
               $result3b = $result3['b'];
-              $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
+              $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (5 Hari)";
               $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5, false, $kpiSubmoduleFilter);
               break;
 
