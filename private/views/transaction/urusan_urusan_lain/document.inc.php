@@ -61,26 +61,54 @@
 				</tr>
 				<?php include(views_path('transaction/inc/tarikh_terima_fail'))?>
 
-  			<tr>
-  			    <th>Tarikh Dokumen Lengkap</th>
-  			    <td>
-  			    	<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
-  			    </td>
-  			    <td></td>
-  			    <td></td>
-  			</tr>
 				<tr>
-				  <th rowspan="2">Tempoh</th>
+						<th rowspan="2" class="">Tarikh Dokumen Lengkap</th>
+						<td class="fw-semibold text-secondary">Tarikh</td>
+						<td></td>
+						<td></td>
+				</tr>
+				<tr>
+						<td>
+								<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
+						</td>
+						<td></td>
+						<td></td>
+				</tr>
+				<tr>
+				  <th rowspan="4">Tempoh</th>
 				  <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14)</td>
+				  <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14)</td>
 				  <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7)</td>
+				</tr>
+				<tr>
+				  <td>
+				    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_1 !== null && $data['row']->kpi_1 !== '' && (int)$data['row']->kpi_1 === 0) ? 'N/A' : $data['row']->kpi_1 ?>">
+				  </td>
+				  <td>
+				    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_5 !== null && $data['row']->kpi_5 !== '' && (int)$data['row']->kpi_5 === 0) ? 'N/A' : $data['row']->kpi_5 ?>">
+				  </td>
+				  <td>
+				    <?php
+				      $kpi3_val = ($data['row']->col_9 == '1')
+				          ? (($data['row']->kpi_3 !== null && $data['row']->kpi_3 !== '' && (int)$data['row']->kpi_3 === 0) ? 'N/A' : $data['row']->kpi_3)
+				          : "Tidak Berkaitan";
+				    ?>
+				    <input readonly class="form-control" type="text" value="<?= $kpi3_val ?>">
+				  </td>
+				</tr>
+				<tr>
+				  <td class="fw-semibold text-secondary">HRMIS/ BPK</td>
+				  <td></td>
 				  <td></td>
 				</tr>
 				<tr>
-				     <td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_1 ?>"></td>
-						 <td><input readonly class="form-control" type="text" value="<?= $data['row']->col_9=='1'?$data['row']->kpi_3:"Tidak Berkaitan"; ?>"></td>
-				     <td></td>
+				  <td>
+				    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_4 !== null && $data['row']->kpi_4 !== '' && (int)$data['row']->kpi_4 === 0) ? 'N/A' : $data['row']->kpi_4 ?>">
+				  </td>
+				  <td></td>
+				  <td></td>
 				</tr>
-		</table>
+			</table>
 	</div>
 
 </div>

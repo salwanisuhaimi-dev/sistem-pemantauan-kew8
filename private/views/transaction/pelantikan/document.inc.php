@@ -83,11 +83,13 @@
 					<th rowspan="2" class="">Tarikh Dokumen Lengkap</th>
 					<td class="fw-semibold text-secondary">Tarikh</td>
 					<td></td>
+					<td></td>
 			</tr>
 			<tr>
 					<td>
 							<input readonly class="form-control" type="text" value="<?= $data['row']->tarikh_dokumen_lengkap!="0000-00-00"?get_date($data['row']->tarikh_dokumen_lengkap):'';?>">
 					</td>
+					<td></td>
 					<td></td>
 			</tr>
 			<?php include(views_path('transaction/inc/display'))?>

@@ -287,20 +287,75 @@
 
 <section class="charts px-4">
 		<div class="col-lg-12">
-  			<div class="rounded-2" style="overflow: auto;">
-						<div class="row  mx-2 mt-3 mb-1">
-				        <div class="col">
-										<h3 class="fs-6 text-primary">Laporan</h3>
-								</div>
-				        <div class="col-md-auto">
-								</div>
-				        <div class="col col-lg-4 text-end my-2">
-									<form class="d-flex justify-content-end gap-2">
-										<input type="submit" class="btn btn-success" value="Muat Turun Excel" name="export">
-										</div>
-									</form>
-				        </div>
-				    </div>
+      <div class="rounded-2" style="overflow: visible;">
+  <div class="row mx-2 mt-3 mb-1 align-items-center">
+      <div class="col">
+          <h3 class="fs-6 text-primary mb-0">Laporan</h3>
+      </div>
+
+      <div class="col-auto text-end my-2">
+          <div class="d-flex justify-content-end align-items-center gap-2">
+              <!-- Submodule Filter Dropdown -->
+              <!-- Submodule Filter Dropdown -->
+              <!-- Submodule Filter Dropdown -->
+              <!-- Submodule Filter Dropdown -->
+<div class="dropdown">
+    <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+            type="button"
+            id="submoduleFilterDropdown"
+            data-bs-toggle="dropdown"
+            aria-expanded="false">
+        <i class="fa-solid fa-filter me-1"></i>
+        <?= !empty($_GET['submodule']) ? ucwords(htmlspecialchars($_GET['submodule'])) : 'Semua ' . htmlspecialchars($module->name) ?>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+        aria-labelledby="submoduleFilterDropdown"
+        style="max-height: 250px; overflow-y: auto;">
+        <?php
+        $queryParams = $_GET;
+        unset($queryParams['submodule'], $queryParams['page']);
+        $allUrl = !empty($queryParams) ? '?' . http_build_query($queryParams) : strtok($_SERVER['REQUEST_URI'], '?');
+        ?>
+        <li>
+            <a class="dropdown-item <?= empty($_GET['submodule']) ? 'active' : '' ?>" href="<?= $allUrl ?>">
+                Semua (<?= htmlspecialchars($module->name) ?>)
+            </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <?php if (!empty($submodulesList)): ?>
+            <?php foreach ($submodulesList as $sub): ?>
+                <?php
+                $subParams = $queryParams;
+                $subParams['submodule'] = $sub->submodule;
+                $subUrl = '?' . http_build_query($subParams);
+                $isActive = (isset($_GET['submodule']) && strtolower($_GET['submodule']) === strtolower($sub->submodule));
+                ?>
+                <li>
+                    <a class="dropdown-item <?= $isActive ? 'active' : '' ?>" href="<?= $subUrl ?>">
+                        <?= ucwords(htmlspecialchars($sub->submodule)) ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </ul>
+</div>
+
+              <!-- Muat Turun Excel Form -->
+              <form class="d-flex m-0" method="GET">
+                  <?php if (!empty($_GET['submodule'])): ?>
+                      <input type="hidden" name="submodule" value="<?= htmlspecialchars($_GET['submodule']) ?>">
+                  <?php endif; ?>
+                  <?php if (!empty($_GET['date_start'])): ?>
+                      <input type="hidden" name="date_start" value="<?= htmlspecialchars($_GET['date_start']) ?>">
+                  <?php endif; ?>
+                  <?php if (!empty($_GET['date_end'])): ?>
+                      <input type="hidden" name="date_end" value="<?= htmlspecialchars($_GET['date_end']) ?>">
+                  <?php endif; ?>
+                  <input type="submit" class="btn btn-success" value="Muat Turun Excel" name="export">
+              </form>
+          </div>
+      </div>
+  </div>
 
 						<div class="table-responsive shadow-sm rounded-3 bg-white p-2">
 						    <table class="table table-hover align-middle custom-table mb-0">
@@ -308,7 +363,10 @@
 						            <tr>
 						                <th class="text-center" style="width: 60px;">Tindakan</th>
 						                <th style="width: 100px;">Tarikh</th>
-						                <th>Pegawai & No. Fail</th> <th><?= $rows[0]->m_name ?></th>
+						                <th>Pegawai & No. Fail</th>
+                            <th>
+                                <?= !empty($_GET['submodule']) ? ucwords(htmlspecialchars($_GET['submodule'])) : htmlspecialchars($rows[0]->m_name) ?>
+                           </th>
 
 						                <?php if (!in_array($rows[0]->m_id, [1, 2, 5, 7])): ?>
 						                    <th class="text-center"><?= $item['kpi_1']; ?></th>
@@ -381,7 +439,7 @@
                                           } else {
                                               $kpi_class = ($kpi <= -90) ? 'text-success fw-bold' : 'text-danger fw-bold';
                                           }
-                                       }                                       
+                                       }
 						                        }
 						                    }
 						                    ?>

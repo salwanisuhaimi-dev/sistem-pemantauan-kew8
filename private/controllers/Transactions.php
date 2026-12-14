@@ -3,6 +3,9 @@
 /**
  *
  */
+ require_once __DIR__ . '/../core/SimpleXLSXGen.php';
+ use Shuchkin\SimpleXLSXGen;
+
 class Transactions extends Controller
 {
   private function getUsersIDs($user)
@@ -328,8 +331,8 @@ class Transactions extends Controller
 
 	}
 
-	public function laporan($id = null, $penempatan = null)
-	{
+  public function laporan($id = null, $penempatan = null)
+  {
       if (!Auth::logged_in() || Auth::sector_w())
       {
           $this->redirect('/login');
@@ -338,11 +341,11 @@ class Transactions extends Controller
       $currentURL = $_SERVER['REQUEST_URI'];
 
       if (strpos($currentURL, '/hakiki') !== false) {
-            $dropdownLabel = 'Hakiki';
+          $dropdownLabel = 'Hakiki';
       } elseif (strpos($currentURL, '/kumpulan') !== false) {
-            $dropdownLabel = 'Kumpulan';
+          $dropdownLabel = 'Kumpulan';
       } else {
-            $dropdownLabel = 'Semua';
+          $dropdownLabel = 'Semua';
       }
 
       $user    = new User();
@@ -356,6 +359,19 @@ class Transactions extends Controller
       $pager   = new Pager($limit);
       $offset  = $pager->offset;
 
+      // Fix Pager links ONLY for laporan() without touching Pager.php
+      $basePath    = strtok($_SERVER['REQUEST_URI'], '?');
+      $pagerParams = $_GET;
+      unset($pagerParams['url']);
+      $pagerParams['page'] = $pager->page_number;
+
+      $cleanCurrent = $basePath . '?' . http_build_query($pagerParams);
+      $pager->links['first']   = preg_replace('/page=[0-9]+/', 'page=1', $cleanCurrent);
+      $pager->links['current'] = $cleanCurrent;
+      $pager->links['next']    = preg_replace('/page=[0-9]+/', 'page=' . ($pager->page_number + 2), $cleanCurrent);
+      $pager->links['after']   = preg_replace('/page=[0-9]+/', 'page=' . ($pager->page_number + 1), $cleanCurrent);
+      $pager->links['before']  = preg_replace('/page=[0-9]+/', 'page=' . ($pager->page_number - 1), $cleanCurrent);
+
       $transactionIDs = $this->getTransactionsID($userIDs, $id, $transaction);
 
       if ($penempatan === null || $penempatan === "")
@@ -367,7 +383,6 @@ class Transactions extends Controller
           $penempatanFilter = "AND p.penempatan = '$penempatan'";
           $pCountFilter     = "AND personnels.penempatan = '$penempatan'";
           $pQuery           = "LEFT JOIN personnels ON transactions.personnel_id = personnels.personnel_id";
-
       }
 
       if (isset($_GET['export']))
@@ -378,9 +393,8 @@ class Transactions extends Controller
           $pageFilter = "DESC LIMIT $limit OFFSET $offset";
       }
 
-      if(isset($_GET['date_start']) && isset($_GET['date_end']))
+      if (isset($_GET['date_start']) && isset($_GET['date_end']) && $_GET['date_start'] !== '' && $_GET['date_end'] !== '')
       {
-          $time        = "00:00:00";
           $date_start  = $_GET['date_start'];
           $date_end    = $_GET['date_end'];
           $dateFilter  = "
@@ -396,12 +410,22 @@ class Transactions extends Controller
                          ";
       }
 
+      // Submodule filter (for web view, KPI cards, and Excel export)
+      $submoduleFilter    = "";
+      $kpiSubmoduleFilter = "";
+      if (!empty($_GET['submodule']))
+      {
+          $selectedSubmodule  = addslashes($_GET['submodule']);
+          $submoduleFilter    = "AND t.submodule = '$selectedSubmodule'";
+          $kpiSubmoduleFilter = "AND transactions.submodule = '$selectedSubmodule'";
+      }
+
       if (Auth::pengesah())
       {
 
       }
 
-      $query   = "
+      $query = "
                  SELECT
                     t.datetime, pr.file_no, p.name as p_name, t.submodule, t.kpi_1, t.kpi_2, t.kpi_3, t.kpi_4, t.kpi_5, t.transaction_id,
                     t.id as t_id,
@@ -417,21 +441,33 @@ class Transactions extends Controller
                  AND t.module_id in ($id)
                  $dateFilter
                  $penempatanFilter
+                 $submoduleFilter
                  ORDER BY t.datetime
                  $pageFilter
                  ";
 
       $count_query = preg_replace('/SELECT\s+(.*?)\s+FROM/si', 'SELECT COUNT(*) as total FROM', $query);
-      $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query); // remove GROUP BY if exists
-      $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query); // remove ORDER BY
-      $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query); // remove LIMIT and OFFSET
+      $count_query = preg_replace('/GROUP BY.+?(ORDER BY|LIMIT|$)/si', '$1', $count_query);
+      $count_query = preg_replace('/ORDER BY.+?(LIMIT|$)/si', '$1', $count_query);
+      $count_query = preg_replace('/LIMIT\s+\d+(\s+OFFSET\s+\d+)?/i', '', $count_query);
 
       $count_result = $transaction->describe($count_query);
       $pager->total_rows = $count_result[0]->total ?? 0;
 
-      $data  = $transaction->describe($query);
+      $data = $transaction->describe($query);
 
-      function getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, $kpiField, $limit, $isNegative = false)
+      // Fetch distinct submodules for the filter dropdown
+      $submodulesList = $transaction->describe("
+          SELECT DISTINCT submodule
+          FROM transactions
+          WHERE user_id IN ($userIDs)
+          AND module_id IN ($id)
+          AND submodule IS NOT NULL
+          AND submodule != ''
+          ORDER BY submodule ASC
+      ");
+
+      function getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, $kpiField, $limit, $isNegative = false, $kpiSubmoduleFilter = "")
       {
            $condition = $isNegative
                  ? "$kpiField <= $limit AND $kpiField != 0"
@@ -442,20 +478,19 @@ class Transactions extends Controller
                 FROM transactions $pQuery
                 WHERE transaction_id IN ($transactionIDs)
                 AND $condition
-                $dateFilter $pCountFilter";
+                $dateFilter $pCountFilter $kpiSubmoduleFilter";
 
            $queryB = "
                 SELECT COUNT(*) AS count
                 FROM transactions $pQuery
                 WHERE transaction_id IN ($transactionIDs)
-                $dateFilter $pCountFilter";
+                $dateFilter $pCountFilter $kpiSubmoduleFilter";
 
             return [
               'a' => $transaction->describe($queryA),
               'b' => $transaction->describe($queryB)
             ];
       }
-
 
       $kpi_1_count = 14;
       $kpi_1 = "Tarikh Dokumen Lengkap ke Tarikh Kelulusan (14 Hari)";
@@ -465,206 +500,211 @@ class Transactions extends Controller
       switch ($id) {
 
           case "1":
-          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5);
-          $result5a = $result5['a'];
-          $result5b = $result5['b'];
-          $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
-          $result3 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_3", 7);
-          $result3a = $result3['a'];
-          $result3b = $result3['b'];
-          $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
-          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5);
-
-          break;
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5, false, $kpiSubmoduleFilter);
+              $result5a = $result5['a'];
+              $result5b = $result5['b'];
+              $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+              $result3 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_3", 7, false, $kpiSubmoduleFilter);
+              $result3a = $result3['a'];
+              $result3b = $result3['b'];
+              $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 5, false, $kpiSubmoduleFilter);
+              break;
 
           case "3":
-          $kpi_3 = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
-          $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (10 Hari)";
-          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 10);
-
-          break;
+              $kpi_3 = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
+              $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (10 Hari)";
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 10, false, $kpiSubmoduleFilter);
+              break;
 
           case "4":   // CUTI
-          $result2 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_2", 14);
-          $result2a = $result2['a'];
-          $result2b = $result2['b'];
-          $kpi_2 = "Tarikh Terima Dokumen ke Tarikh Kemuka SPECK (14 Hari)";
-          $kpi_3 = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
-          $kpi_5 = "Tarikh Dokumen Diterima ke Tarikh Sedia Kew.8 (14 Hari)";
-          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14);
-
-          break;
+              $result2 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_2", 14, false, $kpiSubmoduleFilter);
+              $result2a = $result2['a'];
+              $result2b = $result2['b'];
+              $kpi_2 = "Tarikh Terima Dokumen ke Tarikh Kemuka SPECK (14 Hari)";
+              $kpi_3 = "Tarikh Kelulusan ke Tarikh Sah Kew.8 (7 Hari)";
+              $kpi_5 = "Tarikh Dokumen Diterima ke Tarikh Sedia Kew.8 (14 Hari)";
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14, false, $kpiSubmoduleFilter);
+              break;
 
           case "6":   // PENAMATAN PERKHIDMATAN
-          $kpi_1_count = 30;
-          $kpi_1 = "Tarikh Dokumen Diterima ke KWAP (30 Hari)";
-          $kpi_2 = "Tarikh Surat ke KWAP ke Tarikh Persaraan";
-          $result2 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_2", -90, true); // KIV
-          $result2a = $result2['a'];
-          $result2b = $result2['b'];
+              $kpi_1_count = 30;
+              $kpi_1 = "Tarikh Dokumen Diterima ke KWAP (30 Hari)";
+              $kpi_2 = "Tarikh Surat ke KWAP ke Tarikh Persaraan";
+              $result2 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_2", -90, true, $kpiSubmoduleFilter);
+              $result2a = $result2['a'];
+              $result2b = $result2['b'];
 
-          $kpi_3 = "Tarikh Kelulusan Persaraan / Tarikh KWAP ke Tarikh Sah Kew.8 (7 Hari)";
-          $kpi_5 = "Tarikh Dokumen Diterima ke Tarikh Sedia Kew.8 (14 Hari)";
-          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14);
-
-
-          break;
+              $kpi_3 = "Tarikh Kelulusan Persaraan / Tarikh KWAP ke Tarikh Sah Kew.8 (7 Hari)";
+              $kpi_5 = "Tarikh Dokumen Diterima ke Tarikh Sedia Kew.8 (14 Hari)";
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14, false, $kpiSubmoduleFilter);
+              break;
 
           case "8":
-          $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
-          $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
-
-          break;
+              $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+              $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14, false, $kpiSubmoduleFilter);
+              break;
 
           default:
-          $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
-          $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
-
-          $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14);
-
-          break;
+              $kpi_3 = "Tarikh Dokumen Lengkap ke Tarikh Sah Kew.8 (7 Hari)";
+              $kpi_5 = "Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8 (14 Hari)";
+              $result5 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_5", 14, false, $kpiSubmoduleFilter);
+              break;
       }
 
-    // KPI 1 query
-    $result1 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_1", $kpi_1_count);
-    $result1a = $result1['a'];
-    $result1b = $result1['b'];
+      // KPI 1 query
+      $result1 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_1", $kpi_1_count, false, $kpiSubmoduleFilter);
+      $result1a = $result1['a'];
+      $result1b = $result1['b'];
 
-    // KPI 3 query (always executed)
-    $result3 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_3", 7);
-    $result3a = $result3['a'];
-    $result3b = $result3['b'];
+      // KPI 3 query (always executed)
+      $result3 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_3", 7, false, $kpiSubmoduleFilter);
+      $result3a = $result3['a'];
+      $result3b = $result3['b'];
 
-    // KPI 4 HRMIS
-    $result4 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_4", 14);
-    $result4a = $result4['a'];
-    $result4b = $result4['b'];
+      // KPI 4 HRMIS
+      $result4 = getKpiResult($transaction, $pQuery, $transactionIDs, $dateFilter, $pCountFilter, "kpi_4", 14, false, $kpiSubmoduleFilter);
+      $result4a = $result4['a'];
+      $result4b = $result4['b'];
 
-    $result5a = $result5['a'];
-    $result5b = $result5['b'];
+      $result5a = $result5['a'];
+      $result5b = $result5['b'];
 
-    $count = [
-        'result1a' => $result1a,
-        'result1b' => $result1b,
-        'result2a' => $result2a,
-        'result2b' => $result2b,
-        'result3a' => $result3a,
-        'result3b' => $result3b,
-        'result4a' => $result4a,
-        'result4b' => $result4b,
-        'result5a' => $result5a,
-        'result5b' => $result5b
-    ];
+      $count = [
+          'result1a' => $result1a,
+          'result1b' => $result1b,
+          'result2a' => $result2a,
+          'result2b' => $result2b,
+          'result3a' => $result3a,
+          'result3b' => $result3b,
+          'result4a' => $result4a,
+          'result4b' => $result4b,
+          'result5a' => $result5a,
+          'result5b' => $result5b
+      ];
 
-    $item = [
-        'kpi_1' => $kpi_1,
-        'kpi_1_count' => $kpi_1_count,
-        'kpi_2' => $kpi_2,
-        'kpi_3' => $kpi_3,
-        'kpi_5' => $kpi_5,
+      $item = [
+          'kpi_1' => $kpi_1,
+          'kpi_1_count' => $kpi_1_count,
+          'kpi_2' => $kpi_2,
+          'kpi_3' => $kpi_3,
+          'kpi_5' => $kpi_5,
+      ];
 
-    ];
+      if (isset($_GET['export']))
+      {
+          $hideKpi1 = in_array((int)$id, [1, 2, 5, 7]);
+          $showKpi2 = ($item['kpi_2'] !== '');
 
-         if (isset($_GET['export']))
-         {
+          $rowsForExcel = [];
 
-              $header = [
-                          'Tarikh',
-                          'No Fail',
-                          'Nama Pegawai',
-                          'Modul',
-                          'KPI1',
-                          'KPI2',
-                          'KPI3',
-                          'HRMIS/BPK (14 Hari)'
-                        ];
+          // Title Row
+          $titleText = 'Laporan KPI - ' . strtoupper($module->name ?? '');
+          if (!empty($_GET['submodule'])) {
+              $titleText .= ' (' . strtoupper($_GET['submodule']) . ')';
+          }
+          $rowsForExcel[] = ['<b>' . $titleText . '</b>'];
+          $rowsForExcel[] = []; // Blank row
 
-              $excludeColumns = ['t_id', 'transaction_id', 'm_id', 'm_name', 'link'];
+          // Header Row (Centered & Styled)
+          $headerRow = [
+              '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>Tarikh</b></center></style>',
+              '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>No Fail</b></center></style>',
+              '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>Nama Pegawai</b></center></style>',
+              '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>' . ($module->name ?? 'Modul') . '</b></center></style>',
+          ];
 
-              if ($id === 1) {
-                    $excludeColumns[] = 'kpi_1';
+          if (!$hideKpi1) {
+              $headerRow[] = '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>' . $item['kpi_1'] . '</b></center></style>';
+          }
+          if ($showKpi2) {
+              $headerRow[] = '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>' . $item['kpi_2'] . '</b></center></style>';
+          }
+          $headerRow[] = '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>' . $item['kpi_5'] . '</b></center></style>';
+          $headerRow[] = '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>' . $item['kpi_3'] . '</b></center></style>';
+          $headerRow[] = '<style bgcolor="#1F4E78" color="#FFFFFF"><center><b>HRMIS/BPK (14 Hari)</b></center></style>';
 
-                    $header = array_values(array_filter($header, function($h) {
-                    return $h !== 'KPI1';
-                    }));
+          $rowsForExcel[] = $headerRow;
+
+          // Data Rows (Centered)
+          if (!empty($data) && is_array($data)) {
+              foreach ($data as $row) {
+                  $excelRow = [
+                      '<center>' . date('d/m/Y', strtotime($row->datetime)) . '</center>',
+                      '<center>' . "\0" . $row->file_no . '</center>',
+                      '<center>' . strtoupper($row->p_name) . '</center>',
+                      '<center>' . ucwords($row->submodule) . '</center>',
+                  ];
+
+                  if (!$hideKpi1) {
+                      $val1 = ((int)$row->kpi_1 === 0) ? 'N/A' : (int)$row->kpi_1;
+                      $excelRow[] = '<center>' . $val1 . '</center>';
+                  }
+                  if ($showKpi2) {
+                      $val2 = ((int)$row->kpi_2 === 0) ? 'N/A' : (int)$row->kpi_2;
+                      $excelRow[] = '<center>' . $val2 . '</center>';
+                  }
+
+                  $val5 = ((int)$row->kpi_5 === 0) ? 'N/A' : (int)$row->kpi_5;
+                  $val3 = ((int)$row->kpi_3 === 0) ? 'N/A' : (int)$row->kpi_3;
+                  $val4 = ((int)$row->kpi_4 === 0) ? 'N/A' : (int)$row->kpi_4;
+
+                  $excelRow[] = '<center>' . $val5 . '</center>';
+                  $excelRow[] = '<center>' . $val3 . '</center>';
+                  $excelRow[] = '<center>' . $val4 . '</center>';
+
+                  $rowsForExcel[] = $excelRow;
               }
+          } else {
+              $rowsForExcel[] = ['<center>Tiada Transaksi</center>'];
+          }
 
+          $link = (!empty($data) && isset($data[0]->link))
+              ? preg_replace('/[^A-Za-z0-9_\-]/', '_', $data[0]->link)
+              : 'EXPORT';
+          $filename = 'LAPORAN_KPI_' . strtoupper($link) . '.xlsx';
 
+          if (ob_get_length()) {
+              ob_end_clean();
+          }
 
-              $link = '';
+          SimpleXLSXGen::fromArray($rowsForExcel)->downloadAs($filename);
+          exit;
+      }
 
-              if (!empty($data) && isset($data[0]->link)) {
-                  $link = preg_replace('/[^A-Za-z0-9_\-]/', '_', $data[0]->link); // bersihkan nama fail
-              }
-
-              $filename = 'LAPORAN_KPI_' . ($link ? strtoupper($link) : '') . '.csv';
-
-              header('Content-Type: text/csv; charset=utf-8');
-              header('Content-Disposition: attachment; filename="' . $filename . '"');
-
-              echo "\xEF\xBB\xBF";
-
-              $output = fopen('php://output', 'w');
-
-              fputcsv($output, ['Laporan KPI']);
-              fputcsv($output, []);
-
-              fputcsv($output, $header);
-
-              if ($data && is_array($data)) {
-
-                    foreach ($data as $row)
-                    {
-                        $row->datetime = date('d/m/Y', strtotime($row->datetime));
-
-                        $row->p_name = strtoupper($row->p_name);
-
-                        foreach ($excludeColumns as $column) {
-                            unset($row->$column); // Remove the unwanted column from the row
-                        }
-
-                        fputcsv($output, (array)$row);
-                    }
-              } else {
-                    fputcsv($output, ['No data available.']);
-              }
-
-              fclose($output);
-              exit;
-         }
-
-
-	  $this->view('transaction/laporan', [
-			'rows'=>$data,
-			'count'=>$count,
-      'item'=>$item,
-      'pager'=>$pager,
-      'module'=>$module,
-      'currentURL'=>$currentURL,
-      'dropdownLabel'=>$dropdownLabel
-
-		]);
-	}
+      $this->view('transaction/laporan', [
+          'rows'           => $data,
+          'count'          => $count,
+          'item'           => $item,
+          'pager'          => $pager,
+          'module'         => $module,
+          'currentURL'     => $currentURL,
+          'dropdownLabel'  => $dropdownLabel,
+          'submodulesList' => $submodulesList
+      ]);
+  }
 
 	public function display($id = null, $link = null)
 	{
 
     if(!Auth::logged_in())
-    {
-      $this->redirect('/login');
-    }
+		{
+			$this->redirect('/login');
+		}
 
-    if (!empty($_SERVER['HTTP_REFERER'])) {
-        $referer = $_SERVER['HTTP_REFERER'];
-        $currentPage = ROOT . "/transactions/display/{$id}";
+		if (!empty($_SERVER['HTTP_REFERER'])) {
+			$referer = $_SERVER['HTTP_REFERER'];
+			$currentPage = ROOT . "/transactions/display/{$id}";
+			$editPage    = ROOT . "/transactions/edit/{$id}";
 
-        // Only update the back URL if they came from a DIFFERENT page (not refreshing or submitting a form on B)
-        if (strpos($referer, $currentPage) === false) {
-            $_SESSION['back_url'] = $referer;
-        }
-    }
+			// Only update the back URL if they came from a DIFFERENT page (not refreshing, submitting, or editing)
+			if (strpos($referer, $currentPage) === false && strpos($referer, $editPage) === false) {
+				$_SESSION['back_url'] = $referer;
+			}
+		}
 
-    $data['back_url'] = $_SESSION['back_url'] ?? (ROOT . "/transactions/{$link}");
+		$data['back_url'] = $_SESSION['back_url'] ?? (ROOT . "/transactions/{$link}");
 
 		$module   = new Module();
 		$module   = $module->first('link', $link);
@@ -1015,10 +1055,12 @@ class Transactions extends Controller
                 if ($_POST['submodule'] == "Pertukaran Dalaman") {
                     $transaction = new Transaction();
 
-                    $input['submodule'] = $_POST['submodule'];
-                    $input['col_2']     = $_POST['tarikh_surat_sap'];
-                    $input['col_3']     = $_POST['tarikh_terima_sap'];
-                    $input['col_4']     = $_POST['tarikh_kuatkuasa_sap'];
+                    $input['submodule']          = $_POST['submodule'];
+                    $input['col_2']              = $_POST['tarikh_surat_sap'];
+                    $input['col_3']              = $_POST['tarikh_terima_sap'];
+                    $input['col_4']              = $_POST['tarikh_kuatkuasa_sap'];
+                    $input['col_6']              = $_POST['tarikh_memo'] ?? null;
+                    $input['col_7']              = $_POST['tarikh_terima_memo'] ?? null;
                     $input['tarikh_terima_fail'] = $_POST['tarikh_terima_fail'];
 
                     $array = array($input['col_3'], $input['tarikh_terima_fail']);
@@ -1030,7 +1072,7 @@ class Transactions extends Controller
                     }
 
                     $transaction->update($id, $input);
-                }
+              }
 
                 // Semak jika wujud rekod KEW. 8 dan kemaskini kpi_2 & kpi_3 dalam jadual transactions
                 $transaction_id = $data[0]->transaction_id;
@@ -1564,8 +1606,16 @@ class Transactions extends Controller
 		{
 			if(count($_POST) > 0)
  			{
- 		   		$_POST['tarikh_dokumen_lengkap'] = $_POST['col_2'];
- 		    	$transaction->update($id, $_POST);
+        $col_2              = $_POST['col_2'] ?? '';
+        $tarikh_terima_fail = $_POST['tarikh_terima_fail'] ?? '';
+
+        if (!empty($col_2) && !empty($tarikh_terima_fail)) {
+            $_POST['tarikh_dokumen_lengkap'] = max($col_2, $tarikh_terima_fail);
+        } else {
+            $_POST['tarikh_dokumen_lengkap'] = "0000-00-00";
+        }
+
+        $transaction->update($id, $_POST);
 
           if(!empty($_POST['col_2']) && !empty($_POST['col_4']))
           {

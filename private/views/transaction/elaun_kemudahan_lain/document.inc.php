@@ -81,22 +81,30 @@
 						 <td></td>
 				 </tr>
 				 <tr>
-    	        <th rowspan="4">Tempoh (Hari)</th>
-    	        <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Kelulusan</td>
-    	        <td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_1 ?>"></td>
-    	     </tr>
-					 <tr>
-							<td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8</td>
-							<td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_5 ?>"></td>
-				 </tr>
-    	     <tr>
-    	        <td class="fw-semibold text-secondary">Tarikh Kelulusan ke Tarikh Sah Kew.8</td>
-    	        <td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_3 ?>"></td>
-  	     </tr>
-				 <tr>
-						<td class="fw-semibold text-secondary">HRMIS/ BPK</td>
-						<td><input readonly class="form-control" type="text" value="<?= $data['row']->kpi_4 ?>"></td>
-			 </tr>
+  <th rowspan="4">Tempoh (Hari)</th>
+  <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Kelulusan</td>
+  <td>
+    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_1 !== null && $data['row']->kpi_1 !== '' && (int)$data['row']->kpi_1 === 0) ? 'N/A' : $data['row']->kpi_1 ?>">
+  </td>
+</tr>
+<tr>
+  <td class="fw-semibold text-secondary">Tarikh Dokumen Lengkap ke Tarikh Sedia Kew.8</td>
+  <td>
+    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_5 !== null && $data['row']->kpi_5 !== '' && (int)$data['row']->kpi_5 === 0) ? 'N/A' : $data['row']->kpi_5 ?>">
+  </td>
+</tr>
+<tr>
+  <td class="fw-semibold text-secondary">Tarikh Kelulusan ke Tarikh Sah Kew.8</td>
+  <td>
+    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_3 !== null && $data['row']->kpi_3 !== '' && (int)$data['row']->kpi_3 === 0) ? 'N/A' : $data['row']->kpi_3 ?>">
+  </td>
+</tr>
+<tr>
+  <td class="fw-semibold text-secondary">HRMIS/ BPK</td>
+  <td>
+    <input readonly class="form-control" type="text" value="<?= ($data['row']->kpi_4 !== null && $data['row']->kpi_4 !== '' && (int)$data['row']->kpi_4 === 0) ? 'N/A' : $data['row']->kpi_4 ?>">
+  </td>
+</tr>
 	</table>
      </div>
 

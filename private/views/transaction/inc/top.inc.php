@@ -39,7 +39,7 @@
 	<?php if (strpos($_SERVER['REQUEST_URI'], '/transactions/edit/') === false): ?>
 	    <div class="d-flex justify-content-between align-items-center mt-2">
 	        <small class="d-inline-block p-2 rounded-3 bg-light text-success">
-	             ID: <?= $data['row']->transaction_id ?>
+	             ID: <?= $data['row']->transaction_id ?>
 	        </small>
 
 	        <a href="<?= htmlspecialchars($data['back_url']) ?>" class="btn btn-secondary">

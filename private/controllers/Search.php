@@ -12,7 +12,12 @@ class Search extends Controller
 					$this->redirect('/login');
 			}
 
-			$find = trim(filter_input(INPUT_POST, 'find', FILTER_SANITIZE_STRING));
+			if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+					$find = trim(htmlspecialchars($_POST['find'] ?? ''));
+					$_SESSION['last_search'] = $find;
+			} else {
+					$find = $_SESSION['last_search'] ?? '';
+			}
 
 			if (!$find)
 			{
